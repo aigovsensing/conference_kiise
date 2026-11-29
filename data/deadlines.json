@@ -1,13 +1,6 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "items": [
-    {
-      "abbr": "ICLR",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-09-25",
-      "status": "confirmed"
-    },
     {
       "abbr": "AAMAS",
       "edition": "2027",
@@ -964,6 +957,13 @@
       "edition": "2028",
       "kind": "논문",
       "date": "2027-12-08"
+    },
+    {
+      "abbr": "VLDB",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-01",
+      "note": "롤링(매월 1일)"
     }
   ]
 }
