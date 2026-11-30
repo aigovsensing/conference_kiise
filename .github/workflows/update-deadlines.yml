@@ -5,6 +5,12 @@ name: Update deadline calendar
 on:
   schedule:
     - cron: "0 18 * * 0" # 매주 일요일 18:00 UTC = 월요일 03:00 KST
+  # 확정 날짜 정정(data/deadline_overrides.json)을 커밋하면 다음 주간 갱신을 기다리지 않고 바로
+  # 달력 데이터에 반영한다. (이 워크플로가 커밋하는 파일은 경로 필터에 걸리지 않아 반복 실행되지 않는다)
+  push:
+    branches: [main]
+    paths:
+      - data/deadline_overrides.json
   workflow_dispatch:
 
 permissions:
@@ -29,4 +35,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/deadlines.json docs/assets/deadlines.js docs/*.html
           git commit -m "chore: roll deadline calendar window forward"
-          git push
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

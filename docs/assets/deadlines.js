@@ -6,7 +6,7 @@
 // 실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인해야 합니다.
 // abbr 은 docs/assets/data.js 의 약칭과 일치해야 캘린더 칩이 학회 정보와 연결됩니다.
 window.KIISE_DEADLINES = {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "items": [
     {
       "abbr": "AAMAS",
@@ -212,12 +212,6 @@ window.KIISE_DEADLINES = {
       "date": "2026-11-20"
     },
     {
-      "abbr": "MobiSys",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-12-01"
-    },
-    {
       "abbr": "USENIX OSDI",
       "edition": "2027",
       "kind": "초록",
@@ -233,11 +227,11 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
-      "abbr": "ICME",
+      "abbr": "MobiSys",
       "edition": "2027",
       "kind": "논문",
-      "date": "2026-12-05",
-      "cat": "misc"
+      "date": "2026-12-04",
+      "status": "confirmed"
     },
     {
       "abbr": "USENIX OSDI",
@@ -245,6 +239,14 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2026-12-08",
       "status": "confirmed"
+    },
+    {
+      "abbr": "ICME",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-30",
+      "status": "confirmed",
+      "cat": "misc"
     },
     {
       "abbr": "VLDB",
@@ -1130,12 +1132,6 @@ window.KIISE_DEADLINES = {
       "date": "2027-11-20"
     },
     {
-      "abbr": "MobiSys",
-      "edition": "2028",
-      "kind": "논문",
-      "date": "2027-12-01"
-    },
-    {
       "abbr": "USENIX OSDI",
       "edition": "2028",
       "kind": "초록",
@@ -1149,17 +1145,23 @@ window.KIISE_DEADLINES = {
       "note": "롤링(매월 1일)"
     },
     {
-      "abbr": "ICME",
+      "abbr": "MobiSys",
       "edition": "2028",
       "kind": "논문",
-      "date": "2027-12-05",
-      "cat": "misc"
+      "date": "2027-12-04"
     },
     {
       "abbr": "USENIX OSDI",
       "edition": "2028",
       "kind": "논문",
       "date": "2027-12-08"
+    },
+    {
+      "abbr": "ICME",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-30",
+      "cat": "misc"
     },
     {
       "abbr": "VLDB",

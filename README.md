@@ -86,7 +86,8 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 │   └── email_state.json                    # 마지막 발송 회차 (Actions 가 자동 기록)
 ├── scripts/
 │   ├── build_data.py                        # CSV → docs/assets/data.js 생성기
-│   └── send_upcoming_email.py               # 다가오는 마감 이메일 발송
+│   ├── send_upcoming_email.py               # 다가오는 마감 이메일 발송
+│   └── precheck_deadlines.py                # 발송 전날 예상일 점검 이슈 생성
 ├── docs/                                     # GitHub Pages 배포 폴더
 │   ├── index.html                            # 대시보드 페이지
 │   ├── dashboard.html · korea.html · …       # 메뉴별 페이지 20개 (index.html 에서 자동 생성)
@@ -140,6 +141,35 @@ python3 scripts/build_data.py
 마감일은 `update_deadlines.py` 가 KIISE 마감과 같은 방식으로 매년(또는 `주기`마다) 앞으로 투영해
 `docs/assets/deadlines.js` 에만 `"cat": "misc"` 로 합칩니다 (`data/deadlines.json` 은 KIISE 전용 유지).
 주간 GitHub Actions(`update-deadlines.yml`)가 자동으로 같은 작업을 수행합니다.
+
+**마감일이 실제 공지와 다를 때 (확정 날짜 정정)**: 달력의 마감일은 직전 연도 일정을 +1년 밀어 만든
+**예상일**(화면의 "예상" 표시)입니다. 실제 마감은 해마다 달라지므로(예: MobiSys 12/1 → 12/4,
+ICME 12/5 → 12/30) 어긋날 수 있고, 시드(`data/deadlines.json`)의 `status: "confirmed"` 항목만 확정입니다.
+`deadlines.json` 의 한 항목만 고치면 매주 자동 갱신이 이전 예상일에서 파생된 **다음 회차 항목을 다시 만들어**
+같은 학회가 두 번 나타나므로, 정정은 `data/deadline_overrides.json` 에 적으세요.
+
+```json
+{ "items": [ { "abbr": "MobiSys", "edition": "2027", "kind": "논문", "date": "2026-12-04" } ] }
+```
+
+`python3 scripts/update_deadlines.py` (또는 주간 Actions)가 해당 항목과 그 오래된 후속 예상일을 지우고,
+이 날짜를 **확정**으로 표시하며, 내년 예상일도 이 날짜에서 다시 계산합니다. 기타(참고용) 학회도 같은 파일을
+씁니다. 한 회차에 라운드가 여러 개(VLDB 등)면 바꿀 기존 날짜를 `"replaces": "2026-12-01"` 로 지정해야 하며,
+지정하지 않으면 에러로 알려 줍니다.
+
+**메일의 예상일 표시와 일요일 사전 점검**: 알림 메일은 마감을 **✅ 확정**과 **⚠️ 예상일(공식 사이트 확인 필요)**
+두 구역으로 나눠 보여주고, 예상일에는 경고 배너와 항목별 **공식 CFP 확인** 링크를 붙입니다.
+또한 `deadline-precheck.yml` 이 발송 전날(기본: 일요일 09:17 KST, 지연에 대비해 15:17·21:17에도 재시도)
+`scripts/precheck_deadlines.py` 로 **다음 메일에 들어갈 예상일 목록**을 `deadline-check` 라벨의 GitHub 이슈로
+올립니다(GitHub 가 소유자에게 알림 메일을 보냄). 이슈의 CFP 링크로 실제 날짜를 확인하고, 함께 올라온 JSON 초안을
+`data/deadline_overrides.json` 에 붙여 커밋하면 달력 데이터가 즉시(`update-deadlines.yml` push 트리거) 다시 만들어져
+월요일 메일에 **확정**으로 나갑니다. 예상일이 없는 주에는 이슈를 만들지 않고, 같은 회차는 한 번만 만들며,
+이전 회차의 열린 이슈는 자동으로 닫습니다. 발송 요일·시각은 `data/email.json` 을 따릅니다.
+
+```bash
+# 로컬 미리보기 (이슈를 만들지 않고 파일만 씁니다)
+python3 scripts/precheck_deadlines.py --force --out-dir /tmp/precheck
+```
 
 **한국·일본 개최 학회 갱신**: 새 학회의 한국·일본 개최가 발표되면
 `data/korea_conferences.json` 의 `items` 에 항목을 추가(개최 국가는

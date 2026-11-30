@@ -1,0 +1,72 @@
+name: Deadline email pre-check
+
+# 발송 전날(기본: 일요일) 다음 마감 알림 메일에 들어갈 "예상일" 목록을 GitHub 이슈로 올린다.
+# 달력의 날짜는 직전 연도 일정에서 계산한 예상일이라 틀릴 수 있으므로(예: MobiSys 12/1 → 실제 12/4),
+# 사람이 공식 CFP 로 확인해 data/deadline_overrides.json 에 정정하면 월요일 메일에는 확정으로 나간다.
+#
+# 이슈가 만들어지면 GitHub 가 저장소 소유자에게 알림 메일을 보낸다.
+# 발송 일정은 data/email.json 을 따르며(워크플로 수정 불필요), 발송 30시간 이내일 때만 이슈를 만든다.
+# 같은 회차는 한 번만 만들고, 이전 회차의 열린 점검 이슈는 자동으로 닫는다.
+# 예상일이 하나도 없는 주에는 이슈를 만들지 않는다.
+on:
+  schedule:
+    # 09:17 · 15:17 · 21:17 KST (= 00:17 · 06:17 · 12:17 UTC) — GitHub 가 실행을 늦추거나 건너뛰는 경우를 대비한 3회
+    - cron: "17 0,6,12 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "발송 30시간 전 조건을 무시하고 지금 다음 회차 기준으로 점검 이슈 만들기"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deadline-precheck
+  cancel-in-progress: false
+
+jobs:
+  precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the pre-check issue (if an email is due soon)
+        env:
+          TZ: Asia/Seoul
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="--force"
+          fi
+          python3 scripts/precheck_deadlines.py --out-dir /tmp/precheck $ARGS
+
+      - name: Open the issue and close stale ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f /tmp/precheck/title.txt ]; then
+            echo "Nothing to check."
+            exit 0
+          fi
+          TITLE="$(cat /tmp/precheck/title.txt)"
+          SLOT="$(cat /tmp/precheck/slot.txt)"
+          gh label create deadline-check --color FBCA04 \
+            --description "다음 마감 알림 메일의 예상일 사전 점검" --force
+
+          # 같은 회차 이슈가 이미 있으면(열림/닫힘 무관) 다시 만들지 않는다.
+          EXISTING=$(gh issue list --label deadline-check --state all --limit 100 \
+            --json number,title --jq ".[] | select(.title | contains(\"사전 점검 — ${SLOT}\")) | .number" | head -n1)
+          if [ -n "$EXISTING" ]; then
+            echo "Issue #$EXISTING already exists for $SLOT."
+          else
+            gh issue create --title "$TITLE" --label deadline-check --body-file /tmp/precheck/body.md
+          fi
+
+          # 이전 회차의 열린 점검 이슈는 닫는다.
+          for N in $(gh issue list --label deadline-check --state open --limit 100 \
+              --json number,title --jq ".[] | select(.title | contains(\"사전 점검 — ${SLOT}\") | not) | .number"); do
+            gh issue close "$N" --comment "다음 회차(${SLOT}) 점검 이슈가 만들어져 자동으로 닫습니다." || true
+          done

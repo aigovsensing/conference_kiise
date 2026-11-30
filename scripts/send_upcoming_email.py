@@ -204,44 +204,73 @@ def subject_for(items: list, today: dt.date, dday: int) -> str:
     return f"[KIISE 선정 학회 마감 알림] D-{dday} 이내 다가오는 마감 {len(items)}건 · {day}"
 
 
+def split_items(items: list) -> tuple:
+    """(confirmed, estimated) — estimated = projected from last year's date, not verified."""
+    sure = [i for i in items if i.get("status") == "confirmed"]
+    return sure, [i for i in items if i.get("status") != "confirmed"]
+
+
+def _row(it: dict, estimated: bool) -> str:
+    e = html.escape
+    left = it["left"]
+    badge_bg = "#d93025" if left <= 3 else "#d9560b" if left <= 7 else "#2a78d6"
+    dlabel = "D-Day" if left == 0 else f"D-{left}"
+    gpill = ""
+    if it["grade"]:
+        gbg = {"S": "#2a78d6", "A": "#9ec5f4", "M": "#c3c1b8"}[it["grade"]]
+        gfg = "#ffffff" if it["grade"] == "S" else "#0b0b0b"
+        gpill = (f'<span style="display:inline-block;margin-left:6px;padding:1px 7px;'
+                 f'border-radius:9px;font-size:11px;background:{gbg};color:{gfg}">'
+                 f"{GRADE_KO[it['grade']]}</span>")
+    note = f" · {e(it['note'])}" if it.get("note") else ""
+    sub = f" · {e(it['subName'])}" if it.get("subName") else ""
+    bg = "background:#fff8e6;" if estimated else ""
+    # a confirmed date is shown plainly; an estimate is dashed, labelled and linked to the official CFP
+    date_style = ("border-bottom:1px dashed #d9560b" if estimated else "")
+    warn = (f'<div style="font-size:12px;color:#8a4b00;margin-top:5px">⚠️ <b>예상일</b> — 실제 마감일이 다를 수 있습니다. '
+            f'<a href="{e(search_url(it))}" style="color:#b25e00;font-weight:600">공식 CFP 확인 ↗</a></div>'
+            if estimated else "")
+    return (
+        f'<tr style="{bg}">'
+        f'<td style="padding:10px 8px;border-bottom:1px solid #e1e0d9;white-space:nowrap;vertical-align:top">'
+        f'<span style="display:inline-block;min-width:52px;text-align:center;padding:3px 6px;'
+        f'border-radius:6px;background:{badge_bg};color:#fff;font-weight:700;font-size:13px">{dlabel}</span>'
+        f'<div style="font-size:12px;color:#52514e;margin-top:4px"><span style="{date_style}">'
+        f'{it["d"]:%Y.%m.%d} ({DOW_KO[it["d"].weekday()]}){" 예상" if estimated else ""}</span></div></td>'
+        f'<td style="padding:10px 8px;border-bottom:1px solid #e1e0d9;vertical-align:top">'
+        f'<a href="{e(search_url(it))}" style="color:#0b0b0b;text-decoration:none;font-weight:700">'
+        f'{e(it["abbr"])} {e(str(it["edition"]))}</a>{gpill}'
+        f'<div style="font-size:13px;color:#0b0b0b;margin-top:3px">{e(it["kind"])} 마감{note}</div>'
+        + (f'<div style="font-size:12px;color:#898781;margin-top:2px">{e(it["name"])}{sub}</div>'
+           if it["name"] else "") + warn + '</td></tr>')
+
+
+def _section(title: str, color: str, rows: list) -> str:
+    head = (f'<tr><td colspan="2" style="padding:14px 8px 6px;font-size:13px;font-weight:700;color:{color};'
+            f'border-bottom:2px solid {color}">{title}</td></tr>')
+    return head + "".join(rows)
+
+
 def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "") -> str:
     e = html.escape
     page = cfg.get("page_url") or DEFAULT_PAGE
     manage = page.rsplit("/", 1)[0] + "/email.html"
-    rows = []
-    for it in items:
-        left = it["left"]
-        badge_bg = "#d93025" if left <= 3 else "#d9560b" if left <= 7 else "#2a78d6"
-        dlabel = "D-Day" if left == 0 else f"D-{left}"
-        grade = it["grade"]
-        gpill = ""
-        if grade:
-            gbg = {"S": "#2a78d6", "A": "#9ec5f4", "M": "#c3c1b8"}[grade]
-            gfg = "#ffffff" if grade == "S" else "#0b0b0b"
-            gpill = (f'<span style="display:inline-block;margin-left:6px;padding:1px 7px;'
-                     f'border-radius:9px;font-size:11px;background:{gbg};color:{gfg}">'
-                     f"{GRADE_KO[grade]}</span>")
-        est = ("" if it.get("status") == "confirmed" else
-               '<span style="display:inline-block;margin-left:6px;padding:1px 7px;'
-               'border-radius:9px;font-size:11px;border:1px dashed #898781;color:#52514e">예상</span>')
-        note = f" · {e(it['note'])}" if it.get("note") else ""
-        sub = f" · {e(it['subName'])}" if it.get("subName") else ""
-        rows.append(
-            '<tr>'
-            f'<td style="padding:10px 8px;border-bottom:1px solid #e1e0d9;white-space:nowrap;vertical-align:top">'
-            f'<span style="display:inline-block;min-width:52px;text-align:center;padding:3px 6px;'
-            f'border-radius:6px;background:{badge_bg};color:#fff;font-weight:700;font-size:13px">{dlabel}</span>'
-            f'<div style="font-size:12px;color:#52514e;margin-top:4px">{it["d"]:%Y.%m.%d} ({DOW_KO[it["d"].weekday()]})</div></td>'
-            f'<td style="padding:10px 8px;border-bottom:1px solid #e1e0d9;vertical-align:top">'
-            f'<a href="{e(search_url(it))}" style="color:#0b0b0b;text-decoration:none;font-weight:700">'
-            f'{e(it["abbr"])} {e(str(it["edition"]))}</a>{gpill}{est}'
-            f'<div style="font-size:13px;color:#0b0b0b;margin-top:3px">{e(it["kind"])} 마감{note}</div>'
-            + (f'<div style="font-size:12px;color:#898781;margin-top:2px">{e(it["name"])}{sub}</div>'
-               if it["name"] else "")
-            + '</td></tr>')
-    if not rows:
-        rows.append('<tr><td colspan="2" style="padding:24px 8px;text-align:center;color:#898781">'
-                    f"D-{dday} 이내에 예정된 초록·논문 마감이 없습니다.</td></tr>")
+    sure, est = split_items(items)
+    body = ""
+    if sure:
+        body += _section(f"✅ 확정된 마감 ({len(sure)}건)", "#0b8457", [_row(i, False) for i in sure])
+    if est:
+        body += _section(f"⚠️ 예상일 — 공식 사이트 확인 필요 ({len(est)}건)", "#b25e00", [_row(i, True) for i in est])
+    if not items:
+        body = ('<tr><td colspan="2" style="padding:24px 8px;text-align:center;color:#898781">'
+                f"D-{dday} 이내에 예정된 초록·논문 마감이 없습니다.</td></tr>")
+    banner = ""
+    if est:
+        banner = ('<div style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#fff3cd;'
+                  'border:1px solid #f0c36d;font-size:13px;color:#664d03">'
+                  f"⚠️ 아래 <b>{len(est)}건</b>은 직전 연도 일정으로 계산한 <b>예상일</b>이라 실제 마감일과 "
+                  "다를 수 있습니다. 제출 전에 각 항목의 <b>공식 CFP 확인</b> 링크로 반드시 확인하세요.</div>")
+    summary = (f"확정 <b>{len(sure)}건</b> · 예상 <b>{len(est)}건</b>" if items else "<b>0건</b>")
     hello = f"{e(name)}님, " if name else ""
     return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"></head>
@@ -250,9 +279,10 @@ def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "")
   <div style="background:#fcfcfb;border:1px solid #e1e0d9;border-radius:14px;padding:20px 18px">
     <h1 style="margin:0 0 4px;font-size:20px">⏳ 다가오는 마감 (D-{dday} 이내)</h1>
     <p style="margin:0 0 14px;font-size:13px;color:#52514e">{hello}{today:%Y년 %m월 %d일}({DOW_KO[today.weekday()]}) 기준
-      KIISE 우수 SW 국제학술대회의 초록·논문 마감 <b>{len(items)}건</b>을 알려드립니다.</p>
-    <table role="presentation" style="width:100%;border-collapse:collapse">{''.join(rows)}</table>
-    <p style="margin:16px 0 0;font-size:12px;color:#52514e">⚠️ 직전 연도 일정 기반 <b>예상일</b>이 포함되어 있습니다.
+      KIISE 우수 SW 국제학술대회의 초록·논문 마감 {summary}을 알려드립니다.</p>
+    {banner}
+    <table role="presentation" style="width:100%;border-collapse:collapse">{body}</table>
+    <p style="margin:16px 0 0;font-size:12px;color:#52514e">확정 표시가 없는 날짜는 모두 예상일입니다.
       실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인하세요. 학회명을 누르면 CFP 검색 결과가 열립니다.</p>
     <p style="margin:16px 0 0">
       <a href="{e(page)}" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#2a78d6;color:#fff;text-decoration:none;font-size:14px;font-weight:600">전체 마감 일정 보기 ↗</a>
@@ -266,16 +296,31 @@ def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "")
 
 def text_body(items: list, today: dt.date, dday: int, cfg: dict) -> str:
     lines = [f"⏳ 다가오는 마감 (D-{dday} 이내) — {today.isoformat()}({DOW_KO[today.weekday()]}) 기준", ""]
-    for it in items:
+
+    def line(it: dict) -> None:
         dl = "D-Day" if it["left"] == 0 else f"D-{it['left']}"
-        tag = "" if it.get("status") == "confirmed" else " [예상]"
         grade = f" [{GRADE_KO[it['grade']]}]" if it["grade"] else ""
-        lines.append(f"{dl:>6}  {it['date']}  {it['abbr']} {it['edition']} {it['kind']} 마감{grade}{tag}")
+        lines.append(f"{dl:>6}  {it['date']}  {it['abbr']} {it['edition']} {it['kind']} 마감{grade}")
         if it["name"]:
             lines.append(f"        {it['name']}")
+
+    sure, est = split_items(items)
+    if sure:
+        lines.append(f"✅ 확정된 마감 ({len(sure)}건)")
+        for it in sure:
+            line(it)
+        lines.append("")
+    if est:
+        lines.append(f"⚠️ 예상일 — 공식 사이트 확인 필요 ({len(est)}건)")
+        lines.append("   (직전 연도 일정으로 계산한 날짜라 실제와 다를 수 있습니다)")
+        for it in est:
+            line(it)
+            lines.append(f"        공식 CFP 확인: {search_url(it)}")
+        lines.append("")
     if not items:
         lines.append(f"D-{dday} 이내에 예정된 초록·논문 마감이 없습니다.")
-    lines += ["", "실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인하세요.",
+        lines.append("")
+    lines += ["실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인하세요.",
               f"전체 일정: {cfg.get('page_url') or DEFAULT_PAGE}"]
     return "\n".join(lines)
 
