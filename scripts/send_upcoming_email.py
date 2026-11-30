@@ -287,6 +287,9 @@ def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "")
     <p style="margin:16px 0 0">
       <a href="{e(page)}" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#2a78d6;color:#fff;text-decoration:none;font-size:14px;font-weight:600">전체 마감 일정 보기 ↗</a>
     </p>
+    <p style="margin:8px 0 0;font-size:12px;word-break:break-all">
+      <a href="{e(page)}" style="color:#2a78d6">{e(page)}</a>
+    </p>
   </div>
   <p style="font-size:11px;color:#898781;text-align:center;margin:12px 0 0">
     KIISE 우수 SW 국제학술대회 대시보드 · 발송 설정 변경/수신 해지:
