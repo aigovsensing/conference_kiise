@@ -166,6 +166,7 @@ window.KIISE_I18N = {
       "#h-deadline": "Paper Submission Deadline Calendar",
       "#s-deadline": "Abstract/paper deadlines of KIISE S/A venues and Other (reference) venues — <strong>estimated</strong> from previous cycles; always confirm on official sites. Other venues are shown with gray dashed chips.",
       "#cal-today": "Today",
+      "#cal-ics": "📅 ICS",
       ".cal-dow": "<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>",
       "#h-upcoming": "Upcoming Deadlines",
       "#s-upcoming": "Deadlines from now onward (S · A · Other) shown in <strong>KST</strong> with time remaining. Entries without a known time assume 23:59 AoE — <strong>estimates</strong> based on previous cycles",

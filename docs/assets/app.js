@@ -32,16 +32,9 @@
   // 마감일 항목의 확정 여부: status 가 "confirmed" 일 때만 확정, 그 외(미지정 포함)는 예상치
   const isConfirmed = (it) => it.status === "confirmed";
 
-  // 마감 시각(절대 시각) 계산. 항목에 time("HH:MM")·tz 가 없으면 학회 CFP 관례인
-  // AoE(UTC-12) 23:59 로 간주한다. 화면에는 항상 KST(UTC+9)로 환산해 표시한다.
-  const TZ_OFFSET = { AoE: -12, UTC: 0, GMT: 0, KST: 9, JST: 9, CET: 1, CEST: 2,
-                      EST: -5, EDT: -4, CST: -6, CDT: -5, MST: -7, MDT: -6, PST: -8, PDT: -7 };
-  function deadlineInstant(it) {
-    const [y, m, d] = it.date.split("-").map(Number);
-    const [hh, mm] = (it.time || "23:59").split(":").map(Number);
-    const off = TZ_OFFSET[it.tz || "AoE"];
-    return Date.UTC(y, m - 1, d, hh, mm) - (off === undefined ? -12 : off) * 3600000;
-  }
+  // 마감 시각(절대 시각) 계산은 ics.js 와 공유한다 (AoE 23:59 기본값).
+  // 화면에는 항상 KST(UTC+9)로 환산해 표시한다.
+  const { deadlineInstant } = window.KIISE_CAL;
   // KST 벽시계 값 (UTC getter 로 읽는다)
   const kstParts = (ms) => new Date(ms + 9 * 3600000);
 
@@ -626,6 +619,20 @@
     $("#cal-prev").onclick = () => { cur.setMonth(cur.getMonth() - 1); render(); };
     $("#cal-next").onclick = () => { cur.setMonth(cur.getMonth() + 1); render(); };
     $("#cal-today").onclick = () => { cur = new Date(); cur.setDate(1); render(); };
+
+    // 현재 분류 필터에 맞는 마감 일정을 .ics 로 내려받기 (구글·애플·아웃룩 캘린더 가져오기용)
+    const icsBtn = $("#cal-ics");
+    if (icsBtn) icsBtn.onclick = () => {
+      const text = window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() });
+      const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = calCat === "ALL" ? "kiise-deadlines.ics" : `kiise-deadlines-${calCat}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
     render();
 
     /* -------- upcoming deadlines list below the calendar -------- */

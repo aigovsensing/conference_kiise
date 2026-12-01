@@ -53,6 +53,9 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
   회색 "기타" 등급으로 표시. 요약 타일·등급 구성·대분야/소분야 차트, 목록(등급 필터 **기타**, 공식 사이트 🔗 링크),
   **달력**(논문 제출 마감 캘린더 · 다가오는 마감, 회색 점선 칩 + S/A/기타 분류 필터)에 반영.
   *이전 대비 변동*과 대시보드 *월별 학회 현황*은 KIISE 지정(S/A) 학회만 집계
+- **📅 캘린더 파일(ICS) 내보내기** — 달력의 **📅 ICS** 버튼으로 현재 분류 필터(전체/S/A/기타)에
+  맞는 마감 일정을 `.ics` 파일로 저장해 구글·애플·아웃룩 캘린더에 가져올 수 있습니다.
+  일정은 마감 시각(1시간)이며 하루 전 알림이 붙고, 예상일은 제목에 `[예상]`이 붙습니다.
 - **📧 다가오는 마감 이메일 알림** — GitHub Actions가 매주 월요일 07:00(KST)에
   ⏳ 다가오는 마감(D-7 이내) 정보를 이메일로 발송. 발송 요일·시각, 수신자, 수신자별
   D-day는 웹페이지 **📧 이메일 발송관리** 메뉴에서 편집하고 GitHub Token으로 바로 커밋
@@ -80,7 +83,7 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 ```
 .
 ├── data/
-│   ├── excellent_sw_conferences_2024.csv   # 원본 데이터 (KIISE)
+│   ├── excellent_sw_conferences_<연도>.csv # 원본 데이터 (KIISE, 2014·2016·2018·2020·2024)
 │   ├── misc_sw_conferences_2024.csv        # 기타(참고용) — KIISE 비지정 해외 학회
 │   ├── email.json                          # 마감 알림 메일 설정 (일정·수신자·D-day)
 │   └── email_state.json                    # 마지막 발송 회차 (Actions 가 자동 기록)
@@ -95,10 +98,21 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 │   │   └── excellent_sw_conferences_2024.csv # 원본 사본(참고용)
 │   └── assets/
 │       ├── style.css                         # 스타일 (라이트/다크)
+│       ├── ics.js                            # 마감 일정 계산 · .ics 생성 (순수 함수)
 │       ├── app.js                            # 차트·표·필터 로직 (vanilla JS)
 │       ├── email-admin.js                    # 📧 이메일 발송관리 (email.json 편집·커밋)
 │       └── data.js                           # 자동 생성 (window.KIISE_DATA)
+├── tests/                                   # 단위 테스트 (아래 *테스트* 참고)
 └── README.md
+```
+
+## 🧪 테스트
+
+데이터 빌드·마감 투영 로직(Python)과 `.ics` 생성(Node)에 대한 단위 테스트가 있습니다.
+
+```bash
+python3 -m unittest discover -s tests -v
+node --test tests/ics.test.js
 ```
 
 ## 🚀 로컬 실행

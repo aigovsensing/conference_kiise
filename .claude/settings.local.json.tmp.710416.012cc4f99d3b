@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /home/geunsik.lim/github-repo/conference_kiise branch)",
+      "Bash(python3 -m unittest discover -s tests)",
+      "Bash(node --test tests/ics.test.js)",
+      "Bash(python3 scripts/build_section_pages.py)",
+      "Bash(git add *)",
+      "Bash(git reset *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  }
+}
