@@ -1,3 +1,4 @@
 .env
 __pycache__/
 conference_kiise-main-*.zip
+.claude/settings.local.json*
