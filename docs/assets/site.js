@@ -143,6 +143,8 @@
   }
 
   function initAuth() {
+    // <script src="assets/site.js" data-public> 가 지정된 페이지는 접속 코드 없이 공개
+    if (document.currentScript && document.currentScript.hasAttribute("data-public")) return;
     if (isUnlocked()) return;
     lockPage();
 
