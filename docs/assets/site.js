@@ -143,6 +143,8 @@
   }
 
   function initAuth() {
+    // 접속 코드 기능 비활성화(더 이상 필요 없음). 다시 쓰려면 아래 줄을 삭제.
+    return;
     // <script src="assets/site.js" data-public> 가 지정된 페이지는 접속 코드 없이 공개
     if (document.currentScript && document.currentScript.hasAttribute("data-public")) return;
     if (isUnlocked()) return;
