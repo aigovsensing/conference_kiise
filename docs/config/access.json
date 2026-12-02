@@ -1,0 +1,14 @@
+{
+  "_comment": "접속 코드의 SHA-256 해시(hex)만 저장합니다. 평문 코드는 저장하지 마세요. 새 해시: printf '%s' '코드' | sha256sum . 정적 사이트의 간단한 접근 제한이며 민감정보 보호 목적이 아닙니다(해시가 클라이언트에 노출됨).",
+  "version": 1,
+  "codes": [
+    {
+      "id": "code-1",
+      "digest": "af36ce4dfe30e46821f11b640e9cc2d178a9c04a66f0d18cb21273358abeefaa"
+    },
+    {
+      "id": "code-2",
+      "digest": "a05f757677aa59387f11e957a42ed160dfab5539f7ce9f968daa66b7a29c0950"
+    }
+  ]
+}
