@@ -6,44 +6,8 @@
 // 실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인해야 합니다.
 // abbr 은 docs/assets/data.js 의 약칭과 일치해야 캘린더 칩이 학회 정보와 연결됩니다.
 window.KIISE_DEADLINES = {
-  "updated": "2026-11-30",
+  "updated": "2026-12-06",
   "items": [
-    {
-      "abbr": "AAMAS",
-      "edition": "2027",
-      "kind": "초록",
-      "date": "2026-10-01",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "HRI",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-01",
-      "cat": "misc"
-    },
-    {
-      "abbr": "IPDPS",
-      "edition": "2027",
-      "kind": "초록",
-      "date": "2026-10-01",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "VLDB",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-01",
-      "note": "롤링(매월 1일)",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "ICC",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-03",
-      "cat": "misc"
-    },
     {
       "abbr": "ICDE",
       "edition": "2027",
@@ -1169,6 +1133,12 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2028-01-01",
       "note": "롤링(매월 1일)"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-08"
     }
   ]
 };
