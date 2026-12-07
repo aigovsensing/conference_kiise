@@ -80,6 +80,13 @@ def fetch_count(stream: str, year: int) -> int:
             with urllib.request.urlopen(request, timeout=30) as response:
                 payload = json.load(response)
             break
+        except json.JSONDecodeError as error:
+            # DBLP 가 봇 차단 HTML 등 JSON 이 아닌 응답을 줄 때(실측: 2026-12-02 실패)
+            if attempt == 9:
+                raise
+            delay = 20 * (attempt + 1)
+            print(f"DBLP non-JSON response ({error}); retrying in {delay}s", flush=True)
+            time.sleep(delay)
         except urllib.error.HTTPError as error:
             if ((error.code != 429 and error.code < 500) or attempt == 9):
                 raise
@@ -96,14 +103,33 @@ def fetch_count(stream: str, year: int) -> int:
 
 
 def main() -> None:
-    records = []
+    # 이전 수집값(같은 연도 구성일 때만 재사용) — 일부 학회 수집이 실패해도 전체를 버리지 않는다.
+    previous = {}
+    if DATA_OUT.exists():
+        old = json.loads(DATA_OUT.read_text(encoding="utf-8"))
+        if old.get("years") == YEARS:
+            previous = {r["stream"]: r for r in old.get("records", [])}
+
+    records, failed = [], []
     for abbr, field, stream in CONFERENCES:
-        counts = []
-        for year in YEARS:
-            counts.append(fetch_count(stream, year))
-            time.sleep(3)  # DBLP asks automated clients to keep request rates low
+        try:
+            counts = []
+            for year in YEARS:
+                counts.append(fetch_count(stream, year))
+                time.sleep(3)  # DBLP asks automated clients to keep request rates low
+        except Exception as error:  # noqa: BLE001 — 한 학회의 실패가 전체 수집을 막지 않게 한다
+            print(f"WARNING {abbr}: {error}", flush=True)
+            failed.append(abbr)
+            if stream in previous:
+                records.append(previous[stream])
+            continue
         records.append({"abbr": abbr, "field": field, "stream": stream, "counts": counts})
         print(f"{abbr}: {counts}")
+    if not any(r["stream"] not in previous or r["counts"] != previous[r["stream"]]["counts"] for r in records) \
+            and len(failed) == len(CONFERENCES):
+        raise SystemExit("DBLP 수집이 모두 실패했습니다")
+    if failed:
+        print(f"수집 실패(이전 값 유지 또는 제외): {', '.join(failed)}")
 
     today = datetime.date.today().isoformat()
     data = {
