@@ -96,12 +96,12 @@ window.KIISE_KOREA = {
       "city": "교토",
       "cityEn": "Kyoto",
       "venue": "",
-      "start": "2027-08-17",
+      "start": "2027-08-20",
       "end": "2027-08-22",
       "deadlines": [
         {
           "kind": "논문",
-          "date": "2027-01-19",
+          "date": "2027-01-04",
           "note": "ARR 마감"
         }
       ],
