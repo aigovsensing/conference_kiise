@@ -6,51 +6,8 @@
 // 실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인해야 합니다.
 // abbr 은 docs/assets/data.js 의 약칭과 일치해야 캘린더 칩이 학회 정보와 연결됩니다.
 window.KIISE_DEADLINES = {
-  "updated": "2026-11-30",
+  "updated": "2026-12-07",
   "items": [
-    {
-      "abbr": "AAMAS",
-      "edition": "2027",
-      "kind": "초록",
-      "date": "2026-10-01",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "HRI",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-01",
-      "cat": "misc"
-    },
-    {
-      "abbr": "IPDPS",
-      "edition": "2027",
-      "kind": "초록",
-      "date": "2026-10-01",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "VLDB",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-01",
-      "note": "롤링(매월 1일)",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "ICC",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-03",
-      "cat": "misc"
-    },
-    {
-      "abbr": "ICDE",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-07",
-      "note": "1차 라운드"
-    },
     {
       "abbr": "AAMAS",
       "edition": "2027",
@@ -257,10 +214,27 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ACL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-04",
+      "status": "confirmed",
+      "note": "ARR 마감"
+    },
+    {
       "abbr": "IJCAI",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-01-08"
+      "date": "2027-01-04",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-11",
+      "status": "confirmed",
+      "note": "저자정보 마감 동일"
     },
     {
       "abbr": "SIGMETRICS",
@@ -302,19 +276,6 @@ window.KIISE_DEADLINES = {
       "date": "2027-01-15",
       "note": "분기 마감",
       "status": "confirmed"
-    },
-    {
-      "abbr": "IJCAI",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-15"
-    },
-    {
-      "abbr": "ACL",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-19",
-      "note": "ARR 마감"
     },
     {
       "abbr": "CAV",
@@ -1169,6 +1130,33 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2028-01-01",
       "note": "롤링(매월 1일)"
+    },
+    {
+      "abbr": "ACL",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-04",
+      "note": "ARR 마감"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-04"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-11",
+      "note": "저자정보 마감 동일"
+    },
+    {
+      "abbr": "SIGMETRICS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-11",
+      "note": "3차 라운드"
     }
   ]
 };

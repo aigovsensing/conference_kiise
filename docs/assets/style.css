@@ -576,6 +576,7 @@ tr.misc-row td { color: var(--text-2); }
 .up-badge.est { background: color-mix(in srgb, #f4b400 14%, transparent); border-color: color-mix(in srgb, #f4b400 45%, transparent); color: #9a7b00; }
 :root[data-theme="dark"] .up-badge.est { color: #e8c359; }
 .up-kind { margin: 3px 0 0; font-size: .82rem; color: var(--text-2); font-weight: 600; }
+.up-pubs { margin: 3px 0 0; font-size: .77rem; color: var(--text-2); }
 .up-name { margin: 2px 0 0; font-size: .77rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upcoming-more-wrap { text-align: center; margin-top: 12px; }
 @media (max-width: 560px) {

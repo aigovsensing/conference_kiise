@@ -652,6 +652,18 @@
         openConfSearch(q, T.panelTitle(it.abbr, it.edition, T.kind(it.kind)));
       }
 
+      // 학회별 과년도 등재 논문수 (DBLP, data/publications.json). 약칭의 ACM/IEEE 접두어는 무시.
+      const pubs = window.KIISE_PUBLICATIONS;
+      const pubKey = (a) => String(a).replace(/^(ACM|IEEE)\s+/i, "").toUpperCase();
+      const pubByAbbr = {};
+      if (pubs && Array.isArray(pubs.records)) pubs.records.forEach((r) => { pubByAbbr[pubKey(r.abbr)] = r; });
+      function pubLine(it) {
+        const r = pubByAbbr[pubKey(it.abbr)];
+        if (!r || !pubs.years) return `<p class="up-pubs muted">${T.upPubsNone}</p>`;
+        const rows = pubs.years.map((y, i) => [y, r.counts[i]]).filter((x) => x[1] > 0).slice(-3).reverse();
+        return rows.length ? `<p class="up-pubs">${T.upPubs(rows)}</p>` : `<p class="up-pubs muted">${T.upPubsNone}</p>`;
+      }
+
       drawUpcoming = function () {
         upList.innerHTML = "";
         const now = Date.now();
@@ -689,6 +701,7 @@
               `</div>` +
               `<p class="up-kind">${T.kindLine(T.kind(it.kind), it.note ? T.note(it.note) : "")}</p>` +
               (rec ? `<p class="up-name">${rec.name}</p>` : "") +
+              pubLine(it) +
             `</div>`;
           li.title = T.upClickTitle;
           li.onclick = () => searchFor(it);

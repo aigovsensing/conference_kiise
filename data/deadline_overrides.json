@@ -14,6 +14,29 @@
       "kind": "논문",
       "date": "2026-12-30",
       "source": "사용자 확인 2026-11-30 (기존 예상일 2026-12-05)"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-04",
+      "source": "IJCAI 2027 CFP Main Track (23:59 AoE) 2026-12-07 확인"
+    },
+    {
+      "abbr": "IJCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-11",
+      "note": "저자정보 마감 동일",
+      "source": "IJCAI 2027 CFP Main Track (23:59 AoE) 2026-12-07 확인"
+    },
+    {
+      "abbr": "ACL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-04",
+      "note": "ARR 마감",
+      "source": "ACL 2027 Main CFP (기존 예상일 2027-01-19) 2026-12-07 확인"
     }
   ]
 }
