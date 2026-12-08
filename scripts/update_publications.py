@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Fetch real yearly conference publication counts from the DBLP Search API.
+"""Fetch real yearly conference publication counts (DBLP + OpenAlex).
 
-The count is DBLP's number of indexed records in each conference stream/year.
+Two sources, kept per record ("source"):
+  * DBLP  — the 16 KIISE sub-field representatives below. DBLP sometimes serves a
+    bot-check page to CI runners; then the previous values are kept.
+  * OpenAlex — additional conferences for upcoming.html (OPENALEX below), counted
+    by publication year over the listed OpenAlex source ids. Only conferences whose
+    OpenAlex coverage was checked against known DBLP numbers are listed.
+Counts are the number of indexed records per conference/year (not an official
+accepted-paper count).
 The generated files intentionally retain source and retrieval metadata so the
 dashboard never presents these values as hand-entered or predictive statistics.
 """
@@ -37,38 +44,61 @@ CONFERENCES = [
     ("RECOMB", "Bio", "recomb"),
     ("CVPR", "CV", "cvpr"),
     ("ICRA", "Robot", "icra"),
-    # 다가오는 마감 목록(upcoming.html)에 표시할 추가 학회. DBLP 스트림 이름은 dblp.org/streams/conf/<stream> 기준.
-    ("AAAI", "ML", "aaai"),
-    ("IJCAI", "ML", "ijcai"),
-    ("NeurIPS", "ML", "nips"),
-    ("ICLR", "ML", "iclr"),
-    ("EMNLP", "NLP", "emnlp"),
-    ("NAACL", "NLP", "naacl"),
-    ("ICCV", "CV", "iccv"),
-    ("WWW", "DM", "www"),
-    ("CIKM", "DM", "cikm"),
-    ("ICDM", "DM", "icdm"),
-    ("WSDM", "DM", "wsdm"),
-    ("SIGIR", "DM", "sigir"),
-    ("ICDE", "DB", "icde"),
-    ("PLDI", "PL", "pldi"),
-    ("ASPLOS", "Arch", "asplos"),
-    ("MICRO", "Arch", "micro"),
-    ("HPCA", "Arch", "hpca"),
-    ("SOSP", "OS", "sosp"),
-    ("USENIX NSDI", "Net", "nsdi"),
-    ("SIGCOMM", "Net", "sigcomm"),
-    ("MobiCom", "Net", "mobicom"),
-    ("FSE", "SE", "sigsoft"),
-    ("ASE", "SE", "kbse"),
-    ("IPDPS", "HPC", "ipps"),
-    ("NDSS", "Sec", "ndss"),
-    ("USENIX Security", "Sec", "uss"),
-    ("S&P", "Sec", "sp"),
 ]
 API = "https://dblp.org/search/publ/api"
 SOURCE_URL = "https://dblp.org/"
 USER_AGENT = "conference-kiise-dashboard/1.0 (https://github.com/leemgs/conference_kiise)"
+
+
+# (표시 약칭, 연구 분야, OpenAlex source id 목록) — 2026-12 에 DBLP 수치와 대조해 커버리지가 타당한 학회만 등재.
+# 제외(OpenAlex 커버리지 불완전): POPL, PLDI, USENIX NSDI/OSDI, SIGMOD, INFOCOM, ACL.
+OPENALEX_API = "https://api.openalex.org/works"
+OPENALEX = [
+    ("EMNLP", "NLP", ["S4363608991"]),
+    ("NAACL", "NLP", ["S4363608774", "S4306420633"]),
+    ("IJCAI", "ML", ["S4306419999"]),
+    ("AAAI", "ML", ["S4210191458"]),
+    ("NeurIPS", "ML", ["S4363606243"]),
+    ("ICLR", "ML", ["S4306419637"]),
+    ("ICCV", "CV", ["S4363607764"]),
+    ("WWW", "DM", ["S7407088480"]),
+    ("CIKM", "DM", ["S4393918199"]),
+    ("ICDM", "DM", ["S4210214883"]),
+    ("WSDM", "DM", ["S4363608885"]),
+    ("SIGIR", "DM", ["S4363608773"]),
+    ("ICDE", "DB", ["S4210210321"]),
+    ("ASPLOS", "Arch", ["S7407086669"]),
+    ("MICRO", "Arch", ["S4210171338"]),
+    ("HPCA", "Arch", ["S4210184388"]),
+    ("SOSP", "OS", ["S7407089168"]),
+    ("SIGCOMM", "Net", ["S7407086014"]),
+    ("MobiCom", "Net", ["S4363608994"]),
+    ("FSE", "SE", ["S4363608883"]),
+    ("ASE", "SE", ["S4363608212"]),
+    ("IPDPS", "HPC", ["S4210174069"]),
+    ("NDSS", "Sec", ["S4306420590"]),
+    ("USENIX Security", "Sec", ["S4306421123"]),
+    ("S&P", "Sec", ["S4210233669"]),
+]
+
+
+def fetch_openalex(ids: list) -> list:
+    query = urllib.parse.urlencode({
+        "filter": "primary_location.source.id:" + "|".join(ids)
+                  + f",publication_year:{YEARS[0]}-{YEARS[-1]}",
+        "group_by": "publication_year",
+    })
+    request = urllib.request.Request(OPENALEX_API + "?" + query, headers={"User-Agent": USER_AGENT})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                groups = json.load(response)["group_by"]
+            by_year = {int(g["key"]): int(g["count"]) for g in groups}
+            return [by_year.get(y, 0) for y in YEARS]
+        except (urllib.error.URLError, ConnectionError, http.client.HTTPException, ValueError) as error:
+            if attempt == 3:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 class DblpBlocked(Exception):
@@ -115,7 +145,13 @@ def main() -> None:
             previous = {r["stream"]: r for r in old.get("records", [])}
 
     records, failed = [], []
+    blocked = False
     for abbr, field, stream in CONFERENCES:
+        if blocked:  # 차단 중에는 나머지 DBLP 호출을 건너뛰고 이전 값을 유지
+            failed.append(abbr)
+            if stream in previous:
+                records.append(previous[stream])
+            continue
         try:
             counts = []
             for year in YEARS:
@@ -123,28 +159,48 @@ def main() -> None:
                 time.sleep(3)  # DBLP asks automated clients to keep request rates low
         except DblpBlocked as error:
             # 차단 상태에서는 나머지 학회도 모두 실패하므로 즉시 중단(이전 값 유지)
-            print(f"DBLP 차단 감지 — 수집 중단 ({abbr}): {error}", flush=True)
-            raise SystemExit("DBLP 가 요청을 차단했습니다. 기존 데이터를 유지합니다.")
+            print(f"DBLP 차단 감지 — DBLP 수집 중단 ({abbr}): {error}", flush=True)
+            blocked = True
+            failed.append(abbr)
+            if stream in previous:
+                records.append(previous[stream])
+            continue
         except Exception as error:  # noqa: BLE001 — 한 학회의 실패가 전체 수집을 막지 않게 한다
             print(f"WARNING {abbr}: {error}", flush=True)
             failed.append(abbr)
             if stream in previous:
                 records.append(previous[stream])
             continue
-        records.append({"abbr": abbr, "field": field, "stream": stream, "counts": counts})
+        records.append({"abbr": abbr, "field": field, "stream": stream, "source": "DBLP", "counts": counts})
         print(f"{abbr}: {counts}")
-    if not any(r["stream"] not in previous or r["counts"] != previous[r["stream"]]["counts"] for r in records) \
-            and len(failed) == len(CONFERENCES):
-        raise SystemExit("DBLP 수집이 모두 실패했습니다")
+    for r in records:
+        r.setdefault("source", "DBLP")
     if failed:
-        print(f"수집 실패(이전 값 유지 또는 제외): {', '.join(failed)}")
+        print(f"DBLP 수집 실패(이전 값 유지 또는 제외): {', '.join(failed)}")
+
+    oa_ok = 0
+    for abbr, field, ids in OPENALEX:
+        stream = "openalex:" + "+".join(ids)
+        try:
+            counts = fetch_openalex(ids)
+        except Exception as error:  # noqa: BLE001
+            print(f"WARNING OpenAlex {abbr}: {error}", flush=True)
+            if stream in previous:
+                records.append(previous[stream])
+            continue
+        records.append({"abbr": abbr, "field": field, "stream": stream, "source": "OpenAlex", "counts": counts})
+        oa_ok += 1
+        print(f"{abbr} (OpenAlex): {counts}")
+        time.sleep(0.2)
+    if not oa_ok and len(failed) == len(CONFERENCES):
+        raise SystemExit("DBLP·OpenAlex 수집이 모두 실패했습니다")
 
     today = datetime.date.today().isoformat()
     data = {
         "sample": False,
-        "source": "DBLP Computer Science Bibliography",
+        "source": "DBLP Computer Science Bibliography · OpenAlex",
         "sourceUrl": SOURCE_URL,
-        "method": "DBLP Search API conference-stream record count",
+        "method": "DBLP Search API conference-stream record count; OpenAlex works grouped by publication_year (per-record source)",
         "retrieved": today,
         "years": YEARS,
         "records": records,
@@ -152,7 +208,7 @@ def main() -> None:
     serialized = json.dumps(data, ensure_ascii=False, indent=2)
     DATA_OUT.write_text(serialized + "\n", encoding="utf-8")
     JS_OUT.write_text(
-        "// DBLP에서 자동 수집한 실제 등재 레코드 수 — 직접 수정하지 마세요.\n"
+        "// DBLP·OpenAlex에서 자동 수집한 실제 등재 레코드 수 — 직접 수정하지 마세요.\n"
         "window.KIISE_PUBLICATIONS = " + serialized + ";\n",
         encoding="utf-8",
     )

@@ -6,22 +6,8 @@
 // 실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인해야 합니다.
 // abbr 은 docs/assets/data.js 의 약칭과 일치해야 캘린더 칩이 학회 정보와 연결됩니다.
 window.KIISE_DEADLINES = {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "items": [
-    {
-      "abbr": "AAMAS",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-08",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "IPDPS",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-08",
-      "status": "confirmed"
-    },
     {
       "abbr": "NAACL",
       "edition": "2027",
@@ -1157,6 +1143,13 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2028-01-11",
       "note": "3차 라운드"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-12",
+      "note": "1차 라운드"
     }
   ]
 };

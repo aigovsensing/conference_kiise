@@ -661,7 +661,7 @@
         const r = pubByAbbr[pubKey(it.abbr)];
         if (!r || !pubs.years) return `<p class="up-pubs muted">${T.upPubsNone}</p>`;
         const rows = pubs.years.map((y, i) => [y, r.counts[i]]).filter((x) => x[1] > 0).slice(-3).reverse();
-        return rows.length ? `<p class="up-pubs">${T.upPubs(rows)}</p>` : `<p class="up-pubs muted">${T.upPubsNone}</p>`;
+        return rows.length ? `<p class="up-pubs">${T.upPubs(rows, r.source || "DBLP")}</p>` : `<p class="up-pubs muted">${T.upPubsNone}</p>`;
       }
 
       drawUpcoming = function () {

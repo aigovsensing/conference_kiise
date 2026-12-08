@@ -24,7 +24,7 @@
   sourceLink.href = data.sourceUrl || "https://dblp.org/";
   sourceLink.target = "_blank";
   sourceLink.rel = "noopener";
-  source.append(sourceLink, ` · DBLP 학회 스트림에 등재된 레코드 수 · 수집일 ${data.retrieved || "-"}`);
+  source.append(sourceLink, ` · DBLP 학회 스트림 / OpenAlex 학회 소스에 등재된 레코드 수(학회별 출처 상이) · 수집일 ${data.retrieved || "-"}`);
 
   [...data.years].reverse().forEach((year) => {
     const option = make("option", "", `${year}년`);
