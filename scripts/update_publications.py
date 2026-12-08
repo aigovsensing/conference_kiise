@@ -71,6 +71,10 @@ SOURCE_URL = "https://dblp.org/"
 USER_AGENT = "conference-kiise-dashboard/1.0 (https://github.com/leemgs/conference_kiise)"
 
 
+class DblpBlocked(Exception):
+    """DBLP 가 JSON 이 아닌 응답(봇 차단 등)을 계속 돌려줄 때."""
+
+
 def fetch_count(stream: str, year: int) -> int:
     query = f"stream:streams/conf/{stream}: year:{year}:"
     url = API + "?" + urllib.parse.urlencode({"q": query, "format": "json", "h": 0})
@@ -82,8 +86,8 @@ def fetch_count(stream: str, year: int) -> int:
             break
         except json.JSONDecodeError as error:
             # DBLP 가 봇 차단 HTML 등 JSON 이 아닌 응답을 줄 때(실측: 2026-12-02 실패)
-            if attempt == 9:
-                raise
+            if attempt >= 2:  # 차단은 오래 가므로 길게 매달리지 않는다(최대 3회)
+                raise DblpBlocked(str(error))
             delay = 20 * (attempt + 1)
             print(f"DBLP non-JSON response ({error}); retrying in {delay}s", flush=True)
             time.sleep(delay)
@@ -117,6 +121,10 @@ def main() -> None:
             for year in YEARS:
                 counts.append(fetch_count(stream, year))
                 time.sleep(3)  # DBLP asks automated clients to keep request rates low
+        except DblpBlocked as error:
+            # 차단 상태에서는 나머지 학회도 모두 실패하므로 즉시 중단(이전 값 유지)
+            print(f"DBLP 차단 감지 — 수집 중단 ({abbr}): {error}", flush=True)
+            raise SystemExit("DBLP 가 요청을 차단했습니다. 기존 데이터를 유지합니다.")
         except Exception as error:  # noqa: BLE001 — 한 학회의 실패가 전체 수집을 막지 않게 한다
             print(f"WARNING {abbr}: {error}", flush=True)
             failed.append(abbr)
