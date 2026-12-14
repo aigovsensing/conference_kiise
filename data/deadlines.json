@@ -1,22 +1,6 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-14",
   "items": [
-    {
-      "abbr": "NAACL",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-12",
-      "note": "ARR 마감",
-      "status": "confirmed"
-    },
-    {
-      "abbr": "OOPSLA",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-14",
-      "note": "1차 라운드",
-      "status": "confirmed"
-    },
     {
       "abbr": "CHES",
       "edition": "2027",
@@ -960,6 +944,31 @@
       "kind": "논문",
       "date": "2028-01-12",
       "note": "1차 라운드"
+    },
+    {
+      "abbr": "USENIX ATC",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-13"
+    },
+    {
+      "abbr": "CAV",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-14"
+    },
+    {
+      "abbr": "SIGIR",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-14"
+    },
+    {
+      "abbr": "CHES",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-15",
+      "note": "분기 마감"
     }
   ]
 }
