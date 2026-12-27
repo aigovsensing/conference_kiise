@@ -1,13 +1,6 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "items": [
-    {
-      "abbr": "WWW",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-25",
-      "status": "confirmed"
-    },
     {
       "abbr": "ISSTA",
       "edition": "2027",
@@ -972,6 +965,31 @@
       "edition": "2028",
       "kind": "초록",
       "date": "2028-01-23"
+    },
+    {
+      "abbr": "USENIX Security",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-26",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "ICML",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-28"
+    },
+    {
+      "abbr": "RSS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-29"
+    },
+    {
+      "abbr": "SIGCOMM",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-29"
     }
   ]
 }
