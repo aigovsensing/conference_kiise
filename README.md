@@ -128,9 +128,12 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 python3 -m unittest discover -s tests -v
 node --test tests/*.test.js
 python3 scripts/validate_site.py
+node tests/browser/smoke.mjs      # Chrome 필요 (다른 위치면 CHROME=/path/to/chrome)
 ```
 
 - `test_scheduled_scripts.py` — 예약 실행되는 스크립트를 저장소 사본에서 네트워크 없이 실제로 돌립니다. 마감 갱신은 날짜를 2년 뒤까지 옮겨 가며 확인
+- `browser/smoke.mjs` — 실제 Chrome 으로 모든 페이지를 한국어 데스크톱과 영어 다크 휴대폰 화면으로 열어 스크립트 오류, 없는 파일,
+  가로 스크롤, 필터·정렬·ICS·CSV·구독 동작을 확인합니다. 인터넷에는 접속하지 않습니다
 - `test_workflows.py` — 실행 일정이 바뀌지 않았는지 확인하고, 커밋·푸시 충돌, Issues 꺼짐, PR 생성 실패 상황을 재현
 
 ## 🤖 자동 실행 (GitHub Actions)
@@ -143,7 +146,7 @@ python3 scripts/validate_site.py
 | `korea-scan.yml` | 매주 화 05:00 | 한국·일본 개최 후보 스캔 |
 | `korea-monthly-check.yml` | 매월 2일 04:00 | 지난 학회 보관 · 점검 목록 |
 | `update-publications.yml` | 매월 2일 03:30 | 등재 논문수 갱신 |
-| `tests.yml` | 푸시 · PR · 매주 수 10:40 | 테스트 · 데이터 검증 · 자동 갱신이 멈췄는지 확인 |
+| `tests.yml` | 푸시 · PR · 매주 수 10:40 | 테스트 · 브라우저 점검 · 데이터 검증 · 자동 갱신이 멈췄는지 확인 |
 
 - **깨진 데이터는 게시되지 않습니다.** 데이터를 갱신하는 워크플로는 커밋 직전에 `validate_site.py` 로 형식 오류와
   항목 급감(30% 초과)을 확인합니다. 실패하면 라이브 사이트는 직전 정상 상태로 남고 GitHub 가 실패 메일을 보냅니다.

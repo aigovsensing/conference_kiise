@@ -36,3 +36,15 @@ jobs:
       - name: Check that the scheduled updates are still running
         if: github.event_name == 'schedule'
         run: python3 scripts/validate_site.py --max-age
+
+  # 실제 Chrome 으로 모든 페이지를 한국어 데스크톱·영어 휴대폰으로 열어 본다 (러너에 설치된 Chrome 사용)
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Open every page in Chrome
+        run: node tests/browser/smoke.mjs

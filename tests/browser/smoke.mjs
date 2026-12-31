@@ -1,0 +1,164 @@
+// 실제 Chrome 으로 모든 페이지를 열어 보는 점검. 추가 패키지 없이 Node 22 와 설치된 Chrome 만 쓴다.
+//   node tests/browser/smoke.mjs            (Chrome 위치가 다르면 CHROME=/path/to/chrome)
+// 인터넷에는 접속하지 않는다: 파일은 임시 로컬 서버가 주고, GitHub API 요청은 404 로 대신 답한다.
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".ics": "text/calendar" };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const problems = [];
+
+/* ---------- local server ---------- */
+const server = http.createServer((req, res) => {
+  const name = decodeURIComponent(req.url.split("?")[0]).slice(1);
+  const file = path.join(DOCS, name);
+  const ok = file.startsWith(DOCS + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile();
+  if (!ok && name !== "favicon.ico") problems.push(`404 ${name}`);
+  res.writeHead(ok ? 200 : 404, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
+  res.end(ok ? fs.readFileSync(file) : "");
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+/* ---------- Chrome over the DevTools protocol ---------- */
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kiise-smoke-"));
+const chrome = spawn(process.env.CHROME || "google-chrome",
+  ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--no-first-run",
+    "--disable-background-networking", "--disable-component-update",
+    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1200,1000", "about:blank"],
+  // D-Bus 를 끄지 않으면 데스크톱 세션이 없는 서버에서 첫 페이지가 25초(버스 응답 대기) 늦게 열린다
+  { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: "/dev/null" } });
+function finish(code) {
+  chrome.once("exit", () => {
+    // Chrome 의 자식 프로세스가 아직 파일을 쓰고 있을 수 있다. 임시 폴더가 남아도 점검 결과는 그대로 둔다
+    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch (_) { /* temp */ }
+    process.exit(code);
+  });
+  if (!chrome.kill()) process.exit(code);
+}
+chrome.once("error", (e) => { console.error(`Chrome 을 실행하지 못했습니다: ${e.message}`); process.exit(1); });
+setTimeout(() => { console.error("FAIL  180초 안에 끝나지 않았습니다"); finish(1); }, 180000).unref();
+
+const endpoint = await new Promise((resolve) => {
+  let log = "";
+  chrome.stderr.on("data", (d) => {
+    log += d;
+    const m = log.match(/ws:\/\/\S+/);
+    if (m) resolve(m[0]);
+  });
+});
+const tabs = await (await fetch(`http://${new URL(endpoint).host}/json`)).json();
+const socket = new WebSocket(tabs.find((t) => t.type === "page").webSocketDebuggerUrl);
+await new Promise((r) => { socket.onopen = r; });
+const pending = new Map();
+let lastId = 0, current = "";
+socket.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id) { pending.get(m.id)(m.result || {}); pending.delete(m.id); return; }
+  if (m.method === "Runtime.exceptionThrown") {
+    const d = m.params.exceptionDetails;
+    problems.push(`${current}: ${(d.exception && d.exception.description) || d.text}`);
+  }
+};
+const send = (method, params = {}) => new Promise((r) => {
+  pending.set(++lastId, r);
+  socket.send(JSON.stringify({ id: lastId, method, params }));
+});
+async function evaluate(expression) {
+  const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) return "ERROR " + ((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text);
+  return r.result && r.result.value;
+}
+await send("Runtime.enable");
+await send("Page.enable");
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+  const realFetch = window.fetch;
+  window.fetch = (u, o) => /^https?:\\/\\/(?!127\\.0\\.0\\.1)/.test(String(u && u.url || u))
+    ? Promise.resolve(new Response("{}", { status: 404 })) : realFetch(u, o);
+  HTMLAnchorElement.prototype.click = function () { if (this.download) window.__download = this.download; };
+  const makeUrl = URL.createObjectURL;
+  URL.createObjectURL = (b) => { window.__blob = b; return makeUrl.call(URL, b); };` });
+
+async function open(page) {
+  current = page;
+  await evaluate("window.__old = 1");
+  await send("Page.navigate", { url: BASE + page });
+  for (let i = 0; i < 400; i++) {
+    if (await evaluate("!window.__old && document.readyState === 'complete'") === true) return;
+    await wait(25);
+  }
+  problems.push(`${page}: 10초 안에 열리지 않았습니다`);
+}
+
+/* ---------- checks ---------- */
+let failed = 0, passed = 0;
+// 값이 맞을 때까지 최대 3초 기다린다(느린 실행 환경에서 시간 차로 실패하지 않게)
+async function check(name, expression, ok) {
+  let got;
+  for (let i = 0; i < 60; i++) {
+    got = await evaluate(expression);
+    if (typeof got !== "string" || !got.startsWith("ERROR")) { if (ok(got)) { passed++; return; } }
+    await wait(50);
+  }
+  failed++;
+  console.log(`FAIL  ${name}: ${JSON.stringify(got)}`);
+}
+const click = async (selector) => {
+  const r = await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  if (r) problems.push(`${current}: ${selector} 를 누르지 못했습니다 (${r})`);
+};
+const isTrue = (v) => v === true;
+const pages = fs.readdirSync(DOCS).filter((f) => f.endsWith(".html")).sort();
+
+// 1) 모든 페이지가 자기 화면 하나만 열고, 오류·없는 파일이 없다 (한국어 데스크톱 → 영어 다크 휴대폰)
+await open("index.html");
+await evaluate("localStorage.clear()");
+for (const mode of ["ko", "en-dark-mobile"]) {
+  if (mode !== "ko") {
+    await evaluate(`localStorage.setItem("kiise-lang", "en"); localStorage.setItem("kiise-theme", "dark")`);
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: true });
+  }
+  for (const page of pages) {
+    await open(page);
+    await check(`${mode} ${page} 화면 하나`,
+      `document.querySelectorAll("main > [id^=view-]:not([hidden])").length + "/" + document.querySelectorAll(".view-tabs .active").length`,
+      (v) => v === "1/1");
+    // 휴대폰 흉내에서는 innerWidth 가 내용만큼 늘어나므로 실제 화면 폭과 비교한다
+    await check(`${mode} ${page} 가로 스크롤 없음`, `document.documentElement.scrollWidth - ${mode === "ko" ? "window.innerWidth" : 390}`, (v) => v <= 0);
+  }
+}
+await evaluate("localStorage.clear()");
+await send("Emulation.clearDeviceMetricsOverride");
+
+// 2) 목록: 필터가 주소에 담기고, 다음 마감 순 정렬과 관심 학회 저장이 된다
+await open("conferences.html?grade=S");
+await check("등급 필터 주소", `[...document.querySelectorAll("#conf-tbody .pill[class*=grade-]")].every((p) => p.textContent === "S") && document.querySelectorAll("#conf-tbody tr").length > 5`, isTrue);
+await click('#conf-table th[data-sort="next"]');
+await check("다음 마감 순 정렬", `(() => { const d = [...document.querySelectorAll("#conf-tbody .nx-date")].map((x) => x.textContent); return d.length > 5 && String(d) === String([...d].sort()); })()`, isTrue);
+await click("#conf-tbody .fav-btn");
+await check("관심 학회 저장", `JSON.parse(localStorage.getItem("kiise-fav")).length`, (v) => v === 1);
+await click("#list-csv");
+await check("목록 CSV", `window.__download + (window.__blob.size > 1000)`, (v) => /^kiise-conferences-.*\.csvtrue$/.test(v));
+
+// 3) 달력·다가오는 마감: 일정이 그려지고 필터·내보내기가 된다
+await open("calendar.html");
+await check("다가오는 마감 표시", `document.querySelectorAll("#upcoming-list .up-item").length > 5`, isTrue);
+await click("#cal-ics");
+await check("ICS 전체", `(async () => ((await window.__blob.text()).match(/BEGIN:VEVENT/g) || []).length === KIISE_DEADLINES.items.length)()`, isTrue);
+await click('#cal-filter [data-val="S"]');
+await check("S 필터", `location.search === "?cal=S" && [...document.querySelectorAll("#upcoming-list .up-item")].every((x) => x.querySelector(".grade-s"))`, isTrue);
+await click("#cal-sub");
+await check("구독 주소", `(async () => { const u = document.querySelector("#cal-sub-url").value; const t = await (await fetch(u)).text(); return u.endsWith("/ics/s.ics") && t.startsWith("BEGIN:VCALENDAR"); })()`, isTrue);
+
+// 4) 이메일 관리: GitHub 에 연결되지 않아도 화면이 깨지지 않는다
+await open("email.html");
+await check("이메일 화면", `document.querySelector("#email-schedule-card").textContent.trim().length > 50`, isTrue);
+
+problems.forEach((p) => console.log(`FAIL  ${p}`));
+console.log(`${passed} passed, ${failed + problems.length} failed`);
+finish(failed + problems.length ? 1 : 0);
