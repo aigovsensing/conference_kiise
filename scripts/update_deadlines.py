@@ -9,6 +9,10 @@ covers roughly [today - 60 days, today + 400 days], then rewrites:
   - docs/assets/deadlines.js   (asset consumed by the dashboard)
   - docs/index.html            (cache-busting ?v= stamp for deadlines.js)
   - docs/<section>.html        (section pages regenerated from index.html)
+  - docs/ics/*.ics             (calendar subscription feeds, by scripts/build_feeds.js)
+
+Dates that became confirmed or moved since the previous run are kept for CHANGE_DAYS in the
+"changes" list (shown on the page and in the weekly email). See find_changes().
 
 Deadlines of the 기타(misc) conferences live in the 초록마감/논문마감 columns
 of data/misc_sw_conferences_*.csv. They are projected the same way and
@@ -36,6 +40,8 @@ import datetime
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 
 import build_section_pages
 
@@ -48,6 +54,7 @@ INDEX = ROOT / "docs" / "index.html"
 
 PAST_DAYS = 60     # keep this much recent history visible
 FUTURE_DAYS = 400  # keep at least ~13 months of upcoming deadlines
+CHANGE_DAYS = 90   # how long a confirmed/moved deadline stays in the list of recent changes
 # time zones known to TZ_OFFSET in docs/assets/ics.js (it would silently read any other as AoE)
 TIME_ZONES = {"AoE", "UTC", "GMT", "KST", "JST", "CET", "CEST", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT"}
 
@@ -79,24 +86,47 @@ def shift_years(item: dict, years: int) -> dict:
 
 
 def roll(seed: list, lo: datetime.date, hi: datetime.date) -> list:
-    """Project every seed item forward (every N years, default 1) into [lo, hi]."""
-    seen = set()
-    items = []
+    """Project every seed item forward (every N years, default 1) into [lo, hi].
+
+    An edition that is confirmed is not projected onto again: each confirmed date takes the place of the
+    nearest estimate that last year's rounds would give. (Overrides of past years stay in the file, so the
+    old date would otherwise come back next to the confirmed one.)
+    """
+    groups = {}
     for item in seed:
-        every = int(item.pop("every", 1) or 1)
-        n = 0
-        while True:
-            it = shift_years(item, n) if n else dict(item)
-            d = datetime.date.fromisoformat(it["date"])
-            if d > hi:
-                break
-            if d >= lo:
-                key = (it["abbr"], it["kind"], it["date"])
-                if key not in seen:
-                    seen.add(key)
-                    items.append(it)
-            n += every
-    items.sort(key=lambda i: (i["date"], i["abbr"], i["kind"]))
+        groups.setdefault((item.get("cat"), item["abbr"], item["kind"]), []).append(item)
+
+    out = []
+    for group in groups.values():
+        every = max(int(i.get("every") or 1) for i in group)   # a rolled entry may have lost it
+        rounds = {}                            # edition -> [(seed item, years moved)]
+        for i in group:
+            rounds.setdefault(str(i.get("edition", "")), []).append((i, 0))
+        editions = [int(e) for e in rounds if e.isdigit()]
+        for e in rounds.keys() - {str(e) for e in editions}:   # no year in it: only the date moves
+            rounds[e] = [(i, n) for i, _ in rounds[e] for n in range(0, 100, every)]
+        for e in range(min(editions, default=0), max(editions, default=-1) + 100):
+            have = rounds.get(str(e), [])
+            if not have:
+                continue
+            ahead = [(i, n + every) for i, n in have]
+            known = rounds.get(str(e + every), [])
+            for c in sorted(i["date"] for i, _ in known if i.get("status") == "confirmed"):
+                if ahead:
+                    day = datetime.date.fromisoformat(c)
+                    ahead.remove(min(ahead, key=lambda x: abs(
+                        datetime.date.fromisoformat(shift_years(*x)["date"]) - day)))
+            ahead = [x for x in ahead if datetime.date.fromisoformat(shift_years(*x)["date"]) <= hi]
+            if ahead or known:
+                rounds[str(e + every)] = known + ahead
+        out += [shift_years(i, n) if n else dict(i) for r in rounds.values() for i, n in r]
+
+    seen, items = set(), []
+    for it in sorted(out, key=lambda i: (i["date"], i["abbr"], i["kind"], i.get("status") != "confirmed")):
+        key = (it.get("cat"), it["abbr"], it["kind"], it["date"])
+        if lo.isoformat() <= it["date"] <= hi.isoformat() and key not in seen:
+            seen.add(key)
+            items.append(it)
     return items
 
 
@@ -118,6 +148,8 @@ def load_overrides() -> list:
             raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): bad time {ov['time']!r} (HH:MM)")
         if "tz" in ov and ov["tz"] not in TIME_ZONES:
             raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): unknown tz {ov['tz']!r}")
+        if str(ov.get("every", 1)) not in ("1", "2", "3", "4"):
+            raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): bad every {ov['every']!r} (years between editions)")
         out.append(ov)
     return out
 
@@ -162,7 +194,8 @@ def apply_overrides(seed: list, overrides: list) -> list:
             base = max(earlier, key=ed) if earlier else None
         drop = []
         if base is not None:
-            drop.append(base)
+            if same or base.get("status") != "confirmed":      # last edition's verified date stays
+                drop.append(base)
             for i in group:
                 if i is base or ed(i) is None or ed(base) is None or ed(i) <= ed(base):
                     continue
@@ -174,8 +207,9 @@ def apply_overrides(seed: list, overrides: list) -> list:
         for k in ("cat", "every"):
             if base is not None and k in base:
                 new[k] = base[k]
-        if ov.get("cat"):
-            new["cat"] = ov["cat"]
+        for k in ("cat", "every"):
+            if ov.get(k):
+                new[k] = ov[k]
         for k in ("note", "time", "tz"):   # no time/tz means 23:59 AoE
             if ov.get(k):
                 new[k] = ov[k]
@@ -207,6 +241,76 @@ def misc_seed() -> list:
     return seed
 
 
+def published() -> list:
+    """The deadlines on the site before this run ([] when the file cannot be read)."""
+    try:
+        text = OUT.read_text(encoding="utf-8")
+        return json.loads(text.split("window.KIISE_DEADLINES = ", 1)[1].strip().rstrip(";"))["items"]
+    except (OSError, ValueError, LookupError, TypeError):
+        return []
+
+
+def find_changes(old: list, new: list, today: datetime.date) -> list:
+    """What people should know about: dates that got confirmed, moved or added as confirmed.
+
+    Estimates that merely follow from another date are left out. Rounds of one edition are paired in date order.
+    """
+    if not old:                                # nothing to compare with: do not report everything as new
+        return []
+
+    def group(items):
+        out = {}
+        for i in items:
+            out.setdefault((i.get("cat"), i["abbr"], str(i["edition"]), i["kind"]), {})[i["date"]] = i
+        return out
+
+    before, changes = group(old), []
+    for key, dates in group(new).items():
+        was = before.get(key, {})
+        gone = sorted(d for d in was if d not in dates)
+        for date in sorted(dates):
+            it = dates[date]
+            if date in was:
+                kind = "confirmed" if was[date].get("status") != "confirmed" else None
+                prev = None
+            else:
+                prev = gone.pop(0) if gone else None
+                kind = "moved" if prev else "new"
+            if kind is None or it.get("status") != "confirmed":
+                continue
+            c = {"on": today.isoformat(), "type": kind, "abbr": it["abbr"], "edition": str(it["edition"]),
+                 "kind": it["kind"], "date": date}
+            if prev:
+                c["from"] = prev
+            if it.get("cat"):
+                c["cat"] = it["cat"]
+            changes.append(c)
+    return changes
+
+
+def merge_changes(kept: list, found: list, today: datetime.date) -> list:
+    """Newest first, without repeats and without entries older than CHANGE_DAYS."""
+    oldest = (today - datetime.timedelta(days=CHANGE_DAYS)).isoformat()
+    out, seen = [], set()
+    for c in sorted(found + [c for c in kept or [] if c["on"] >= oldest], key=lambda c: c["date"]):
+        key = tuple(c.get(k) for k in ("cat", "abbr", "edition", "kind", "date"))
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return sorted(out, key=lambda c: c["on"], reverse=True)
+
+
+def build_feeds() -> None:
+    """Calendar feeds are an extra: a problem there must not hold back the deadline data itself."""
+    node = shutil.which("node")
+    if not node:
+        print("::warning::node not found — docs/ics/*.ics were not updated")
+        return
+    r = subprocess.run([node, str(ROOT / "scripts" / "build_feeds.js")], capture_output=True, text=True)
+    print(r.stdout.strip() if r.returncode == 0 else
+          f"::warning::docs/ics/*.ics were not updated: {r.stderr.strip().splitlines()[-1:]}")
+
+
 def main() -> None:
     today = datetime.date.today()
     lo = today - datetime.timedelta(days=PAST_DAYS)
@@ -219,11 +323,12 @@ def main() -> None:
     data["updated"] = today.isoformat()
     items = data["items"]
     misc = roll(apply_overrides(msd, m_ov), lo, hi)
+    data["changes"] = merge_changes(data.pop("changes", []), find_changes(published(), items + misc, today), today)
 
     SRC.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
-    out = dict(data, items=sorted(items + misc,
-                                  key=lambda i: (i["date"], i["abbr"], i["kind"])))
+    out = dict(data, items=[{k: v for k, v in i.items() if k != "every"} for i in
+                            sorted(items + misc, key=lambda i: (i["date"], i["abbr"], i["kind"]))])
     OUT.write_text(JS_HEADER + "window.KIISE_DEADLINES = "
                    + json.dumps(out, ensure_ascii=False, indent=2) + ";\n",
                    encoding="utf-8")
@@ -235,6 +340,7 @@ def main() -> None:
     if html2 != html:
         INDEX.write_text(html2, encoding="utf-8")
     build_section_pages.main()   # keep major.html … in sync with index.html
+    build_feeds()
 
     print(f"deadline window: {lo} .. {hi} — {len(items)} items "
           f"({len({i['abbr'] for i in items})} conferences) + 기타 {len(misc)} items "

@@ -79,6 +79,10 @@ def check_deadlines(d: dict) -> list:
         if key in seen:
             errs.append(f"{who} {it.get('date')}: listed twice")
         seen.add(key)
+    for c in d.get("changes", []):
+        if c.get("type") not in ("confirmed", "moved", "new") or not all(
+                is_date(v) for v in (c.get("on"), c.get("date"), c.get("from", c.get("date")))):
+            errs.append(f"bad change entry {c}")
     return errs
 
 
@@ -158,12 +162,28 @@ def check_pages() -> list:
     return errs
 
 
+def check_feeds(items: list) -> list:
+    """docs/ics/all.ics must list exactly the published deadlines."""
+    path = DOCS / "ics" / "all.ics"
+    if not path.exists():
+        return ["docs/ics/all.ics is missing — run node scripts/build_feeds.js"]
+    text = path.read_text(encoding="utf-8").replace("\n ", "")
+    uids = re.findall(r"^UID:(.*)$", text, re.M)
+    want = [f"{'misc' if i.get('cat') == 'misc' else 'kiise'}-{i['abbr']}-{i['edition']}-{i['kind']}-{i['date']}"
+            "@kiise-dashboard" for i in items]
+    plain = [re.sub(r"\\(.)", r"\1", u) for u in uids]
+    return [] if sorted(plain) == sorted(want) else \
+        ["docs/ics/*.ics do not match deadlines.js — run node scripts/build_feeds.js"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--max-age", action="store_true", help="fail when the scheduled updates have stopped")
+    ap.add_argument("--strict", action="store_true",
+                    help="outdated calendar feeds are an error, not a warning (Tests workflow)")
     args = ap.parse_args()
 
-    errors = []
+    errors, warnings = [], []
     for path in sorted((ROOT / "data").glob("*.json")):
         try:
             json.loads(path.read_text(encoding="utf-8"))
@@ -183,12 +203,16 @@ def main() -> int:
                 found += check_drop(name, parse_asset(old, var), new)
             except ValueError:
                 pass                           # HEAD itself is broken: this update repairs it
+        if name == "deadlines" and not found:
+            (errors if args.strict else warnings).extend(check_feeds(new["items"]))
         if args.max_age:
             found += check_age(name, new, datetime.date.today())
         errors += [f"{rel}: {e}" for e in found]
         print(f"{rel}: {size(name, new)} entries, {len(found)} problem(s)")
     errors += check_pages()
 
+    for w in warnings:
+        print(f"::warning::{w}")
     for e in errors:
         print(f"::error::{e}")
     print("FAILED — nothing should be published." if errors else "OK")

@@ -109,5 +109,78 @@ class SplitOverridesTest(unittest.TestCase):
         self.assertEqual([o["abbr"] for o in kiise_ov], ["KIISE_ONLY"])
 
 
+
+class ProjectionTest(unittest.TestCase):
+    """확정된 회차와 격년 학회의 투영 규칙."""
+    import datetime as _dt
+    LO, HI = _dt.date(2027, 11, 1), _dt.date(2029, 2, 1)
+
+    def run_years(self, seed, overrides):
+        return [(i["edition"], i["date"], i.get("status")) for i in
+                ud.roll(ud.apply_overrides(seed, overrides), self.LO, self.HI)]
+
+    def test_override_of_a_past_year_does_not_bring_the_old_estimate_back(self):
+        ovs = [item("X", 2027, "논문", "2027-03-31"), item("X", 2028, "논문", "2028-03-10")]
+        for seed in ([], [item("X", 2028, "논문", "2028-03-31")]):
+            with self.subTest(seed=seed):
+                self.assertEqual(self.run_years(seed, ovs), [("2028", "2028-03-10", "confirmed")])
+
+    def test_last_years_date_still_in_the_window_is_kept(self):
+        ovs = [item("X", 2028, "논문", "2027-12-01"), item("X", 2029, "논문", "2028-11-20")]
+        self.assertEqual(self.run_years([], ovs), [("2028", "2027-12-01", "confirmed"), ("2029", "2028-11-20", "confirmed")])
+
+    def test_only_the_confirmed_round_is_replaced(self):
+        seed = [item("R", 2027, "논문", "2027-01-15"), item("R", 2027, "논문", "2027-04-15")]
+        ovs = [item("R", 2028, "논문", "2028-01-20", replaces="2028-01-15")]
+        rolled = ud.roll([dict(i) for i in seed], self.LO, self.HI)
+        self.assertEqual(self.run_years(seed + rolled, ovs),
+                         [("2028", "2028-01-20", "confirmed"), ("2028", "2028-04-15", None), ("2029", "2029-01-20", None)])
+
+    def test_biennial_conference_skips_a_year(self):
+        ov = item("B", 2026, "논문", "2026-03-05", every=2)
+        self.assertEqual(self.run_years([], [ov]), [("2028", "2028-03-05", None)])
+        # 굴린 결과를 저장했다가 다시 굴려도 매년으로 바뀌지 않는다
+        once = ud.roll(ud.apply_overrides([], [ov]), self.LO, self.HI)
+        later = ud.roll(ud.apply_overrides(once, [ov]), self._dt.date(2028, 11, 1), self._dt.date(2030, 4, 1))
+        self.assertEqual([(i["edition"], i["date"]) for i in later], [("2030", "2030-03-05")])
+
+
+class ChangesTest(unittest.TestCase):
+    import datetime as _dt
+    TODAY = _dt.date(2027, 1, 4)
+
+    def find(self, old, new):
+        return [(c["type"], c["abbr"], c.get("from"), c["date"]) for c in ud.find_changes(old, new, self.TODAY)]
+
+    def test_moved_confirmed_and_new(self):
+        old = [item("M", 2027, "논문", "2027-06-04"), item("C", 2027, "논문", "2027-05-01")]
+        new = [item("M", 2027, "논문", "2027-03-10", status="confirmed"),
+               item("C", 2027, "논문", "2027-05-01", status="confirmed"),
+               item("N", 2027, "초록", "2027-03-04", status="confirmed")]
+        self.assertEqual(self.find(old, new), [("moved", "M", "2027-06-04", "2027-03-10"),
+                                               ("confirmed", "C", None, "2027-05-01"),
+                                               ("new", "N", None, "2027-03-04")])
+
+    def test_window_moving_forward_is_not_a_change(self):
+        old = [item("X", 2026, "논문", "2026-11-01", status="confirmed"), item("Y", 2027, "논문", "2027-05-01", status="confirmed")]
+        new = [item("Y", 2027, "논문", "2027-05-01", status="confirmed"), item("Y", 2028, "논문", "2028-05-01")]
+        self.assertEqual(self.find(old, new), [])
+
+    def test_rounds_of_one_edition_are_compared_one_by_one(self):
+        old = [item("R", 2027, "논문", "2027-01-12"), item("R", 2027, "논문", "2027-05-01")]
+        new = [item("R", 2027, "논문", "2027-01-15", status="confirmed"), item("R", 2027, "논문", "2027-05-01")]
+        self.assertEqual(self.find(old, new), [("moved", "R", "2027-01-12", "2027-01-15")])
+
+    def test_unreadable_previous_file_reports_nothing(self):
+        self.assertEqual(self.find([], [item("N", 2027, "논문", "2027-03-04", status="confirmed")]), [])
+
+    def test_old_and_repeated_changes_are_dropped(self):
+        def c(on, date):
+            return {"on": on, "type": "confirmed", "abbr": "X", "edition": "2027", "kind": "논문", "date": date}
+        kept = [c("2026-09-01", "2027-01-01"), c("2026-12-31", "2027-02-01")]
+        out = ud.merge_changes(kept, [c("2027-01-04", "2027-02-01"), c("2027-01-04", "2027-03-01")], self.TODAY)
+        self.assertEqual([(x["on"], x["date"]) for x in out], [("2027-01-04", "2027-02-01"), ("2027-01-04", "2027-03-01")])
+
+
 if __name__ == "__main__":
     unittest.main()

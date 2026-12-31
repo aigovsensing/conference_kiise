@@ -63,6 +63,7 @@
    * 각 항목은 마감 시각부터 1시간짜리 일정이며, 하루 전 알림(VALARM)을 단다.
    * 확정이 아닌 항목(status !== "confirmed")은 제목에 [예상]을 붙인다.
    * opts.now: DTSTAMP 기준 시각(ms), opts.calName: 캘린더 이름
+   * opts.refresh: 구독용일 때 다시 읽을 주기(예: "P1D")
    */
   function buildICS(items, opts) {
     opts = opts || {};
@@ -76,6 +77,9 @@
       "METHOD:PUBLISH",
       "X-WR-CALNAME:" + escapeText(opts.calName || "KIISE 학회 마감"),
     ];
+    if (opts.refresh) {
+      lines.push("REFRESH-INTERVAL;VALUE=DURATION:" + opts.refresh, "X-PUBLISHED-TTL:" + opts.refresh);
+    }
 
     (items || []).forEach((it) => {
       const start = deadlineInstant(it);

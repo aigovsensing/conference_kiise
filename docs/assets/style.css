@@ -224,6 +224,22 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
   color: var(--text); font-weight: 600; padding: 8px 12px; border-radius: 9px;
   background: color-mix(in srgb, #f4b400 16%, transparent); border: 1px solid color-mix(in srgb, #f4b400 45%, transparent);
 }
+.sub-panel, .up-changes {
+  margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: .84rem;
+}
+.sub-panel p { margin: 0 0 10px; color: var(--text-2); }
+.sub-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sub-actions .btn { text-decoration: none; }
+#cal-sub-url {
+  width: 100%; margin-top: 10px; font: inherit; font-size: .78rem; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+}
+.up-changes summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.up-changes ul { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.up-changes li { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--grid); }
+.up-changes .ch-date { font-variant-numeric: tabular-nums; }
+.up-changes s { color: var(--muted); }
+.up-badge.ch-moved { background: color-mix(in srgb, var(--orange) 14%, transparent); border-color: color-mix(in srgb, var(--orange) 45%, transparent); }
 .up-toolbar { flex-wrap: wrap; }
 #up-search {
   flex: 1 1 200px; min-width: 160px; font: inherit; font-size: .86rem; padding: 8px 12px; border-radius: 9px;

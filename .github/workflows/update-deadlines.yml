@@ -38,4 +38,4 @@ jobs:
       - name: Commit and push if changed
         run: >-
           bash .github/scripts/commit-push.sh "chore: roll deadline calendar window forward"
-          data/deadlines.json docs/assets/deadlines.js docs/*.html
+          data/deadlines.json docs/assets/deadlines.js docs/*.html docs/ics/*.ics

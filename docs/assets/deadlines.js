@@ -1266,5 +1266,264 @@ window.KIISE_DEADLINES = {
       "date": "2028-02-04",
       "note": "논문 등록 마감"
     }
+  ],
+  "changes": [
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "RSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-04",
+      "from": "2027-01-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-11"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ICML",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-14",
+      "from": "2027-01-23"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "SIGIR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-14"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15",
+      "from": "2027-01-12"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SIGGRAPH",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-21"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "SIGIR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-21"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ICML",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-22",
+      "from": "2027-01-28"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "SIGGRAPH",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-28",
+      "from": "2027-01-21"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "SIGCOMM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-02",
+      "from": "2027-02-05"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CRYPTO",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-04"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "InterSpeech",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-09",
+      "from": "2027-03-03"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "CRYPTO",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11",
+      "from": "2027-02-10"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-04"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ICCV",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-04",
+      "from": "2027-03-03"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-10",
+      "from": "2027-06-04"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ICCV",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-11",
+      "from": "2027-03-08"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "SC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "UIST",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-31"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "ICIP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-31",
+      "from": "2027-01-28",
+      "cat": "misc"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "SC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-01"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "moved",
+      "abbr": "EMNLP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-05",
+      "from": "2027-05-19"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "UIST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-07"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-12"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-19"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "RTSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-24"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "confirmed",
+      "abbr": "RTSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-05-27"
+    },
+    {
+      "on": "2026-12-07",
+      "type": "moved",
+      "abbr": "ACL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-04",
+      "from": "2027-01-19"
+    },
+    {
+      "on": "2026-12-07",
+      "type": "moved",
+      "abbr": "IJCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-04",
+      "from": "2027-01-08"
+    },
+    {
+      "on": "2026-12-07",
+      "type": "moved",
+      "abbr": "IJCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-11",
+      "from": "2027-01-15"
+    }
   ]
 };

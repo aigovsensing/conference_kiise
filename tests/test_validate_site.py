@@ -77,6 +77,17 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(vs.check_age("deadlines", deadlines(updated="2027-01-04"), day), [])
         self.assertTrue(vs.check_age("deadlines", deadlines(updated="2027-01-03"), day))
 
+    def test_calendar_feeds_match_the_deadlines(self):
+        items = vs.parse_asset((vs.DOCS / "assets/deadlines.js").read_text(encoding="utf-8"), "KIISE_DEADLINES")["items"]
+        self.assertEqual(vs.check_feeds(items), [])
+        self.assertTrue(vs.check_feeds(items[1:]))
+
+    def test_bad_change_entry_is_rejected(self):
+        good = {"on": "2027-01-04", "type": "moved", "from": "2027-02-01", "date": "2027-02-03"}
+        self.assertEqual(vs.check_deadlines({**deadlines(item()), "changes": [good]}), [])
+        for bad in ({**good, "type": "?"}, {**good, "on": ""}, {**good, "from": "soon"}):
+            self.assertTrue(vs.check_deadlines({**deadlines(item()), "changes": [bad]}))
+
 
 if __name__ == "__main__":
     unittest.main()

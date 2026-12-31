@@ -79,6 +79,8 @@ GRADE_KO = {"S": "최우수(S)", "A": "우수(A)", "M": "기타"}
 # GitHub often runs scheduled workflows hours late (observed gaps of 4-11 h between "hourly" runs), so a
 # delayed run must still send. 18 h keeps a Monday 07:00 mail on Monday; the state file prevents repeats.
 GRACE_HOURS = 18
+CHANGE_DAYS = 7        # the mail lists deadlines confirmed or moved in this many days …
+CHANGE_LIMIT = 12      # … at most this many of them
 RUN_TRIES = 3          # SMTP sessions per run
 RUN_TRY_WAIT = (15, 60)  # seconds to wait before the 2nd, 3rd session
 # Gmail takes mail on both ports. Its 587 dropped every connection on 2026-12-21 and 12-28, so a retry switches port.
@@ -242,9 +244,12 @@ def load_js_object(path: pathlib.Path):
     return json.loads(text[start:text.rindex(";")])
 
 
-def load_items() -> list:
-    """Upcoming-deadline items enriched with conference name/grade (as the web page does)."""
-    deadlines = load_js_object(DEADLINES_JS)["items"]
+def load_items(field: str = "items") -> list:
+    """Upcoming-deadline items enriched with conference name/grade (as the web page does).
+
+    field="changes": the recently confirmed/moved deadlines, in the same form.
+    """
+    deadlines = load_js_object(DEADLINES_JS).get(field) or []
     data = load_js_object(DATA_JS)
     by_abbr, misc_by_abbr = {}, {}
     for year in reversed(data.get("years") or []):       # prefer the latest survey year
@@ -261,6 +266,29 @@ def load_items() -> list:
                         name=rec.get("name", ""), subName=rec.get("subName", ""),
                         major=rec.get("major", "")))
     return out
+
+
+def recent_changes(today: dt.date, categories: list) -> list:
+    """Deadlines confirmed or moved lately that are still ahead, moved ones first.
+
+    Only an addition to the mail: whatever is wrong here must not stop the mail itself.
+    """
+    every = set(categories) >= {"S", "A", "M"}
+    try:
+        out = [dict(c, d=dt.date.fromisoformat(c["date"])) for c in load_items("changes")
+               if 0 <= (today - dt.date.fromisoformat(c["on"])).days <= CHANGE_DAYS
+               and (c["grade"] in categories or (every and not c["grade"]))]
+        return sorted((c for c in out if c["d"] >= today),
+                      key=lambda c: (c["type"] != "moved", c["date"], c["abbr"], c["kind"]))
+    except Exception as exc:  # noqa: BLE001
+        log(f"최근 변경 목록을 읽지 못해 생략합니다: {exc}")
+        return []
+
+
+def change_line(c: dict) -> str:
+    word = {"moved": "변경", "confirmed": "확정", "new": "추가"}.get(c["type"], c["type"])
+    dates = f"{c['from']} → {c['date']}" if c.get("from") else c["date"]
+    return f"[{word}] {c['abbr']} {c['edition']} {c['kind']} 마감 {dates}"
 
 
 def select(items: list, today: dt.date, dday: int, categories: list) -> list:
@@ -335,7 +363,20 @@ def _section(title: str, color: str, rows: list) -> str:
     return head + "".join(rows)
 
 
-def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "") -> str:
+def changes_html(changes: list, page: str) -> str:
+    if not changes:
+        return ""
+    e = html.escape
+    rows = "".join(f'<li style="margin:3px 0">{e(change_line(c))}</li>' for c in changes[:CHANGE_LIMIT])
+    more = len(changes) - CHANGE_LIMIT
+    if more > 0:
+        rows += f'<li style="margin:3px 0"><a href="{e(page)}" style="color:#2a78d6">외 {more}건 더 보기 ↗</a></li>'
+    return (f'<div style="margin:16px 0 0;padding:12px 14px;border-radius:8px;background:#eef4fc;font-size:13px">'
+            f'<b>🔔 최근 {CHANGE_DAYS}일 동안 확정·변경된 마감 ({len(changes)}건)</b>'
+            f'<ul style="margin:8px 0 0;padding-left:18px;color:#0b0b0b">{rows}</ul></div>')
+
+
+def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "", changes: list = ()) -> str:
     e = html.escape
     page = cfg.get("page_url") or DEFAULT_PAGE
     manage = page.rsplit("/", 1)[0] + "/email.html"
@@ -366,6 +407,7 @@ def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "")
       KIISE 우수 SW 국제학술대회의 초록·논문 마감 {summary}을 알려드립니다.</p>
     {banner}
     <table role="presentation" style="width:100%;border-collapse:collapse">{body}</table>
+    {changes_html(changes, page)}
     <p style="margin:16px 0 0;font-size:12px;color:#52514e">확정 표시가 없는 날짜는 모두 예상일입니다.
       실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인하세요. 학회명을 누르면 CFP 검색 결과가 열립니다.</p>
     <p style="margin:16px 0 0">
@@ -381,7 +423,7 @@ def html_body(items: list, today: dt.date, dday: int, cfg: dict, name: str = "")
 </div></body></html>"""
 
 
-def text_body(items: list, today: dt.date, dday: int, cfg: dict) -> str:
+def text_body(items: list, today: dt.date, dday: int, cfg: dict, changes: list = ()) -> str:
     lines = [f"⏳ 다가오는 마감 (D-{dday} 이내) — {today.isoformat()}({DOW_KO[today.weekday()]}) 기준", ""]
 
     def line(it: dict) -> None:
@@ -406,6 +448,12 @@ def text_body(items: list, today: dt.date, dday: int, cfg: dict) -> str:
         lines.append("")
     if not items:
         lines.append(f"D-{dday} 이내에 예정된 초록·논문 마감이 없습니다.")
+        lines.append("")
+    if changes:
+        lines.append(f"🔔 최근 {CHANGE_DAYS}일 동안 확정·변경된 마감 ({len(changes)}건)")
+        lines += [f"  {change_line(c)}" for c in changes[:CHANGE_LIMIT]]
+        if len(changes) > CHANGE_LIMIT:
+            lines.append(f"  외 {len(changes) - CHANGE_LIMIT}건 — 아래 주소에서 확인")
         lines.append("")
     lines += ["실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인하세요.",
               f"전체 일정: {cfg.get('page_url') or DEFAULT_PAGE}"]
@@ -566,6 +614,7 @@ def check_login(cfg: dict) -> list:
 
 def build_messages(cfg: dict, items: list, today: dt.date) -> list:
     out = []
+    changes = recent_changes(today, cfg["categories"])
     for r in receivers(cfg):
         picked = select(items, today, r["dday"], cfg["categories"])
         if not picked and not cfg.get("send_if_empty", True):
@@ -575,8 +624,8 @@ def build_messages(cfg: dict, items: list, today: dt.date) -> list:
         msg["Subject"] = subject_for(picked, today, r["dday"])
         msg["From"] = formataddr((cfg.get("sender_name") or "", cfg.get("sender") or cfg.get("smtp_user") or ""))
         msg["To"] = formataddr((r["name"], r["email"]))
-        msg.set_content(text_body(picked, today, r["dday"], cfg))
-        msg.add_alternative(html_body(picked, today, r["dday"], cfg, r["name"]), subtype="html")
+        msg.set_content(text_body(picked, today, r["dday"], cfg, changes))
+        msg.add_alternative(html_body(picked, today, r["dday"], cfg, r["name"], changes), subtype="html")
         out.append((r["email"], msg))
     return out
 

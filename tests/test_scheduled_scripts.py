@@ -72,10 +72,34 @@ class ScheduledRunTest(unittest.TestCase):
         for today in (TODAY, *(TODAY + dt.timedelta(days=d) for d in (7, 60, 200, 366, 730)), leap):
             with self.subTest(today=today):
                 self.run_script("update_deadlines.py", today=today)
-                self.run_script("validate_site.py", today=today)
+                self.run_script("validate_site.py", "--strict", today=today)
                 once = self.read("docs/assets/deadlines.js")
                 self.run_script("update_deadlines.py", today=today)
                 self.assertEqual(once, self.read("docs/assets/deadlines.js"), "두 번 실행하면 결과가 달라진다")
+
+    def test_feed_problem_never_holds_back_the_deadlines(self):
+        (self.repo / "scripts" / "build_feeds.js").write_text("throw new Error('broken')", encoding="utf-8")
+        later = TODAY + dt.timedelta(days=60)
+        r = self.run_script("update_deadlines.py", today=later)
+        self.assertIn("::warning::docs/ics/*.ics were not updated", r.stdout)
+        self.assertIn(f'"updated": "{later}"', self.read("docs/assets/deadlines.js"))
+        self.assertIn("::warning::docs/ics", self.run_script("validate_site.py", today=later).stdout)
+        self.assertEqual(self.run_script("validate_site.py", "--strict", today=later, ok=False).returncode, 1)
+
+    def test_override_shows_up_as_a_recent_change(self):
+        self.run_script("update_deadlines.py")
+        est = next(i for i in self.json("data/deadlines.json")["items"]
+                   if i.get("status") != "confirmed" and i["date"] > str(TODAY + dt.timedelta(days=30)))
+        moved = str(dt.date.fromisoformat(est["date"]) - dt.timedelta(days=3))
+        path = self.repo / "data/deadline_overrides.json"
+        ov = json.loads(path.read_text(encoding="utf-8"))
+        ov["items"].append({"abbr": est["abbr"], "edition": est["edition"], "kind": est["kind"],
+                            "date": moved, "replaces": est["date"]})
+        path.write_text(json.dumps(ov), encoding="utf-8")
+        self.run_script("update_deadlines.py")
+        top = [c for c in self.json("data/deadlines.json")["changes"] if c["abbr"] == est["abbr"] and c["date"] == moved]
+        self.assertEqual([(c["on"], c["type"], c["from"]) for c in top], [(str(TODAY), "moved", est["date"])])
+        self.assertIn(moved, self.read("docs/ics/all-confirmed.ics").replace("\n ", ""))
 
     def test_age_check_notices_a_stopped_update(self):
         self.run_script("update_deadlines.py")

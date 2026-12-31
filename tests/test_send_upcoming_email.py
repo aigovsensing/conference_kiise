@@ -61,7 +61,7 @@ class DeliveryTest(unittest.TestCase):
         self.issue = mock.Mock()
         for p in (mock.patch.object(se, "CONFIG", root / "email.json"),
                   mock.patch.object(se, "STATE", root / "email_state.json"),
-                  mock.patch.object(se, "load_items", lambda: []),
+                  mock.patch.object(se, "load_items", lambda field="items": []),
                   mock.patch.object(se, "create_issue", self.issue),
                   mock.patch.object(se.time, "sleep"),
                   mock.patch.object(se.smtplib, "SMTP", FakeSMTP),
@@ -209,6 +209,26 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(self.run_at("07:02"), (1, []))
         self.assertEqual(self.run_at("08:02"), (0, []))
         self.assertEqual(self.issue.call_count, 1)
+
+    def test_mail_lists_recently_moved_deadlines(self):
+        def change(abbr, on, date, **k):
+            return {"on": on, "type": "confirmed", "abbr": abbr, "edition": "2027", "kind": "논문", "date": date,
+                    "grade": "S", **k}
+        rows = [change("SURE", "2026-12-27", "2027-02-01"), change("OLD", "2026-12-01", "2027-02-01"),
+                change("GONE", "2026-12-27", "2026-12-20"), change("LOW", "2026-12-27", "2027-02-01", grade="A"),
+                change("MOVED", "2026-12-28", "2027-03-10", type="moved", **{"from": "2027-06-04"})]
+        cfg = {**se.load_config(), "categories": ["S"]}
+        with mock.patch.object(se, "load_items", lambda field="items": rows if field == "changes" else []):
+            _, msg = se.build_messages(cfg, [], se.dt.date(2026, 12, 28))[0]
+        for part in (msg.get_body(("plain",)).get_content(), msg.get_body(("html",)).get_content()):
+            self.assertIn("확정·변경된 마감 (2건)", part)
+            self.assertLess(part.index("MOVED 2027 논문 마감 2027-06-04 → 2027-03-10"), part.index("SURE 2027"))
+            for abbr in ("OLD", "GONE", "LOW"):
+                self.assertNotIn(abbr + " 2027", part)
+
+    def test_broken_change_list_does_not_stop_the_mail(self):
+        with mock.patch.object(se, "load_items", lambda field="items": [{"abbr": "X"}] if field == "changes" else []):
+            self.assertEqual(self.run_at("07:02"), (0, [A, B]))
 
     def test_public_output_never_contains_an_address(self):
         FakeSMTP.send_errors = {B: [smtplib.SMTPRecipientsRefused({B: (550, b"no such user " + B.encode())})]}

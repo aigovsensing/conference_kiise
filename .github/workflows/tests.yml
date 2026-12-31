@@ -32,7 +32,7 @@ jobs:
       - name: JavaScript syntax
         run: for f in docs/assets/*.js; do node --check "$f" || exit 1; done
       - name: Validate published data
-        run: python3 scripts/validate_site.py
+        run: python3 scripts/validate_site.py --strict
       - name: Check that the scheduled updates are still running
         if: github.event_name == 'schedule'
         run: python3 scripts/validate_site.py --max-age

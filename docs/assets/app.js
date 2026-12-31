@@ -759,7 +759,59 @@
       download(window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() }),
         name + ".ics", "text/calendar;charset=utf-8");
     };
+
+    // 구독 주소: 현재 분류·확정 필터에 맞는 docs/ics/*.ics (scripts/build_feeds.js 가 매주 만든다)
+    const subPanel = $("#cal-sub-panel");
+    const drawSub = () => {
+      const cat = { ALL: T.all, S: T.sChip, A: T.aChip, M: T.mChip }[calState.cat];
+      const file = (calState.cat === "ALL" ? "all" : calState.cat.toLowerCase()) + (calState.sure ? "-confirmed" : "") + ".ics";
+      const url = new URL("ics/" + file, location.href).href.split(/[?#]/)[0];
+      const webcal = url.replace(/^https?:/, "webcal:");
+      $("#cal-sub-text").innerHTML = T.subText(cat, calState.sure, calState.fav);
+      $("#cal-sub-url").value = url;
+      $("#cal-sub-app").href = webcal;
+      $("#cal-sub-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
+    };
+    drawFilters.push(drawSub);
+    drawSub();
+    $("#cal-sub").onclick = () => {
+      subPanel.hidden = !subPanel.hidden;
+      $("#cal-sub").setAttribute("aria-expanded", String(!subPanel.hidden));
+    };
+    $("#cal-sub-url").onfocus = (e) => e.target.select();
+    $("#cal-sub-copy").onclick = async () => {
+      const b = $("#cal-sub-copy"), label = b.textContent;
+      let ok = true;
+      try { await navigator.clipboard.writeText($("#cal-sub-url").value); } catch (_) { ok = false; }
+      b.textContent = ok ? T.linkCopied : T.copyFailed;
+      b.disabled = true;
+      setTimeout(() => { b.textContent = label; b.disabled = false; }, 1600);
+    };
     render();
+
+    // 최근 확정·변경된 마감 (update_deadlines.py 가 기록). 이미 지난 마감은 빼고 현재 필터를 따른다
+    const chBox = $("#up-changes");
+    const drawChanges = () => {
+      const now = Date.now();
+      const known = new Map(dl.items.map((it) => [[it.cat, it.abbr, it.edition, it.kind, it.date].join("|"), it]));
+      const rows = (dl.changes || [])
+        .map((c) => [c, known.get([c.cat, c.abbr, c.edition, c.kind, c.date].join("|"))])
+        .filter(([, it]) => it && visible(it) && deadlineInstant(it) >= now);
+      const fresh = count(rows, ([c]) => { const d = daysSince(c.on, now); return d !== null && d <= 7; });
+      chBox.hidden = !rows.length;
+      chBox.querySelector("summary").textContent = T.changesTitle(rows.length, fresh);
+      const ul = chBox.querySelector("ul");
+      ul.innerHTML = "";
+      rows.forEach(([c, it]) => {
+        const li = el("li", "", `<span class="up-badge ch-${c.type}">${T.changeType[c.type]}</span>` +
+          `<b>${it.abbr} ${it.edition}</b> <span>${T.kind(it.kind)}</span> ` +
+          `<span class="ch-date">${c.from ? `<s>${c.from}</s> → ` : ""}<strong>${c.date}</strong></span>` +
+          `<span class="muted">${T.changeSeen(c.on)}</span>`);
+        ul.appendChild(li);
+      });
+    };
+    drawFilters.push(drawChanges);
+    drawChanges();
 
     /* -------- upcoming deadlines list below the calendar -------- */
     const upList = $("#upcoming-list");
