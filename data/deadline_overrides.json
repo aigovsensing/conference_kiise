@@ -208,6 +208,46 @@
       "time": "17:00",
       "tz": "CEST",
       "source": "https://uist.acm.org/2027/ (17:00 빈 시각) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-04",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/ase-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-10",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/ase-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EMNLP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-05",
+      "note": "ARR 마감 · 시각 미공지",
+      "source": "https://2027.emnlp.org/ (시각·시간대 표기 없음, ARR 사이클 표에는 아직 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RTSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-24",
+      "note": "시각 미공지",
+      "source": "https://2027.rtss.org/ (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RTSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-05-27",
+      "note": "시각 미공지",
+      "source": "https://2027.rtss.org/ (시각·시간대 표기 없음) 2026-12-31 확인"
     }
   ]
 }

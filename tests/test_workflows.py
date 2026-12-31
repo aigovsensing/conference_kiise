@@ -182,6 +182,35 @@ class ShellTest(unittest.TestCase):
         _, log = self.notify("--key", "2027-01-11")
         self.assertIn("issue create", log)
 
+    # ---- check-mail-login.sh
+    def check_mail(self, due=True, code='import sys; sys.exit(0)', **env):
+        out = self.tmp / "precheck"
+        out.mkdir(exist_ok=True)
+        if due:
+            (out / "due.txt").write_text("2027-01-04", encoding="utf-8")
+        self.write(self.repo, "scripts/send_upcoming_email.py", code)
+        self.write(self.repo, ".github/scripts/notify-issue.sh", (SCRIPTS / "notify-issue.sh").read_text(encoding="utf-8"))
+        r = self.sh("check-mail-login.sh", out, **env)
+        return r.returncode, self.log.read_text(encoding="utf-8")
+
+    def test_mail_login_is_checked_only_when_a_mail_is_due(self):
+        self.assertEqual(self.check_mail(due=False, code="raise SystemExit(1)"), (0, ""))
+        self.assertEqual(self.check_mail(), (0, ""))
+
+    def test_mail_login_problem_makes_an_issue_and_fails_the_run(self):
+        real = (ROOT / "scripts" / "send_upcoming_email.py").read_text(encoding="utf-8")
+        code, log = self.check_mail(code=real, GMAIL_APP_PASSWORD="", EMAIL_TO="", SMTP_USER="")
+        self.assertEqual(code, 1)
+        self.assertIn("발송 전 점검 실패 — 2027-01-04 발송분", log)
+        report = (self.tmp / "precheck" / "login.md").read_text(encoding="utf-8")
+        self.assertIn("EMAIL_TO", report)
+        self.assertIn("GMAIL_APP_PASSWORD", report)
+
+    def test_mail_login_problem_is_noticed_without_issues(self):
+        code, _ = self.check_mail(code="raise SystemExit(1)", GH_ISSUES="false")
+        self.assertEqual(code, 1)
+        self.assertIn("발송 전 점검 실패", self.summary.read_text(encoding="utf-8").replace("메일 발송", "발송"))
+
     # ---- propose-korea.sh
     def propose(self, candidate=True, **env):
         self.write(self.repo, "data/korea_scan_state.json", "seen\n")

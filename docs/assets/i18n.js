@@ -109,7 +109,8 @@ window.KIISE_I18N = {
     note: (n) => ({
       "1차 라운드": "Round 1", "2차 라운드": "Round 2", "3차 라운드": "Round 3",
       "롤링(매월 1일)": "Rolling (1st of each month)", "롤링 마지막 마감": "Final rolling deadline",
-      "ARR 마감": "ARR deadline", "IMWUT 분기 마감": "IMWUT quarterly",
+      "ARR 마감": "ARR deadline", "ARR 마감 · 시각 미공지": "ARR deadline · time not announced",
+      "시각 미공지": "time not announced", "IMWUT 분기 마감": "IMWUT quarterly",
       "분기 마감": "Quarterly deadline", "저자정보 마감 동일": "same deadline for author information", "가을 라운드": "Fall round",
       "제출 양식 등록 마감": "Submission form deadline", "논문 등록 마감": "Paper registration deadline", "1단계 확장초록 마감": "Stage 1 extended abstract",
     }[n] || n),

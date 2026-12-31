@@ -46,8 +46,10 @@ Workflow logs are public too: log() masks every address.
   python3 scripts/send_upcoming_email.py            # scheduled run (sends if due)
   python3 scripts/send_upcoming_email.py --force    # send now, ignore schedule
   python3 scripts/send_upcoming_email.py --dry-run --preview /tmp/mail.html
+  python3 scripts/send_upcoming_email.py --check-login   # log in only: sends and records nothing
 """
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import html
@@ -79,6 +81,8 @@ GRADE_KO = {"S": "최우수(S)", "A": "우수(A)", "M": "기타"}
 GRACE_HOURS = 18
 RUN_TRIES = 3          # SMTP sessions per run
 RUN_TRY_WAIT = (15, 60)  # seconds to wait before the 2nd, 3rd session
+# Gmail takes mail on both ports. Its 587 dropped every connection on 2026-12-21 and 12-28, so a retry switches port.
+OTHER_PORT = {587: 465, 465: 587}
 MAX_RUNS = 4           # runs per slot before giving up
 RETRY_GAP_MIN = 45     # minutes between runs that retry (the Monday crons are only ~8 min apart)
 DEFAULT_PAGE = "https://aigovsensing.github.io/conference_kiise/upcoming.html"
@@ -435,53 +439,129 @@ def is_permanent(exc: Exception) -> bool:
     return False
 
 
-def send_session(cfg: dict, pw: str, messages: list) -> list:
-    """One SMTP session. Returns [(to, exception)] of the messages that were not sent."""
-    host, port = cfg["smtp_host"], cfg["smtp_port"]
+def port_for(cfg: dict, attempt: int) -> int:
+    """The configured port; on every second attempt Gmail's other one."""
+    port = cfg["smtp_port"]
+    return OTHER_PORT.get(port, port) if attempt % 2 and cfg["smtp_host"] == "smtp.gmail.com" else port
+
+
+@contextlib.contextmanager
+def smtp_session(cfg: dict, pw: str, port: int):
+    """A logged-in SMTP connection. An exception gets a .stage: where it broke ("587 로그인")."""
     ctx = ssl.create_default_context()
-    failed, done = [], 0
+    stage = "연결"
     try:
-        smtp = (smtplib.SMTP_SSL(host, port, context=ctx, timeout=30) if port == 465
-                else smtplib.SMTP(host, port, timeout=30))
+        smtp = (smtplib.SMTP_SSL(cfg["smtp_host"], port, context=ctx, timeout=30) if port == 465
+                else smtplib.SMTP(cfg["smtp_host"], port, timeout=30))
         with smtp as s:
             if port != 465:
+                stage = "STARTTLS"
                 s.starttls(context=ctx)
+            stage = "로그인"
             s.login(cfg["smtp_user"], pw)
+            stage = "발송"
+            yield s
+    except Exception as exc:
+        exc.stage = f"{port} {stage}"
+        raise
+
+
+def describe(exc: Exception) -> str:
+    """The error as it may be published: with its stage, without addresses."""
+    stage = getattr(exc, "stage", "")
+    return mask(f"[{stage}] {exc}" if stage else exc)
+
+
+def send_session(cfg: dict, pw: str, messages: list, port: int) -> list:
+    """One SMTP session. Returns [(to, exception)] of the messages that were not sent."""
+    failed, done = [], 0
+    try:
+        with smtp_session(cfg, pw, port) as s:
             for to, msg in messages:
                 try:
                     s.send_message(msg)
                     log(f"발송 성공: {to}")
                 except Exception as exc:  # noqa: BLE001 — keep sending to the others
-                    log(f"발송 실패: {to} — {exc}")
+                    exc.stage = f"{port} 발송"
+                    log(f"발송 실패: {to} — {describe(exc)}")
                     failed.append((to, exc))
                 done += 1
     except Exception as exc:  # noqa: BLE001 — connect/login failed: nobody after `done` got it
-        log(f"SMTP 세션 실패: {exc}")
+        log(f"SMTP 세션 실패: {describe(exc)}")
         failed += [(to, exc) for to, _ in messages[done:]]
     return failed
 
 
+def smtp_password(cfg: dict) -> tuple:
+    """(password, error): the error names what is missing."""
+    pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    if cfg.get("smtp_user") and pw:
+        return pw, None
+    return pw, "SMTP 설정 누락: Secret SMTP_USER(또는 email.json 의 smtp_user) 또는 Secret GMAIL_APP_PASSWORD"
+
+
 def send_all(cfg: dict, messages: list) -> list:
     """Send [(to, EmailMessage)], retrying transient failures. Returns [(to, error)]."""
-    pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
-    if not cfg.get("smtp_user") or not pw:
-        err = "SMTP 설정 누락: Secret SMTP_USER(또는 email.json 의 smtp_user) 또는 Secret GMAIL_APP_PASSWORD"
+    pw, err = smtp_password(cfg)
+    if err:
         log(err)
         return [(to, err) for to, _ in messages]
     gave_up, todo, failed = [], messages, []
     for n in range(RUN_TRIES):
+        port = port_for(cfg, n)
         if n:
             wait = RUN_TRY_WAIT[n - 1]
-            log(f"{wait}초 뒤 {len(todo)}명에게 다시 시도합니다 ({n + 1}/{RUN_TRIES})")
+            log(f"{wait}초 뒤 {len(todo)}명에게 포트 {port} 로 다시 시도합니다 ({n + 1}/{RUN_TRIES})")
             time.sleep(wait)
-        failed = send_session(cfg, pw, todo)
+        failed = send_session(cfg, pw, todo, port)
         gave_up += [f for f in failed if is_permanent(f[1])]
         failed = [f for f in failed if not is_permanent(f[1])]
         again = {to for to, _ in failed}
         todo = [m for m in todo if m[0] in again]
         if not todo:
             break
-    return [(to, mask(exc)) for to, exc in gave_up + failed]
+    return [(to, describe(exc)) for to, exc in gave_up + failed]
+
+
+LOGIN_REPORT = """## 📧 다음 마감 알림 메일을 보낼 수 없는 상태입니다
+
+발송 전 점검에서 문제가 발견되었습니다. 메일은 아직 보내지 않았습니다.
+
+{problems}
+
+### 해결 방법
+1. `로그인` 단계에서 `535` 오류이면 Gmail 앱 비밀번호가 바뀌었거나 취소된 것입니다. 새로 만들어 저장소
+   Secret `GMAIL_APP_PASSWORD` 를 갱신하세요 (Settings → Secrets and variables → Actions).
+2. 수신자·발신 계정이 없다고 나오면 Secret `EMAIL_TO`, `SMTP_USER` 를 등록하세요.
+3. Actions → **Upcoming deadline email** → Run workflow 에서 **로그인만 점검**을 켜고 실행해 확인합니다.
+"""
+
+
+def check_login(cfg: dict) -> list:
+    """Problems that would stop the next send: [] when receivers exist and the login works. Sends nothing."""
+    problems = []
+    recv = receivers(cfg)
+    where = {"secret": "Secret", "file": "data/email.json"}
+    log(f"수신자 {len(recv)}명 ({where[cfg['_from']['receivers']]}), 발신 계정 ({where[cfg['_from']['smtp_user']]})")
+    if not recv:
+        problems.append("수신자 없음: Secret EMAIL_TO 를 등록하세요")
+    pw, err = smtp_password(cfg)
+    if err:
+        return problems + [err]
+    for n in range(RUN_TRIES):
+        if n:
+            time.sleep(RUN_TRY_WAIT[n - 1])
+        port = port_for(cfg, n)
+        try:
+            with smtp_session(cfg, pw, port):
+                log(f"로그인 성공 (포트 {port})")
+            return problems
+        except Exception as exc:  # noqa: BLE001 — reported below
+            err = describe(exc)
+            log(f"로그인 실패: {err}")
+            if is_permanent(exc):
+                break
+    return problems + [err]
 
 
 def build_messages(cfg: dict, items: list, today: dt.date) -> list:
@@ -506,10 +586,22 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="send now, ignoring the schedule")
     ap.add_argument("--dry-run", action="store_true", help="build messages but do not send")
     ap.add_argument("--preview", help="write the first message's HTML to this path")
+    ap.add_argument("--check-login", action="store_true",
+                    help="only check the receivers and the SMTP login; sends and records nothing")
+    ap.add_argument("--report", help="with --check-login: write the problems (markdown) to this path")
     ap.add_argument("--now", help="override the current time (ISO 8601, for testing)")
     args = ap.parse_args()
 
     cfg = load_config()
+    if args.check_login:
+        problems = check_login(cfg)
+        for p in problems:
+            log(f"문제: {p}")
+        if problems and args.report:
+            pathlib.Path(args.report).write_text(LOGIN_REPORT.format(
+                problems="\n".join(f"- `{p}`" for p in problems)), encoding="utf-8")
+        return 1 if problems else 0
+
     tz = ZoneInfo(cfg["schedule"]["timezone"])
     now = dt.datetime.fromisoformat(args.now).astimezone(tz) if args.now else dt.datetime.now(tz)
     state = load_state()

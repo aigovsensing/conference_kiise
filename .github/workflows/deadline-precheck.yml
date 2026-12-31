@@ -61,3 +61,13 @@ jobs:
             --desc "다음 마감 알림 메일의 예상일 사전 점검" \
             --title "$(cat /tmp/precheck/title.txt)" --body /tmp/precheck/body.md \
             --key "사전 점검 — $(cat /tmp/precheck/slot.txt)"
+
+      # 비밀번호가 바뀌었거나 수신자 Secret 이 없으면 발송 당일이 아니라 전날에 알린다. 메일은 보내지 않는다.
+      - name: Check that the mail can be sent
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD || vars.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+        run: bash .github/scripts/check-mail-login.sh /tmp/precheck

@@ -131,9 +131,9 @@ class ScheduledRunTest(unittest.TestCase):
         env = {"EMAIL_TO": "a@example.com", "SMTP_USER": "me@example.com"}
         self.run_script("update_deadlines.py")
         self.run_script("precheck_deadlines.py", "--force", "--now", f"{TODAY}T06:00:00+09:00", "--out-dir", out, **env)
-        # 앞으로 30일 안에 예상일이 있을 때만 파일이 생기고, 생기면 셋 다 있어야 한다
-        self.assertIn(sorted(p.name for p in out.glob("*")) if out.exists() else [],
-                      ([], ["body.md", "slot.txt", "title.txt"]))
+        # 이슈 파일은 앞으로 30일 안에 예상일이 있을 때만 생기고, 생기면 셋 다 있어야 한다. due.txt 는 늘 생긴다
+        self.assertIn(sorted(p.name for p in out.glob("*")),
+                      (["due.txt"], ["body.md", "due.txt", "slot.txt", "title.txt"]))
         state = self.read("data/email_state.json")
         r = self.run_script("send_upcoming_email.py", "--force", "--dry-run", "--now", f"{TODAY}T07:10:00+09:00", **env)
         self.assertIn("(dry-run)", r.stdout)

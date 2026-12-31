@@ -134,7 +134,7 @@ python3 scripts/validate_site.py
 |---|---|---|
 | `update-deadlines.yml` | 매주 월 03:00 · 정정 파일 커밋 시 | 마감 달력 갱신 |
 | `upcoming-deadline-email.yml` | 매시 점검 (기본 발송: 월 07:00) | 마감 알림 메일 |
-| `deadline-precheck.yml` | 매일 09:17 · 15:17 · 21:17 | 발송 전날 예상일 점검 |
+| `deadline-precheck.yml` | 매일 09:17 · 15:17 · 21:17 | 발송 전날 예상일·메일 로그인 점검 |
 | `korea-scan.yml` | 매주 화 05:00 | 한국·일본 개최 후보 스캔 |
 | `korea-monthly-check.yml` | 매월 2일 04:00 | 지난 학회 보관 · 점검 목록 |
 | `update-publications.yml` | 매월 2일 03:30 | 등재 논문수 갱신 |
@@ -314,6 +314,11 @@ GitHub Actions(`.github/workflows/upcoming-deadline-email.yml`)가 Gmail SMTP로
 **못 받은 수신자에게만** 재시도합니다(45분 이상 간격, 회차당 최대 4회 실행, 18시간 이내).
 처음 실패했을 때와 재시도를 모두 소진했을 때 이슈가 자동 등록되며,
 Actions 탭에서 *Run workflow* 로 수동 실행하면 일정과 관계없이 즉시 발송합니다.
+재시도할 때마다 Gmail 포트를 587 ↔ 465 로 바꿔 보고, 실패 기록에는 어느 단계(연결·STARTTLS·로그인·발송)에서 끊겼는지 남습니다.
+
+**발송 전날 로그인 점검**: `deadline-precheck.yml` 이 발송 30시간 이내에 수신자 설정과 Gmail 로그인을 미리 확인합니다(메일은 보내지 않음).
+비밀번호가 만료됐거나 Secret 이 없으면 `email-login` 이슈를 만들고 실행을 실패로 끝내므로 월요일 전에 고칠 수 있습니다.
+직접 확인하려면 *Run workflow* 에서 **로그인만 점검**을 켜고 실행하세요.
 
 ```bash
 # 로컬 미리보기 (메일을 보내지 않음)

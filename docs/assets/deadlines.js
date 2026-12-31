@@ -326,12 +326,28 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-04",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "ICCV",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-04",
       "status": "confirmed",
       "note": "논문 등록 마감"
+    },
+    {
+      "abbr": "ASE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-10",
+      "status": "confirmed",
+      "note": "시각 미공지"
     },
     {
       "abbr": "CVPR Workshops",
@@ -390,6 +406,14 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "초록",
       "date": "2027-04-03"
+    },
+    {
+      "abbr": "EMNLP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-05",
+      "status": "confirmed",
+      "note": "ARR 마감 · 시각 미공지"
     },
     {
       "abbr": "OOPSLA",
@@ -513,17 +537,18 @@ window.KIISE_DEADLINES = {
       "date": "2027-05-18"
     },
     {
-      "abbr": "EMNLP",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-05-19",
-      "note": "ARR 마감"
-    },
-    {
       "abbr": "CIKM",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-05-20"
+    },
+    {
+      "abbr": "RTSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-24",
+      "status": "confirmed",
+      "note": "시각 미공지"
     },
     {
       "abbr": "KDD Workshops (epiDAMIK)",
@@ -536,7 +561,9 @@ window.KIISE_DEADLINES = {
       "abbr": "RTSS",
       "edition": "2027",
       "kind": "논문",
-      "date": "2027-05-27"
+      "date": "2027-05-27",
+      "status": "confirmed",
+      "note": "시각 미공지"
     },
     {
       "abbr": "ASRU",
@@ -544,12 +571,6 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2027-05-28",
       "cat": "misc"
-    },
-    {
-      "abbr": "ASE",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-06-04"
     },
     {
       "abbr": "ICDM",

@@ -20,7 +20,9 @@ creates the GitHub issue (GitHub e-mails the repository owner about new issues).
   python3 scripts/precheck_deadlines.py --now 2027-01-10T09:00:00+09:00 --force --out-dir /tmp/p
 
 Files written to --out-dir only when an issue is needed: title.txt, body.md, slot.txt.
-Nothing is written (and the exit code is still 0) when there is nothing to check.
+None of them is written (and the exit code is still 0) when there is nothing to check.
+due.txt (the send date) is written whenever a send is due within the window, estimates or not:
+the workflow then also checks that the mail login works.
 """
 import argparse
 import datetime as dt
@@ -142,10 +144,6 @@ def main() -> int:
     if cfg.get("enabled") is False:
         log("email.json 의 enabled=false — 자동 발송이 꺼져 있어 점검하지 않습니다.")
         return 0
-    recv = mail.receivers(cfg)
-    if not recv:
-        log("수신(enabled)하는 수신자가 없어 점검하지 않습니다.")
-        return 0
     slot = next_slot(now, cfg)
     if slot is None:
         log("다음 발송 일정이 없습니다 (발송 요일을 확인하세요).")
@@ -155,14 +153,19 @@ def main() -> int:
         log(f"다음 발송은 {slot:%Y-%m-%d %H:%M %Z} ({hours:.1f}시간 뒤) — 발송 {WINDOW_HOURS}시간 이내에 점검합니다.")
         return 0
 
+    out = pathlib.Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "due.txt").write_text(f"{slot:%Y-%m-%d}", encoding="utf-8")
+    recv = mail.receivers(cfg)
+    if not recv:
+        log("수신(enabled)하는 수신자가 없어 예상일을 점검하지 않습니다.")
+        return 0
     dday = max(r["dday"] for r in recv)       # the widest window any receiver gets
     result = build(mail.load_items(), slot, dday, cfg)
     if result is None:
         log(f"{slot:%Y-%m-%d} 기준 D-{max(dday, LOOKAHEAD_DAYS)} 이내에 예상일이 없습니다 — 점검 이슈를 만들지 않습니다.")
         return 0
     title, body = result
-    out = pathlib.Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     (out / "title.txt").write_text(title, encoding="utf-8")
     (out / "body.md").write_text(body, encoding="utf-8")
     (out / "slot.txt").write_text(f"{slot:%Y-%m-%d}", encoding="utf-8")

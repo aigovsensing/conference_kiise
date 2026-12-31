@@ -21,10 +21,11 @@ CONFIG = {"smtp_user": "me@example.com", "receivers": [A, B],
 
 class FakeSMTP:
     """login_errors / send_errors: 호출마다 하나씩 꺼내 쓰는 오류(None 이면 성공)."""
-    login_errors, send_errors, sent, sessions = [], {}, [], 0
+    login_errors, send_errors, sent, sessions, ports = [], {}, [], 0, []
 
-    def __init__(self, *a, **k):
+    def __init__(self, host, port, **k):
         type(self).sessions += 1
+        self.ports.append(port)
 
     def __enter__(self):
         return self
@@ -56,7 +57,7 @@ class DeliveryTest(unittest.TestCase):
         root = pathlib.Path(tmp.name)
         (root / "email.json").write_text(json.dumps(CONFIG), encoding="utf-8")
         FakeSMTP.login_errors, FakeSMTP.send_errors = [], {}
-        FakeSMTP.sent, FakeSMTP.sessions = [], 0
+        FakeSMTP.sent, FakeSMTP.sessions, FakeSMTP.ports = [], 0, []
         self.issue = mock.Mock()
         for p in (mock.patch.object(se, "CONFIG", root / "email.json"),
                   mock.patch.object(se, "STATE", root / "email_state.json"),
@@ -64,6 +65,7 @@ class DeliveryTest(unittest.TestCase):
                   mock.patch.object(se, "create_issue", self.issue),
                   mock.patch.object(se.time, "sleep"),
                   mock.patch.object(se.smtplib, "SMTP", FakeSMTP),
+                  mock.patch.object(se.smtplib, "SMTP_SSL", FakeSMTP),
                   mock.patch.dict(se.os.environ, {"GMAIL_APP_PASSWORD": "x"}, clear=True)):
             p.start()
             self.addCleanup(p.stop)
@@ -89,6 +91,60 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(self.run_at("07:02"), (0, [A, B]))
         self.assertEqual(FakeSMTP.sessions, 2)
         self.issue.assert_not_called()
+
+    def test_retry_switches_between_the_gmail_ports(self):
+        FakeSMTP.login_errors = [CLOSED] * 2
+        self.assertEqual(self.run_at("07:02"), (0, [A, B]))
+        self.assertEqual(FakeSMTP.ports, [587, 465, 587])
+
+    def test_other_servers_keep_their_configured_port(self):
+        se.CONFIG.write_text(json.dumps({**CONFIG, "smtp_host": "smtp.example.com", "smtp_port": 25}), encoding="utf-8")
+        FakeSMTP.login_errors = [CLOSED] * 2
+        self.assertEqual(self.run_at("07:02"), (0, [A, B]))
+        self.assertEqual(FakeSMTP.ports, [25, 25, 25])
+
+    def test_recorded_error_says_where_it_broke(self):
+        FakeSMTP.login_errors = [CLOSED] * se.RUN_TRIES
+        self.run_at("07:02")
+        self.assertIn("[587 로그인]", self.state()["last_error"])
+        FakeSMTP.login_errors, FakeSMTP.send_errors = [], {A: [CLOSED] * 3, B: [CLOSED] * 3}
+        self.run_at("08:07")
+        self.assertIn("[587 발송]", self.state()["last_error"])
+
+    def check_login(self, **env):
+        report = se.STATE.parent / "report.md"
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["x", "--check-login", "--report", str(report)]), \
+                mock.patch.dict(se.os.environ, env), contextlib.redirect_stdout(out):
+            code = se.main()
+        return code, report.read_text(encoding="utf-8") if report.exists() else "", out.getvalue()
+
+    def test_login_check_sends_and_records_nothing(self):
+        code, report, out = self.check_login(EMAIL_TO=A, SMTP_USER="me@example.com")
+        self.assertEqual((code, report, FakeSMTP.sent), (0, "", []))
+        self.assertFalse(se.STATE.exists())
+        self.issue.assert_not_called()
+        self.assertIn("수신자 1명 (Secret), 발신 계정 (Secret)", out)
+
+    def test_login_check_survives_one_dropped_connection(self):
+        FakeSMTP.login_errors = [CLOSED]
+        self.assertEqual(self.check_login()[0], 0)
+        self.assertEqual(FakeSMTP.ports, [587, 465])
+
+    def test_login_check_reports_a_wrong_password_without_addresses(self):
+        FakeSMTP.login_errors = [smtplib.SMTPAuthenticationError(535, b"bad login me@example.com")] * 9
+        code, report, out = self.check_login()
+        self.assertEqual((code, FakeSMTP.sessions), (1, 1))
+        self.assertIn("[587 로그인]", report)
+        self.assertNotIn("me@example.com", report + out)
+
+    def test_login_check_reports_missing_settings(self):
+        cfg = {k: v for k, v in CONFIG.items() if k not in ("receivers", "smtp_user")}
+        se.CONFIG.write_text(json.dumps(cfg), encoding="utf-8")
+        code, report, _ = self.check_login()
+        self.assertEqual((code, FakeSMTP.sessions), (1, 0))
+        self.assertIn("EMAIL_TO", report)
+        self.assertIn("SMTP_USER", report)
 
     def test_failed_slot_is_retried_by_a_later_run(self):
         FakeSMTP.login_errors = [CLOSED] * se.RUN_TRIES

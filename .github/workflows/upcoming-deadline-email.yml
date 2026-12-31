@@ -8,6 +8,7 @@ name: Upcoming deadline email
 # (기본: 매주 월요일 07:00 KST) 이 지났고 아직 보내지 않은 회차일 때만 실제로
 # 발송한다. 발송한 회차는 data/email_state.json 에 기록·커밋된다.
 # 발송에 실패하면 이후 실행이 같은 회차를 45분 이상 간격으로 최대 4회까지, 못 받은 수신자에게만 재시도한다.
+# Gmail 은 재시도마다 포트를 587 ↔ 465 로 바꿔 본다. 발송 전날에는 deadline-precheck.yml 이 로그인을 미리 점검한다.
 #
 # 필요한 Secret: GMAIL_APP_PASSWORD (Gmail 앱 비밀번호 — leemgs/stock-alert 와 동일),
 #   EMAIL_TO (수신자 목록 — 쉼표 구분 또는 이메일 발송관리 페이지가 만들어 주는 JSON), SMTP_USER (발신 Gmail 주소).
@@ -37,6 +38,10 @@ on:
     inputs:
       dry_run:
         description: "메일을 보내지 않고 내용만 로그로 확인"
+        type: boolean
+        default: false
+      check_login:
+        description: "로그인만 점검 (수신자 Secret 과 Gmail 로그인 확인, 메일은 보내지 않음)"
         type: boolean
         default: false
 
@@ -71,6 +76,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             ARGS="--force"
             if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+            if [ "${{ inputs.check_login }}" = "true" ]; then ARGS="--check-login"; fi
           fi
           python3 scripts/send_upcoming_email.py $ARGS
 
