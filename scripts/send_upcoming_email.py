@@ -80,7 +80,7 @@ GRADE_KO = {"S": "최우수(S)", "A": "우수(A)", "M": "기타"}
 # delayed run must still send. 18 h keeps a Monday 07:00 mail on Monday; the state file prevents repeats.
 GRACE_HOURS = 18
 CHANGE_DAYS = 7        # the mail lists deadlines confirmed or moved in this many days …
-CHANGE_LIMIT = 12      # … at most this many of them
+CHANGE_LIMIT = 20      # … at most this many of them
 RUN_TRIES = 3          # SMTP sessions per run
 RUN_TRY_WAIT = (15, 60)  # seconds to wait before the 2nd, 3rd session
 # Gmail takes mail on both ports. Its 587 dropped every connection on 2026-12-21 and 12-28, so a retry switches port.
@@ -269,7 +269,7 @@ def load_items(field: str = "items") -> list:
 
 
 def recent_changes(today: dt.date, categories: list) -> list:
-    """Deadlines confirmed or moved lately that are still ahead, moved ones first.
+    """Deadlines confirmed or moved lately that are still ahead, the nearest first.
 
     Only an addition to the mail: whatever is wrong here must not stop the mail itself.
     """
@@ -279,7 +279,7 @@ def recent_changes(today: dt.date, categories: list) -> list:
                if 0 <= (today - dt.date.fromisoformat(c["on"])).days <= CHANGE_DAYS
                and (c["grade"] in categories or (every and not c["grade"]))]
         return sorted((c for c in out if c["d"] >= today),
-                      key=lambda c: (c["type"] != "moved", c["date"], c["abbr"], c["kind"]))
+                      key=lambda c: (c["date"], c["abbr"], c["kind"]))
     except Exception as exc:  # noqa: BLE001
         log(f"최근 변경 목록을 읽지 못해 생략합니다: {exc}")
         return []

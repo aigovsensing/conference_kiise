@@ -202,6 +202,7 @@ ICME 12/5 → 12/30) 어긋날 수 있고, 시드(`data/deadlines.json`)의 `sta
 ```
 
 격년 학회는 `"every": 2` 를 함께 적습니다. 지난 회차의 항목은 다음 예상일의 기준이 되므로 지우지 않아도 됩니다.
+공식 사이트가 "잠정(tentative)"이라고 밝힌 날짜는 `"tentative": true` 를 적으면 날짜는 반영하되 계속 **예상**으로 표시합니다.
 `python3 scripts/update_deadlines.py` (또는 주간 Actions)가 해당 항목과 그 오래된 후속 예상일을 지우고,
 이 날짜를 **확정**으로 표시하며, 내년 예상일도 이 날짜에서 다시 계산합니다. 기타(참고용) 학회도 같은 파일을
 씁니다. 한 회차에 라운드가 여러 개(VLDB 등)면 바꿀 기존 날짜를 `"replaces": "2026-12-01"` 로 지정해야 하며,
@@ -265,6 +266,9 @@ python3 scripts/precheck_deadlines.py --force --out-dir /tmp/precheck
 ```bash
 python3 scripts/build_section_pages.py
 ```
+
+이 스크립트는 `docs/assets` 의 스크립트·스타일 주소에 붙는 `?v=` 값도 파일 내용으로 자동 계산합니다.
+`docs/assets` 의 코드를 고친 뒤에도 실행해야 방문자가 옛 파일을 보지 않습니다(누락하면 Tests 가 실패합니다).
 
 ## 📧 다가오는 마감 이메일 알림
 

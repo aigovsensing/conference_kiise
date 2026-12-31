@@ -24,6 +24,14 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ICST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-02",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "STOC",
       "edition": "2027",
       "kind": "논문",
@@ -37,11 +45,34 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "RTAS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "CVPR",
       "edition": "2027",
       "kind": "초록",
       "date": "2026-11-10",
       "status": "confirmed"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-10",
+      "status": "confirmed",
+      "note": "1차 라운드"
     },
     {
       "abbr": "PLDI",
@@ -70,6 +101,14 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-17",
+      "status": "confirmed",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "S&P",
       "edition": "2027",
       "kind": "논문",
@@ -85,10 +124,60 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-19",
+      "status": "confirmed",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "ISCA",
       "edition": "2027",
       "kind": "논문",
       "date": "2026-11-20"
+    },
+    {
+      "abbr": "PAKDD",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-20",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-23",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-27"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-30",
+      "status": "confirmed",
+      "note": "3차 라운드"
     },
     {
       "abbr": "USENIX OSDI",
@@ -104,6 +193,41 @@ window.KIISE_DEADLINES = {
       "date": "2026-12-01",
       "note": "롤링(매월 1일)",
       "status": "confirmed"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-03",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-04"
     },
     {
       "abbr": "MobiSys",
@@ -125,6 +249,28 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-08",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-10",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-11",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-18",
       "status": "confirmed"
     },
     {
@@ -156,6 +302,13 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "초록",
       "date": "2027-01-04",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-10",
       "status": "confirmed"
     },
     {
@@ -213,6 +366,27 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ICWSM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15",
+      "status": "confirmed",
+      "note": "3차 라운드"
+    },
+    {
+      "abbr": "LICS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-15"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-17",
+      "status": "confirmed"
+    },
+    {
       "abbr": "CAV",
       "edition": "2027",
       "kind": "논문",
@@ -244,12 +418,34 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "LICS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-22"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-22",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "USENIX Security",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-26",
       "note": "2차 라운드",
       "status": "confirmed"
+    },
+    {
+      "abbr": "CSF",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-28",
+      "status": "confirmed",
+      "note": "3차 라운드"
     },
     {
       "abbr": "SIGGRAPH",
@@ -259,6 +455,21 @@ window.KIISE_DEADLINES = {
       "status": "confirmed",
       "time": "22:00",
       "tz": "UTC"
+    },
+    {
+      "abbr": "COLT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29",
+      "status": "confirmed",
+      "note": "2차 라운드"
     },
     {
       "abbr": "ICLR Workshops (ReALM-GEN)",
@@ -283,6 +494,13 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-02",
+      "status": "confirmed"
+    },
+    {
       "abbr": "SIGCOMM",
       "edition": "2027",
       "kind": "논문",
@@ -298,10 +516,38 @@ window.KIISE_DEADLINES = {
       "note": "논문 등록 마감"
     },
     {
+      "abbr": "EDBT",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-02-04",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-06",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-08",
+      "status": "confirmed"
+    },
+    {
       "abbr": "InterSpeech",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-09",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "ICALP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-10",
       "status": "confirmed"
     },
     {
@@ -312,10 +558,96 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-11",
+      "status": "confirmed",
+      "time": "23:59",
+      "tz": "PST"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-13",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-18",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-22",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "ICFP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "status": "confirmed",
+      "time": "23:59",
+      "tz": "PST"
+    },
+    {
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "UAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-26",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-28",
+      "status": "confirmed",
+      "note": "4차 라운드"
+    },
+    {
       "abbr": "IROS",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-01"
+    },
+    {
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-01",
+      "status": "confirmed",
+      "note": "시각 미공지"
     },
     {
       "abbr": "VLDB",
@@ -342,6 +674,13 @@ window.KIISE_DEADLINES = {
       "note": "논문 등록 마감"
     },
     {
+      "abbr": "ISMAR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-08",
+      "note": "공식 잠정 일정"
+    },
+    {
       "abbr": "ASE",
       "edition": "2027",
       "kind": "논문",
@@ -364,10 +703,89 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-12",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "ISMAR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-15",
+      "note": "공식 잠정 일정"
+    },
+    {
+      "abbr": "CoNLL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-18",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-19",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-21",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "status": "confirmed"
+    },
+    {
       "abbr": "SC",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-25",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
       "status": "confirmed"
     },
     {
@@ -379,6 +797,14 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-31",
+      "status": "confirmed",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "UIST",
       "edition": "2027",
       "kind": "초록",
@@ -388,11 +814,25 @@ window.KIISE_DEADLINES = {
       "tz": "CEST"
     },
     {
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-31",
+      "status": "confirmed"
+    },
+    {
       "abbr": "GLOBECOM",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-01",
       "cat": "misc"
+    },
+    {
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-01",
+      "status": "confirmed"
     },
     {
       "abbr": "SC",
@@ -414,6 +854,14 @@ window.KIISE_DEADLINES = {
       "date": "2027-04-05",
       "status": "confirmed",
       "note": "ARR 마감 · 시각 미공지"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-07",
+      "status": "confirmed",
+      "note": "2차 라운드"
     },
     {
       "abbr": "OOPSLA",
@@ -439,6 +887,21 @@ window.KIISE_DEADLINES = {
       "date": "2027-04-08"
     },
     {
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-08",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-09",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "MICRO",
       "edition": "2027",
       "kind": "초록",
@@ -457,6 +920,12 @@ window.KIISE_DEADLINES = {
       "date": "2027-04-12",
       "status": "confirmed",
       "note": "2차 라운드"
+    },
+    {
+      "abbr": "MobiHoc",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-13"
     },
     {
       "abbr": "SOSP",
@@ -479,10 +948,24 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-16",
+      "status": "confirmed",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "MICRO",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-16"
+    },
+    {
+      "abbr": "PACT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-17"
     },
     {
       "abbr": "SOSP",
@@ -497,6 +980,18 @@ window.KIISE_DEADLINES = {
       "date": "2027-04-19",
       "status": "confirmed",
       "note": "2차 라운드"
+    },
+    {
+      "abbr": "MobiHoc",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-20"
+    },
+    {
+      "abbr": "PACT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-24"
     },
     {
       "abbr": "CoRL",
@@ -525,6 +1020,13 @@ window.KIISE_DEADLINES = {
       "date": "2027-05-11"
     },
     {
+      "abbr": "ICWSM",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-05-15",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "NeurIPS",
       "edition": "2027",
       "kind": "논문",
@@ -543,6 +1045,13 @@ window.KIISE_DEADLINES = {
       "date": "2027-05-20"
     },
     {
+      "abbr": "PODS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-05-23",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "RTSS",
       "edition": "2027",
       "kind": "초록",
@@ -556,6 +1065,12 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2027-05-25",
       "cat": "misc"
+    },
+    {
+      "abbr": "DISC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-27"
     },
     {
       "abbr": "RTSS",
@@ -573,10 +1088,77 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "ESOP",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-05-28",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-05-29",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-05-30",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-05-31",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "DISC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-06-01"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-06-05",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-06-10",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "CGO",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-06-11",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "ICDM",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-06-11"
+    },
+    {
+      "abbr": "VRST",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-06-17"
+    },
+    {
+      "abbr": "VRST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-06-24"
     },
     {
       "abbr": "APSEC",
@@ -606,6 +1188,13 @@ window.KIISE_DEADLINES = {
       "date": "2027-07-06"
     },
     {
+      "abbr": "SOCC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-07-07",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "POPL",
       "edition": "2028",
       "kind": "논문",
@@ -630,6 +1219,13 @@ window.KIISE_DEADLINES = {
       "kind": "초록",
       "date": "2027-07-10",
       "note": "1차 라운드"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-07-14",
+      "note": "2차 라운드"
     },
     {
       "abbr": "CHES",
@@ -717,6 +1313,13 @@ window.KIISE_DEADLINES = {
       "note": "롤링(매월 1일)"
     },
     {
+      "abbr": "CSF",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-08-03",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "WSDM",
       "edition": "2028",
       "kind": "초록",
@@ -748,6 +1351,12 @@ window.KIISE_DEADLINES = {
       "date": "2027-08-11"
     },
     {
+      "abbr": "IUI",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-08-13"
+    },
+    {
       "abbr": "WMT",
       "edition": "2027",
       "kind": "논문",
@@ -760,6 +1369,18 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2027-08-18",
       "cat": "misc"
+    },
+    {
+      "abbr": "IUI",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-08-20"
+    },
+    {
+      "abbr": "VR",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-08-24"
     },
     {
       "abbr": "USENIX Security",
@@ -783,6 +1404,19 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "PETS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-08-31",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "VR",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-08-31"
+    },
+    {
       "abbr": "VLDB",
       "edition": "2028",
       "kind": "논문",
@@ -801,6 +1435,12 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "초록",
       "date": "2027-09-03"
+    },
+    {
+      "abbr": "PERCOM",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-09-04"
     },
     {
       "abbr": "ICCE",
@@ -824,6 +1464,13 @@ window.KIISE_DEADLINES = {
       "note": "가을 라운드"
     },
     {
+      "abbr": "CGO",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-10",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "CHI",
       "edition": "2028",
       "kind": "논문",
@@ -842,10 +1489,29 @@ window.KIISE_DEADLINES = {
       "date": "2027-09-11"
     },
     {
+      "abbr": "PERCOM",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-11"
+    },
+    {
+      "abbr": "DATE",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-09-13"
+    },
+    {
       "abbr": "ICRA",
       "edition": "2028",
       "kind": "논문",
       "date": "2027-09-15"
+    },
+    {
+      "abbr": "ICWSM",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-15",
+      "note": "2차 라운드"
     },
     {
       "abbr": "SAC",
@@ -892,16 +1558,63 @@ window.KIISE_DEADLINES = {
       "date": "2027-09-18"
     },
     {
+      "abbr": "SPAA",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-09-18",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "DATE",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-20"
+    },
+    {
+      "abbr": "SANER",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-09-21",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "ICLR",
       "edition": "2028",
       "kind": "논문",
       "date": "2027-09-25"
     },
     {
+      "abbr": "SANER",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-25",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-09-25",
+      "note": "1차 라운드"
+    },
+    {
+      "abbr": "AISTATS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-09-29"
+    },
+    {
       "abbr": "AAMAS",
       "edition": "2028",
       "kind": "초록",
       "date": "2027-10-01"
+    },
+    {
+      "abbr": "FPGA",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-10-01",
+      "note": "시각 미공지"
     },
     {
       "abbr": "HRI",
@@ -931,6 +1644,19 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "AISTATS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-06"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-07",
+      "note": "3차 라운드"
+    },
+    {
       "abbr": "ICDE",
       "edition": "2028",
       "kind": "논문",
@@ -942,6 +1668,13 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "논문",
       "date": "2027-10-08"
+    },
+    {
+      "abbr": "FPGA",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-08",
+      "note": "시각 미공지"
     },
     {
       "abbr": "IPDPS",
@@ -977,10 +1710,44 @@ window.KIISE_DEADLINES = {
       "date": "2027-10-15"
     },
     {
+      "abbr": "CSF",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-15",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "ESOP",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-15",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "TACAS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-15"
+    },
+    {
       "abbr": "WWW",
       "edition": "2028",
       "kind": "초록",
       "date": "2027-10-18"
+    },
+    {
+      "abbr": "MSR",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-10-20",
+      "note": "시각 미공지"
+    },
+    {
+      "abbr": "MSR",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-10-23",
+      "note": "시각 미공지"
     },
     {
       "abbr": "AAAI Workshops (DAI)",
@@ -1000,6 +1767,13 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "논문",
       "date": "2027-10-29"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-10-29",
+      "note": "2차 라운드"
     },
     {
       "abbr": "ICACT",
@@ -1023,6 +1797,13 @@ window.KIISE_DEADLINES = {
       "note": "롤링(매월 1일)"
     },
     {
+      "abbr": "ICST",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-02",
+      "note": "시각 미공지"
+    },
+    {
       "abbr": "STOC",
       "edition": "2028",
       "kind": "논문",
@@ -1036,10 +1817,30 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "RTAS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-05"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-05",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "CVPR",
       "edition": "2028",
       "kind": "초록",
       "date": "2027-11-10"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-11-10",
+      "note": "1차 라운드"
     },
     {
       "abbr": "PLDI",
@@ -1066,6 +1867,13 @@ window.KIISE_DEADLINES = {
       "date": "2027-11-16"
     },
     {
+      "abbr": "IMC",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-17",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "S&P",
       "edition": "2028",
       "kind": "논문",
@@ -1079,10 +1887,54 @@ window.KIISE_DEADLINES = {
       "date": "2027-11-18"
     },
     {
+      "abbr": "ECOOP",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-19",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "ISCA",
       "edition": "2028",
       "kind": "논문",
       "date": "2027-11-20"
+    },
+    {
+      "abbr": "PAKDD",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-20"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-11-23"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-11-25"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-11-25"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-11-27"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-11-30",
+      "note": "3차 라운드"
     },
     {
       "abbr": "USENIX OSDI",
@@ -1096,6 +1948,37 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2027-12-01",
       "note": "롤링(매월 1일)"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-02"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-02"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-02"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-12-03",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-04"
     },
     {
       "abbr": "MobiSys",
@@ -1115,6 +1998,25 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "논문",
       "date": "2027-12-08"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-10",
+      "note": "2차 라운드"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2027-12-11"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-18"
     },
     {
       "abbr": "ICME",
@@ -1142,6 +2044,12 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "초록",
       "date": "2028-01-04"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-10"
     },
     {
       "abbr": "CCS",
@@ -1191,6 +2099,25 @@ window.KIISE_DEADLINES = {
       "note": "분기 마감"
     },
     {
+      "abbr": "ICWSM",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-15",
+      "note": "3차 라운드"
+    },
+    {
+      "abbr": "LICS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-15"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-17"
+    },
+    {
       "abbr": "CAV",
       "edition": "2028",
       "kind": "논문",
@@ -1218,11 +2145,31 @@ window.KIISE_DEADLINES = {
       "date": "2028-01-22"
     },
     {
+      "abbr": "LICS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-22"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-22",
+      "note": "2차 라운드"
+    },
+    {
       "abbr": "USENIX Security",
       "edition": "2028",
       "kind": "논문",
       "date": "2028-01-26",
       "note": "2차 라운드"
+    },
+    {
+      "abbr": "CSF",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-28",
+      "note": "3차 라운드"
     },
     {
       "abbr": "SIGGRAPH",
@@ -1231,6 +2178,19 @@ window.KIISE_DEADLINES = {
       "date": "2028-01-28",
       "time": "22:00",
       "tz": "UTC"
+    },
+    {
+      "abbr": "COLT",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-29"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-29",
+      "note": "2차 라운드"
     },
     {
       "abbr": "ICLR Workshops (ReALM-GEN)",
@@ -1254,6 +2214,12 @@ window.KIISE_DEADLINES = {
       "note": "롤링(매월 1일)"
     },
     {
+      "abbr": "PODC",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-02-02"
+    },
+    {
       "abbr": "SIGCOMM",
       "edition": "2028",
       "kind": "논문",
@@ -1265,9 +2231,136 @@ window.KIISE_DEADLINES = {
       "kind": "초록",
       "date": "2028-02-04",
       "note": "논문 등록 마감"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2029",
+      "kind": "논문",
+      "date": "2028-02-04",
+      "note": "1차 라운드"
     }
   ],
   "changes": [
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ICST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-02"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "RTAS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-10"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-17"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-19"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PAKDD",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-20"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-23"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-30"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-03"
+    },
     {
       "on": "2026-12-31",
       "type": "moved",
@@ -1276,6 +2369,38 @@ window.KIISE_DEADLINES = {
       "kind": "논문",
       "date": "2026-12-04",
       "from": "2027-01-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-10"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-11"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-18"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-10"
     },
     {
       "on": "2026-12-31",
@@ -1304,12 +2429,28 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ICWSM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15"
+    },
+    {
+      "on": "2026-12-31",
       "type": "moved",
       "abbr": "CCS",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-15",
       "from": "2027-01-12"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-17"
     },
     {
       "on": "2026-12-31",
@@ -1329,6 +2470,14 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-22"
+    },
+    {
+      "on": "2026-12-31",
       "type": "moved",
       "abbr": "ICML",
       "edition": "2027",
@@ -1338,12 +2487,44 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CSF",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-28"
+    },
+    {
+      "on": "2026-12-31",
       "type": "moved",
       "abbr": "SIGGRAPH",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-28",
       "from": "2027-01-21"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "COLT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-02"
     },
     {
       "on": "2026-12-31",
@@ -1364,6 +2545,14 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-08"
+    },
+    {
+      "on": "2026-12-31",
       "type": "moved",
       "abbr": "InterSpeech",
       "edition": "2027",
@@ -1373,12 +2562,100 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ICALP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-10"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-11"
+    },
+    {
+      "on": "2026-12-31",
       "type": "moved",
       "abbr": "CRYPTO",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-11",
       "from": "2027-02-10"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-18"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-22"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ICFP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "UAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-26"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-28"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-01"
     },
     {
       "on": "2026-12-31",
@@ -1417,11 +2694,107 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-12"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CoNLL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-18"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-19"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-21"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22"
+    },
+    {
+      "on": "2026-12-31",
       "type": "confirmed",
       "abbr": "SC",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-25"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-31"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-31"
     },
     {
       "on": "2026-12-31",
@@ -1443,6 +2816,14 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-01"
+    },
+    {
+      "on": "2026-12-31",
       "type": "confirmed",
       "abbr": "SC",
       "edition": "2027",
@@ -1460,6 +2841,14 @@ window.KIISE_DEADLINES = {
     },
     {
       "on": "2026-12-31",
+      "type": "new",
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-07"
+    },
+    {
+      "on": "2026-12-31",
       "type": "confirmed",
       "abbr": "UIST",
       "edition": "2027",
@@ -1469,10 +2858,34 @@ window.KIISE_DEADLINES = {
     {
       "on": "2026-12-31",
       "type": "new",
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-08"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-09"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
       "abbr": "CCS",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-04-12"
+    },
+    {
+      "on": "2026-12-31",
+      "type": "new",
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-16"
     },
     {
       "on": "2026-12-31",

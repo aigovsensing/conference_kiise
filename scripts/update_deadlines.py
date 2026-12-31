@@ -204,6 +204,8 @@ def apply_overrides(seed: list, overrides: list) -> list:
                     drop.append(i)             # stale projection of the replaced entry
         new = {"abbr": ov["abbr"], "edition": str(ov["edition"]), "kind": ov["kind"],
                "date": ov["date"], "status": "confirmed"}
+        if ov.get("tentative"):                # official but marked tentative: show it as an estimate
+            del new["status"]
         for k in ("cat", "every"):
             if base is not None and k in base:
                 new[k] = base[k]

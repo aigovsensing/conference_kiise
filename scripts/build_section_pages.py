@@ -13,7 +13,12 @@ The page list is read from docs/index.html itself: every
 Re-run this script whenever docs/index.html changes (update_deadlines.py does so):
 
   python3 scripts/build_section_pages.py
+
+It also stamps every code asset link in index.html with ``?v=<content hash>``, so a
+changed script or stylesheet is never served from a browser cache. Data files that
+the workflows rewrite on their own (AUTO_DATA) are left alone.
 """
+import hashlib
 import html as htmllib
 import pathlib
 import re
@@ -29,6 +34,20 @@ BANNER = ("<!-- 자동 생성 파일 — 직접 수정하지 마세요. docs/ind
 TAB_RE = re.compile(r'<a href="([\w-]+\.html)" data-view="([\w-]+)"(?: class="active")?>([^<]+)</a>')
 VIEW_RE = re.compile(r'<div id="view-([\w-]+)"( hidden)?>')
 LINK_RE = re.compile(r'<a (?:class="active" )?href="([\w-]+\.html)" data-target="([\w-]+)">([^<]+)</a>')
+
+
+ASSET_RE = re.compile(r'(assets/([\w-]+\.(?:js|css)))\?v=[0-9A-Za-z]+')
+AUTO_DATA = {"deadlines.js", "korea.js", "publications.js"}
+
+
+def stamp_assets(src: str) -> str:
+    """index.html with ``?v=`` set to the content hash of each code asset."""
+    def version(m):
+        path = DOCS / m.group(1)
+        if m.group(2) in AUTO_DATA or not path.exists():
+            return m.group(0)
+        return f"{m.group(1)}?v={hashlib.sha256(path.read_bytes()).hexdigest()[:10]}"
+    return ASSET_RE.sub(version, src)
 
 
 def pages(src: str) -> list:
@@ -69,7 +88,11 @@ def page_for(src: str, page: str, view: str, section, label: str) -> str:
 
 
 def main() -> None:
-    src = INDEX.read_text(encoding="utf-8")
+    old = INDEX.read_text(encoding="utf-8")
+    src = stamp_assets(old)
+    if src != old:
+        INDEX.write_text(src, encoding="utf-8")
+        print("stamped asset versions in docs/index.html")
     for page, view, section, label in pages(src):
         path = DOCS / page
         text = page_for(src, page, view, section, label)

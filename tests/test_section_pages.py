@@ -17,6 +17,16 @@ class SectionPagesTest(unittest.TestCase):
                                  sp.page_for(src, page, view, section, label),
                                  "python3 scripts/build_section_pages.py 를 실행하세요")
 
+    def test_asset_versions_match_content(self):
+        src = sp.INDEX.read_text(encoding="utf-8")
+        self.assertEqual(src, sp.stamp_assets(src), "python3 scripts/build_section_pages.py 를 실행하세요")
+
+    def test_data_written_by_workflows_is_not_stamped(self):
+        for name in sp.AUTO_DATA:
+            link = f'<script src="assets/{name}?v=1"></script>'
+            self.assertEqual(sp.stamp_assets(link), link)
+        self.assertNotIn("?v=1\"", sp.stamp_assets('<script src="assets/app.js?v=1"></script>'))
+
 
 if __name__ == "__main__":
     unittest.main()

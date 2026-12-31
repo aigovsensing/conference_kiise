@@ -1,5 +1,5 @@
 {
-  "_comment": "확인된(확정) 마감일 정정 목록. 달력의 날짜는 기본적으로 직전 연도 일정을 +1년 밀어 만든 '예상일'이라 실제 공지와 어긋날 수 있습니다. 여기에 올바른 날짜를 적으면 scripts/update_deadlines.py 가 (1) 해당 항목과 그 오래된 후속 예상일을 지우고 (2) 이 날짜를 '확정'으로 표시하며 (3) 내년 예상일도 이 날짜에서 다시 계산합니다. 항목: abbr(약칭), edition(회차=개최 연도), kind(초록|논문), date(YYYY-MM-DD). 같은 회차에 라운드가 여러 개면 바꿀 기존 날짜를 replaces 에 적으세요. 선택: every(개최 주기, 격년이면 2), note, time(HH:MM)·tz(UTC 등, 생략하면 AoE 23:59), source(출처 메모, 화면에는 표시되지 않음).",
+  "_comment": "확인된(확정) 마감일 정정 목록. 달력의 날짜는 기본적으로 직전 연도 일정을 +1년 밀어 만든 '예상일'이라 실제 공지와 어긋날 수 있습니다. 여기에 올바른 날짜를 적으면 scripts/update_deadlines.py 가 (1) 해당 항목과 그 오래된 후속 예상일을 지우고 (2) 이 날짜를 '확정'으로 표시하며 (3) 내년 예상일도 이 날짜에서 다시 계산합니다. 항목: abbr(약칭), edition(회차=개최 연도), kind(초록|논문), date(YYYY-MM-DD). 같은 회차에 라운드가 여러 개면 바꿀 기존 날짜를 replaces 에 적으세요. 선택: tentative(true 면 공식 '잠정' 날짜라 확정이 아닌 예상으로 표시), every(개최 주기, 격년이면 2), note, time(HH:MM)·tz(UTC 등, 생략하면 AoE 23:59), source(출처 메모, 화면에는 표시되지 않음).",
   "items": [
     {
       "abbr": "MobiSys",
@@ -250,6 +250,877 @@
       "date": "2027-05-27",
       "note": "시각 미공지",
       "source": "https://2027.rtss.org/ (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-11",
+      "time": "23:59",
+      "tz": "PST",
+      "source": "https://conferences.miccai.org/2027/en/IMPORTANT-DATES.html (23:59 PST) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MICCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "time": "23:59",
+      "tz": "PST",
+      "source": "https://conferences.miccai.org/2027/en/IMPORTANT-DATES.html (23:59 PST) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-02",
+      "source": "https://www.podc.org/podc2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-08",
+      "source": "https://www.podc.org/podc2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICFP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "note": "시각 미공지",
+      "source": "https://icfp27.sigplan.org/dates (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-21",
+      "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "VIS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-31",
+      "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISMAR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-08",
+      "note": "공식 잠정 일정",
+      "tentative": true,
+      "source": "https://www.ieeeismar.net/2027/call-for-papers/ (AoE, Tentative 로 표시됨) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISMAR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-15",
+      "note": "공식 잠정 일정",
+      "tentative": true,
+      "source": "https://www.ieeeismar.net/2027/call-for-papers/ (AoE, Tentative 로 표시됨) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PACT",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-04-17",
+      "source": "https://pact2026.github.io/submit (AoE, 연장 전 날짜) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "PACT",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-24",
+      "source": "https://pact2026.github.io/submit (AoE, 연장 전 날짜) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "LICS",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-01-15",
+      "source": "https://lics.siglog.org/lics26/ (시각 표기 없음) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "LICS",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-01-22",
+      "source": "https://lics.siglog.org/lics26/ (시각 표기 없음) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-05-23",
+      "note": "1차 라운드",
+      "source": "https://2027.sigmod.org/calls_papers_pods_research.shtml (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-05-30",
+      "note": "1차 라운드",
+      "source": "https://2027.sigmod.org/calls_papers_pods_research.shtml (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-03",
+      "note": "2차 라운드",
+      "source": "https://2027.sigmod.org/calls_papers_pods_research.shtml (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PODS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-10",
+      "note": "2차 라운드",
+      "source": "https://2027.sigmod.org/calls_papers_pods_research.shtml (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RTAS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05",
+      "source": "https://2027.rtas.org/cfp (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25",
+      "source": "https://cgweek27.computational-geometry.org/contribute/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCG",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "source": "https://cgweek27.computational-geometry.org/contribute/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "VR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-08-24",
+      "source": "https://ieeevr.org/2027/contribute/papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "VR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-08-31",
+      "source": "https://ieeevr.org/2027/contribute/papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "AISTATS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-29",
+      "source": "https://virtual.aistats.org/Conferences/2027/CallForPapers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "AISTATS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-06",
+      "source": "https://virtual.aistats.org/Conferences/2027/CallForPapers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ECCV",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-02-26",
+      "time": "22:00",
+      "tz": "UTC",
+      "every": 2,
+      "source": "https://eccv.ecva.net/Conferences/2026/Dates (22:00 UTC) — 격년, 2028 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ECCV",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-03-05",
+      "time": "22:00",
+      "tz": "UTC",
+      "every": 2,
+      "source": "https://eccv.ecva.net/Conferences/2026/Dates (22:00 UTC) — 격년, 2028 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-25",
+      "source": "https://eurosp2027.ieee-security.org/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EuroS&P",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "source": "https://eurosp2027.ieee-security.org/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CSF",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-08-03",
+      "note": "1차 라운드",
+      "source": "https://csf2027.ieee-security.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CSF",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-15",
+      "note": "2차 라운드",
+      "source": "https://csf2027.ieee-security.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CSF",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-28",
+      "note": "3차 라운드",
+      "source": "https://csf2027.ieee-security.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-05-31",
+      "note": "1차 라운드",
+      "source": "https://petsymposium.org/cfp27.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-08-31",
+      "note": "2차 라운드",
+      "source": "https://petsymposium.org/cfp27.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-30",
+      "note": "3차 라운드",
+      "source": "https://petsymposium.org/cfp27.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PETS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-28",
+      "note": "4차 라운드",
+      "source": "https://petsymposium.org/cfp27.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-18",
+      "source": "https://www.usenix.org/conference/soups2027/call-for-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOUPS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-25",
+      "source": "https://www.usenix.org/conference/soups2027/call-for-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2025-11-27",
+      "source": "https://dsn2026.github.io/cfpapers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "DSN",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2025-12-04",
+      "source": "https://dsn2026.github.io/cfpapers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-10",
+      "note": "1차 라운드",
+      "source": "https://conferences.sigcomm.org/imc/2027/cfp/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-17",
+      "note": "1차 라운드",
+      "source": "https://conferences.sigcomm.org/imc/2027/cfp/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-31",
+      "note": "2차 라운드",
+      "source": "https://conferences.sigcomm.org/imc/2027/cfp/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "IMC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-07",
+      "note": "2차 라운드",
+      "source": "https://conferences.sigcomm.org/imc/2027/cfp/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-02-06",
+      "note": "1차 라운드",
+      "source": "https://acmsocc.org/2026/papers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-02-13",
+      "note": "1차 라운드",
+      "source": "https://acmsocc.org/2026/papers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-07-07",
+      "note": "2차 라운드",
+      "source": "https://acmsocc.org/2026/papers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SOCC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-07-14",
+      "note": "2차 라운드",
+      "source": "https://acmsocc.org/2026/papers.html (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "UAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-26",
+      "source": "https://www.auai.org/uai2027/important_dates (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "COLT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29",
+      "source": "https://learningtheory.org/colt2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ACCV",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-07-03",
+      "time": "23:59",
+      "tz": "GMT",
+      "every": 2,
+      "source": "https://accv2026.org/ (23:59 GMT) — 격년, 2028 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ACCV",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-07-05",
+      "time": "23:59",
+      "tz": "GMT",
+      "every": 2,
+      "source": "https://accv2026.org/ (23:59 GMT) — 격년, 2028 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "CoNLL",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-18",
+      "source": "https://www.conll.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PAKDD",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-20",
+      "source": "https://pakdd2027.org/pages/dates (AoE, 12-04 로 연장되기 전 날짜) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-01",
+      "source": "https://recsys.acm.org/recsys27/call/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RecSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-08",
+      "source": "https://recsys.acm.org/recsys27/call/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICWSM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-05-15",
+      "note": "1차 라운드",
+      "source": "https://www.icwsm.org/2027/submit/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICWSM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-15",
+      "note": "2차 라운드",
+      "source": "https://www.icwsm.org/2027/submit/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICWSM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15",
+      "note": "3차 라운드",
+      "source": "https://www.icwsm.org/2027/submit/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "IUI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-08-13",
+      "source": "https://iui.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "IUI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-08-20",
+      "source": "https://iui.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MSR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-10-20",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/msr-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MSR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-23",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/msr-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-02",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/icst-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-09",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/issre-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISSRE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-16",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/issre-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SANER",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-21",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/saner-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SANER",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-25",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/saner-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-22",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/re-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "RE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-01",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/re-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-12",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/models-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MODELS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-19",
+      "note": "시각 미공지",
+      "source": "https://conf.researchr.org/dates/models-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CGO",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-06-11",
+      "note": "1차 라운드",
+      "source": "https://conf.researchr.org/dates/cgo-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CGO",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-10",
+      "note": "2차 라운드",
+      "source": "https://conf.researchr.org/dates/cgo-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-19",
+      "note": "1차 라운드",
+      "source": "https://conf.researchr.org/dates/ecoop-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ECOOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11",
+      "note": "2차 라운드",
+      "source": "https://conf.researchr.org/dates/ecoop-2027 (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-05-28",
+      "note": "1차 라운드",
+      "source": "https://etaps.org/2027/cfp/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESOP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-15",
+      "note": "2차 라운드",
+      "source": "https://etaps.org/2027/cfp/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "TACAS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-15",
+      "source": "https://etaps.org/2027/cfp/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICALP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-10",
+      "source": "https://eatcs.org/index.php/component/content/article/3046 (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "DISC",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-05-27",
+      "source": "http://www.disc-conference.org/wp/disc2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "DISC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-06-01",
+      "source": "http://www.disc-conference.org/wp/disc2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-18",
+      "note": "1차 라운드",
+      "source": "https://spaa.acm.org/spaa-2027-call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-25",
+      "note": "1차 라운드",
+      "source": "https://spaa.acm.org/spaa-2027-call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-22",
+      "note": "2차 라운드",
+      "source": "https://spaa.acm.org/spaa-2027-call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SPAA",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-29",
+      "note": "2차 라운드",
+      "source": "https://spaa.acm.org/spaa-2027-call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EMSOFT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CASES",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-22",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CODES+ISSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-29",
+      "source": "https://esweek.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "DATE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-13",
+      "source": "https://www.date-conference.com/call-for-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "DATE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-20",
+      "source": "https://www.date-conference.com/call-for-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FPGA",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-10-01",
+      "note": "시각 미공지",
+      "source": "https://www.isfpga.org/ (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FPGA",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-08",
+      "note": "시각 미공지",
+      "source": "https://www.isfpga.org/ (시각·시간대 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-10",
+      "source": "https://www.fccm.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FCCM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-17",
+      "source": "https://www.fccm.org/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-11",
+      "source": "https://ispass.org/2027/dates/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISPASS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-18",
+      "source": "https://ispass.org/2027/dates/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PERCOM",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-04",
+      "source": "https://percom.org/dates/ (AoE, 1주 연장되기 전 날짜) 2026-12-31 확인"
+    },
+    {
+      "abbr": "PERCOM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-11",
+      "source": "https://percom.org/dates/ (AoE, 1주 연장되기 전 날짜) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-05-29",
+      "note": "1차 라운드",
+      "source": "https://sensys.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-06-05",
+      "note": "1차 라운드",
+      "source": "https://sensys.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-10-29",
+      "note": "2차 라운드",
+      "source": "https://sensys.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SenSys",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-05",
+      "note": "2차 라운드",
+      "source": "https://sensys.acm.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MobiHoc",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-04-13",
+      "source": "https://sigmobile.org/mobihoc/2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "MobiHoc",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-20",
+      "source": "https://sigmobile.org/mobihoc/2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-02-04",
+      "note": "1차 라운드",
+      "source": "https://edbt.org/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-06-10",
+      "note": "2차 라운드",
+      "source": "https://edbt.org/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EDBT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-07",
+      "note": "3차 라운드",
+      "source": "https://edbt.org/ (시각 표기 없음) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-23",
+      "source": "https://eurovis27.github.io/web/submissions/all-deadlines/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "EuroVis",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-02",
+      "source": "https://eurovis27.github.io/web/submissions/all-deadlines/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "VRST",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-06-17",
+      "source": "https://vrst.acm.org/vrst2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "VRST",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-06-24",
+      "source": "https://vrst.acm.org/vrst2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
     }
   ]
 }

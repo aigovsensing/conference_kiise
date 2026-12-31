@@ -222,7 +222,7 @@ class DeliveryTest(unittest.TestCase):
             _, msg = se.build_messages(cfg, [], se.dt.date(2026, 12, 28))[0]
         for part in (msg.get_body(("plain",)).get_content(), msg.get_body(("html",)).get_content()):
             self.assertIn("확정·변경된 마감 (2건)", part)
-            self.assertLess(part.index("MOVED 2027 논문 마감 2027-06-04 → 2027-03-10"), part.index("SURE 2027"))
+            self.assertLess(part.index("SURE 2027"), part.index("MOVED 2027 논문 마감 2027-06-04 → 2027-03-10"))
             for abbr in ("OLD", "GONE", "LOW"):
                 self.assertNotIn(abbr + " 2027", part)
 

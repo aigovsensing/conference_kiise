@@ -136,6 +136,11 @@ class ProjectionTest(unittest.TestCase):
         self.assertEqual(self.run_years(seed + rolled, ovs),
                          [("2028", "2028-01-20", "confirmed"), ("2028", "2028-04-15", None), ("2029", "2029-01-20", None)])
 
+    def test_official_but_tentative_date_stays_an_estimate(self):
+        seed = [item("T", 2028, "논문", "2028-03-31")]
+        ov = item("T", 2028, "논문", "2028-03-10", tentative=True)
+        self.assertEqual(self.run_years(seed, [ov]), [("2028", "2028-03-10", None)])
+
     def test_biennial_conference_skips_a_year(self):
         ov = item("B", 2026, "논문", "2026-03-05", every=2)
         self.assertEqual(self.run_years([], [ov]), [("2028", "2028-03-05", None)])
