@@ -129,6 +129,41 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(self.run_at("07:01", "--force"), (0, [A, B]))
         self.assertEqual(self.run_at("07:10"), (0, [A, B]))
 
+    def test_receivers_come_from_the_secret(self):
+        value = json.dumps([{"email": "c@example.com", "dday": 14}, {"email": "d@example.com", "enabled": False}])
+        with mock.patch.dict(se.os.environ, {"EMAIL_TO": value, "SMTP_USER": "me2@example.com"}):
+            self.assertEqual(self.run_at("07:02"), (0, ["c@example.com"]))
+        self.assertEqual(self.state()["address_source"], {"receivers": "secret", "smtp_user": "secret"})
+        self.assertNotIn("@", json.dumps(self.state()))
+
+    def test_empty_secret_falls_back_to_the_file(self):
+        with mock.patch.dict(se.os.environ, {"EMAIL_TO": "", "SMTP_USER": ""}):
+            self.assertEqual(self.run_at("07:02"), (0, [A, B]))
+        self.assertEqual(self.state()["address_source"]["receivers"], "file")
+
+    def test_broken_secret_stops_without_printing_it(self):
+        with mock.patch.dict(se.os.environ, {"EMAIL_TO": '[{"email": "c@example.com"'}):
+            with self.assertRaises(SystemExit) as cm:
+                self.run_at("07:02")
+        self.assertNotIn("example.com", str(cm.exception))
+
+    def test_missing_receivers_fail_once_per_slot(self):
+        cfg = {k: v for k, v in CONFIG.items() if k != "receivers"}
+        se.CONFIG.write_text(json.dumps(cfg), encoding="utf-8")
+        self.assertEqual(self.run_at("07:02"), (1, []))
+        self.assertEqual(self.run_at("08:02"), (0, []))
+        self.assertEqual(self.issue.call_count, 1)
+
+    def test_public_output_never_contains_an_address(self):
+        FakeSMTP.send_errors = {B: [smtplib.SMTPRecipientsRefused({B: (550, b"no such user " + B.encode())})]}
+        out = io.StringIO()
+        argv = ["x", "--now", "2026-12-28T07:02:00+09:00"]
+        with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
+            self.assertEqual(se.main(), 1)
+        public = out.getvalue() + json.dumps(self.state()) + str(self.issue.call_args)
+        for addr in (A, B, "me@example.com"):
+            self.assertNotIn(addr, public.replace("***@", "*@"))
+
 
 if __name__ == "__main__":
     unittest.main()

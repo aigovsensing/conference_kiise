@@ -2,14 +2,16 @@ name: Upcoming deadline email
 
 # "⏳ 다가오는 마감"(upcoming.html) 정보를 이메일로 발송한다.
 #
-# 발송 요일·시각·수신자·D-day 는 data/email.json 에 있고, 웹페이지의
+# 발송 요일·시각·D-day 는 data/email.json 에, 수신자 주소는 Secret EMAIL_TO 에 있다. 웹페이지의
 # "📧 이메일 발송관리" 메뉴에서 편집해 커밋할 수 있다. 일정을 워크플로 파일에
 # 고정하지 않기 위해 매시간 점검하고, 스크립트가 email.json 의 일정
 # (기본: 매주 월요일 07:00 KST) 이 지났고 아직 보내지 않은 회차일 때만 실제로
 # 발송한다. 발송한 회차는 data/email_state.json 에 기록·커밋된다.
 # 발송에 실패하면 이후 실행이 같은 회차를 45분 이상 간격으로 최대 4회까지, 못 받은 수신자에게만 재시도한다.
 #
-# 필요한 Secret: GMAIL_APP_PASSWORD (Gmail 앱 비밀번호 — leemgs/stock-alert 와 동일)
+# 필요한 Secret: GMAIL_APP_PASSWORD (Gmail 앱 비밀번호 — leemgs/stock-alert 와 동일),
+#   EMAIL_TO (수신자 목록 — 쉼표 구분 또는 이메일 발송관리 페이지가 만들어 주는 JSON), SMTP_USER (발신 Gmail 주소).
+#   EMAIL_TO·SMTP_USER 가 없으면 data/email.json 의 receivers·smtp_user 를 쓴다.
 # 수동 실행(Run workflow) 시에는 일정과 무관하게 바로 발송한다(테스트 발송).
 on:
   schedule:
@@ -55,6 +57,8 @@ jobs:
       - name: Send upcoming-deadline email (if due)
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD || vars.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
           GITHUB_TOKEN: ${{ github.token }}
           TZ: Asia/Seoul
         run: |

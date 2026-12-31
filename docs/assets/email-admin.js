@@ -7,6 +7,11 @@
  * (.github/workflows/upcoming-deadline-email.yml → scripts/send_upcoming_email.py)
  * then sends the "⏳ 다가오는 마감" digest on the configured schedule.
  *
+ * Recipient addresses belong in the repository secret EMAIL_TO, because the file is
+ * public. A secret can be written but never read back, so once email.json has no
+ * "receivers" (secretMode) the list is kept in this browser only and the page offers
+ * its value for copying into the secret. It is never committed in that mode.
+ *
  * Exposes window.KIISE_EMAIL_ADMIN.activate(), called by app.js the first time
  * the 📧 view is shown (nothing is fetched on the other pages).
  */
@@ -15,6 +20,7 @@
 
   const LS_GH = "kiise-email-gh";        // {owner, repo, branch, path, token?}
   const LS_DRAFT = "kiise-email-draft";  // {cfg, baseline, source}
+  const LS_RCPT = "kiise-email-rcpt";    // {list, copied} recipients in secretMode (this browser only)
   const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   // UI language: same switch as the rest of the site (the EN/한국어 button in the header)
   const EN = (function () { try { return localStorage.getItem("kiise-lang") === "en"; } catch (_) { return false; } })();
@@ -45,7 +51,7 @@
     "sender_name", "schedule", "dday", "categories", "send_if_empty", "page_url", "receivers"];
   const DEFAULTS = {
     _comment: "다가오는 마감 이메일 발송 설정 — 웹페이지 '📧 이메일 발송관리' 메뉴에서 편집·커밋할 수 있습니다. " +
-      "비밀번호(Gmail 앱 비밀번호)는 이 파일에 넣지 말고 저장소 Secret GMAIL_APP_PASSWORD 로 등록하세요.",
+      "이 파일은 공개되므로 비밀번호와 주소는 넣지 말고 저장소 Secret GMAIL_APP_PASSWORD, EMAIL_TO(수신자), SMTP_USER(발신 계정)로 등록하세요.",
     enabled: true,
     smtp_host: "smtp.gmail.com",
     smtp_port: 587,
@@ -85,6 +91,7 @@
   let source = "";       // where baseline came from
   let loadError = "";
   let started = false;
+  let secretMode = true; // recipients live in the secret EMAIL_TO, not in email.json
 
   /* ---------------- toast ---------------- */
   let toastTimer = 0;
@@ -116,16 +123,29 @@
       }));
     return c;
   }
-  function serialize(c) {
+  function serialize(c, secret = secretMode) {
     const out = {};
     KEY_ORDER.forEach((k) => { if (k in c) out[k] = c[k]; });
     Object.keys(c).forEach((k) => { if (!(k in out)) out[k] = c[k]; });
+    if (secret) delete out.receivers;     // never write the addresses to the public file
     out.schedule.days = DAYS.filter((d) => out.schedule.days.includes(d));
     out.smtp_port = parseInt(out.smtp_port, 10) || 587;
     return JSON.stringify(out, null, 2) + "\n";
   }
   const isDirty = () => cfg && serialize(cfg) !== baseline;
-  const canonical = (text) => { try { return serialize(normalize(JSON.parse(text))); } catch (_) { return text; } };
+  const usesSecret = (raw) => !((raw && raw.receivers) || []).length;
+  const canonical = (text) => {
+    try { const raw = JSON.parse(text); return serialize(normalize(raw), usesSecret(raw)); } catch (_) { return text; }
+  };
+  /** Value of the secret EMAIL_TO for the current list. */
+  const secretValue = () => JSON.stringify(cfg.receivers.map((r) => {
+    const o = { email: r.email };
+    if (r.name) o.name = r.name;
+    if (r.dday != null) o.dday = r.dday;
+    if (r.enabled === false) o.enabled = false;
+    return o;
+  }));
+  const localRecipients = () => normalize({ receivers: (store.get(LS_RCPT) || {}).list }).receivers;
 
   /* ---------------- GitHub settings form ---------------- */
   function initGhForm() {
@@ -141,7 +161,7 @@
     $("#gh-path").value = g.path || "data/email.json";
     if (g.token) { $("#gh-token").value = g.token; $("#gh-remember").checked = true; }
     ["#gh-owner", "#gh-repo", "#gh-branch", "#gh-path"].forEach((s) =>
-      $(s).addEventListener("change", saveGh));
+      $(s).addEventListener("change", () => { saveGh(); renderSecret(); }));
     $("#gh-token").addEventListener("change", saveGh);
     $("#gh-remember").addEventListener("change", () => {
       saveGh();
@@ -191,7 +211,9 @@
   async function load(discardDraft = false) {
     const draft = !discardDraft && store.get(LS_DRAFT);
     if (draft && draft.cfg) {
+      secretMode = usesSecret(draft.cfg);
       cfg = normalize(draft.cfg);
+      if (secretMode) cfg.receivers = localRecipients();
       baseline = draft.baseline;
       source = draft.source || "";
       loadError = "";
@@ -203,12 +225,16 @@
     const g = gh();
     try {
       const { text, via } = await fetchRemote(g);
-      cfg = normalize(JSON.parse(text));
+      const raw = JSON.parse(text);
+      secretMode = usesSecret(raw);
+      cfg = normalize(raw);
+      if (secretMode) cfg.receivers = localRecipients();
       baseline = canonical(text);   // formatting-only differences are not edits
       source = `${g.owner}/${g.repo}@${g.branch}:${g.path} (${via})`;
       loadError = "";
     } catch (err) {
-      cfg = normalize({});
+      secretMode = true;
+      cfg = normalize({ receivers: (store.get(LS_RCPT) || {}).list });
       baseline = null;
       source = "";
       loadError = `${g.owner}/${g.repo}@${g.branch}:${g.path} — ${err.message}`;
@@ -217,10 +243,14 @@
   }
 
   function changed() {
-    store.set(LS_DRAFT, isDirty() ? { cfg, baseline, source } : null);
+    if (secretMode) {
+      store.set(LS_RCPT, { list: cfg.receivers, copied: (store.get(LS_RCPT) || {}).copied });
+    }
+    store.set(LS_DRAFT, isDirty() ? { cfg: JSON.parse(serialize(cfg)), baseline, source } : null);
     if (!isDirty()) store.del(LS_DRAFT);
     renderPreview();
     renderRecipients();
+    renderSecret();
     renderJson();
     renderStatus();
   }
@@ -375,12 +405,14 @@
     }
     const list = pick(date, cfg.dday);
     const active = cfg.receivers.filter((r) => r.enabled !== false).length;
+    const who = secretMode && !cfg.receivers.length ? t("수신자는 Secret에 등록된 목록", "recipients from the secret")
+      : t(`수신자 ${active}명`, plural(active, "recipient"));
     const noSend = !list.length && !cfg.send_if_empty;
     $("#em-preview-sub").innerHTML = EN
-      ? `As of ${slot ? esc(fmtDay(slot)) + " (send time)" : "today"}: <b>${plural(list.length, "deadline")}</b> within <b>D-${cfg.dday}</b> · ${plural(active, "recipient")}` +
+      ? `As of ${slot ? esc(fmtDay(slot)) + " (send time)" : "today"}: <b>${plural(list.length, "deadline")}</b> within <b>D-${cfg.dday}</b> · ${who}` +
         (noSend ? " — nothing is sent when there are no deadlines" : "")
       : (slot ? `${esc(fmtDay(slot))} 발송 시점` : "오늘") +
-        ` 기준 <b>D-${cfg.dday}</b> 이내 마감 <b>${list.length}건</b> · 수신자 ${active}명` +
+        ` 기준 <b>D-${cfg.dday}</b> 이내 마감 <b>${list.length}건</b> · ${who}` +
         (noSend ? " — 마감이 없으면 발송하지 않습니다" : "");
     const ol = $("#em-preview-list");
     ol.innerHTML = "";
@@ -417,8 +449,41 @@
         dday: dd === "" ? null : clampDday(dd, null), enabled: true });
       $("#em-add").reset();
       changed();
-      toast(t(`수신자 추가: ${email} — 💾 GitHub에 커밋해야 반영됩니다.`, `Added ${email} — commit with 💾 Commit to GitHub to apply.`));
+      toast(secretMode
+        ? t(`수신자 추가: ${email} — 값을 복사해 Secret EMAIL_TO에 등록해야 반영됩니다.`, `Added ${email} — copy the value into the secret EMAIL_TO to apply.`)
+        : t(`수신자 추가: ${email} — 💾 GitHub에 커밋해야 반영됩니다.`, `Added ${email} — commit with 💾 Commit to GitHub to apply.`));
     });
+    $("#em-secret-copy").onclick = async () => {
+      const value = secretValue();
+      try { await navigator.clipboard.writeText(value); }
+      catch (_) { window.prompt(t("아래 값을 복사하세요 (Ctrl+C)", "Copy this value (Ctrl+C)"), value); }
+      // also keeps the list in this browser for when email.json no longer has it
+      store.set(LS_RCPT, { list: cfg.receivers, copied: value });
+      renderSecret();
+      toast(t("값을 복사했습니다 — Secret EMAIL_TO에 붙여 넣으세요.", "Copied — paste it into the secret EMAIL_TO."), 5000);
+    };
+  }
+  /** The note under the table: where the addresses are and whether the secret needs an update. */
+  function renderSecret() {
+    const g = gh();
+    $("#em-secret-open").href = `https://github.com/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/settings/secrets/actions`;
+    $("#em-secret-copy").disabled = !cfg.receivers.length;
+    const box = $("#em-secret"), msg = $("#em-secret-msg");
+    const pending = cfg.receivers.length > 0 && secretValue() !== (store.get(LS_RCPT) || {}).copied;
+    box.classList.toggle("warn", !secretMode || pending);
+    if (!secretMode) {
+      msg.innerHTML = t("⚠️ 지금은 수신자 주소가 공개 파일 <code>data/email.json</code>에 있어 누구나 볼 수 있습니다. 값을 복사해 Secret <code>EMAIL_TO</code>로 등록하고 발신 Gmail 주소도 Secret <code>SMTP_USER</code>로 등록한 다음, 시험 발송이 되면 파일에서 주소를 지우세요.",
+        "⚠️ Recipient addresses are currently in the public file <code>data/email.json</code>. Copy the value into the secret <code>EMAIL_TO</code>, add the sender's Gmail address as the secret <code>SMTP_USER</code>, and once a test send works, remove the addresses from the file.");
+    } else if (!cfg.receivers.length) {
+      msg.innerHTML = t("🔐 수신자는 Secret <code>EMAIL_TO</code>에 있습니다. Secret은 다시 읽을 수 없어 이 브라우저에는 목록이 보이지 않습니다. 바꾸려면 <b>전체 수신자</b>를 여기에 입력한 뒤 값을 복사해 등록하세요.",
+        "🔐 Recipients are in the secret <code>EMAIL_TO</code>. Secrets cannot be read back, so this browser has no list to show. To change it, enter <b>all recipients</b> here, then copy the value into the secret.");
+    } else if (pending) {
+      msg.innerHTML = t("● 목록이 바뀌었습니다 — 값을 복사해 Secret <code>EMAIL_TO</code>를 갱신해야 실제 발송에 반영됩니다. (💾 GitHub에 커밋으로는 반영되지 않습니다)",
+        "● The list has changed — copy the value into the secret <code>EMAIL_TO</code> for it to take effect. (💾 Commit to GitHub does not update it.)");
+    } else {
+      msg.innerHTML = t("🔐 이 브라우저에 저장된 목록이며, 마지막으로 복사한 값과 같습니다. 실제 발송은 Secret <code>EMAIL_TO</code>에 등록된 값을 따릅니다.",
+        "🔐 This list is stored in this browser and matches the value you last copied. Sending uses whatever is in the secret <code>EMAIL_TO</code>.");
+    }
   }
   function renderRecipients() {
     const tbody = $("#em-rcpt-body");
@@ -464,6 +529,8 @@
       tbody.appendChild(tr);
     });
     $("#em-rcpt-empty").hidden = cfg.receivers.length > 0;
+    $("#em-rcpt-empty").textContent = secretMode ? t("이 브라우저에 저장된 목록이 없습니다.", "No list stored in this browser.")
+      : t("등록된 수신자가 없습니다.", "No recipients yet.");
   }
   function countLabel(r) {
     const dday = r.dday == null ? cfg.dday : r.dday;
@@ -519,7 +586,14 @@
       if (cur.ok) {
         const j = await cur.json();
         sha = j.sha;
-        const remote = canonical(b64decode(j.content || ""));
+        const remoteText = b64decode(j.content || "");
+        let remoteSecret = true;
+        try { remoteSecret = usesSecret(JSON.parse(remoteText)); } catch (_) { /* broken file: gets replaced */ }
+        if (remoteSecret !== secretMode) {   // an old draft must not bring the addresses back (or drop them)
+          toast(t("저장소의 수신자 보관 방식이 바뀌었습니다 — 🔄 불러오기 후 다시 편집하세요.", "The repository now stores recipients differently — 🔄 Reload, then edit again."), 7000);
+          return;
+        }
+        const remote = canonical(remoteText);
         if (remote === text) { baseline = text; changed(); toast(t("변경사항이 없습니다 — 이미 저장소와 같습니다.", "No changes — already identical to the repository.")); return; }
         if (baseline != null && remote !== baseline &&
             !confirm(t("불러온 이후 저장소의 email.json이 다른 곳에서 변경되었습니다.\n덮어쓸까요?", "email.json in the repository was changed elsewhere since you loaded it.\nOverwrite it?"))) return;

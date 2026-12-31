@@ -36,6 +36,7 @@ jobs:
 
       - name: Build the pre-check issue (if an email is due soon)
         env:
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           TZ: Asia/Seoul
         run: |
           ARGS=""

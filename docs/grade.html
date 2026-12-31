@@ -346,7 +346,7 @@
             <label><span data-en="Sender name">발신자 이름</span><input id="em-sender-name" placeholder="KIISE 학회 마감 알림"></label>
             <label><span data-en="Link shown in the email">메일 속 바로가기 링크</span><input id="em-page-url" placeholder="https://…/upcoming.html"></label>
           </div>
-          <p class="em-hint" data-en="The SMTP password is never stored in this file. Add <code>GMAIL_APP_PASSWORD</code> (a Gmail app password) under the repository's <b>Settings → Secrets and variables → Actions</b>.">SMTP 비밀번호는 이 파일에 저장하지 않습니다. 저장소 <b>Settings → Secrets and variables → Actions</b>에 <code>GMAIL_APP_PASSWORD</code>(Gmail 앱 비밀번호)를 등록하세요.</p>
+          <p class="em-hint" data-en="This file is public, so leave the SMTP user and sender address empty and add the secrets <code>SMTP_USER</code> (Gmail address) and <code>GMAIL_APP_PASSWORD</code> (Gmail app password) under the repository's <b>Settings → Secrets and variables → Actions</b>.">이 파일은 공개되므로 SMTP 사용자와 발신 주소는 비워 두고, 저장소 <b>Settings → Secrets and variables → Actions</b>에 <code>SMTP_USER</code>(Gmail 주소)와 <code>GMAIL_APP_PASSWORD</code>(Gmail 앱 비밀번호)를 등록하세요.</p>
         </details>
       </div>
       <div class="em-preview">
@@ -375,7 +375,14 @@
         </table>
         <p id="em-rcpt-empty" class="empty" hidden data-en="No recipients yet.">등록된 수신자가 없습니다.</p>
       </div>
-      <p class="em-hint" data-en="⚠️ <code>data/email.json</code> is committed to the repository, so recipient addresses are public in a public repo. Company mailboxes often block or spam-folder such mail.">⚠️ <code>data/email.json</code>은 저장소에 커밋되므로 공개 저장소에서는 수신자 주소가 공개됩니다. 회사 이메일은 방화벽·스팸함으로 수신이 막히는 경우가 많습니다.</p>
+      <div class="em-note" id="em-secret">
+        <div id="em-secret-msg" role="status" aria-live="polite"></div>
+        <div class="em-gh-actions">
+          <button class="btn ghost" type="button" id="em-secret-copy" data-en="📋 Copy EMAIL_TO value">📋 EMAIL_TO 값 복사</button>
+          <a class="btn ghost" id="em-secret-open" target="_blank" rel="noopener" data-en="🔐 Open repository secrets ↗">🔐 Secret 등록 페이지 열기 ↗</a>
+        </div>
+      </div>
+      <p class="em-hint" data-en="Company mailboxes often block or spam-folder such mail.">회사 이메일은 방화벽·스팸함으로 수신이 막히는 경우가 많습니다.</p>
     </section>
 
     <!-- GitHub token -->
@@ -454,7 +461,7 @@
   <script src="assets/korea.js?v=20260727"></script>
   <script src="assets/publications.js?v=20261208"></script>
   <script src="assets/publication-chart.js?v=20261208b"></script>
-  <script src="assets/email-admin.js?v=20261231"></script>
+  <script src="assets/email-admin.js?v=20261231b"></script>
   <script src="assets/ics.js?v=20261201"></script>
   <script src="assets/app.js?v=20261208"></script>
 </body>

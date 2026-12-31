@@ -37,8 +37,11 @@ as sent once everybody has it or the runs are used up.
 
 The SMTP password comes from the GMAIL_APP_PASSWORD environment variable
 (a repository secret) — never from email.json. SMTP_HOST, SMTP_PORT,
-SMTP_USER, EMAIL_FROM and EMAIL_TO (comma list) environment variables,
-when set, override the file (same convention as leemgs/stock-alert).
+SMTP_USER, EMAIL_FROM and EMAIL_TO environment variables, when set, override
+the file (same convention as leemgs/stock-alert). The repository is public, so
+the addresses belong in the secrets EMAIL_TO and SMTP_USER, not in email.json.
+EMAIL_TO is a comma list, or a JSON list in the "receivers" format above.
+Workflow logs are public too: log() masks every address.
 
   python3 scripts/send_upcoming_email.py            # scheduled run (sends if due)
   python3 scripts/send_upcoming_email.py --force    # send now, ignore schedule
@@ -51,6 +54,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import smtplib
 import ssl
 import sys
@@ -80,11 +84,32 @@ RETRY_GAP_MIN = 45     # minutes between runs that retry (the Monday crons are o
 DEFAULT_PAGE = "https://aigovsensing.github.io/conference_kiise/upcoming.html"
 
 
+ADDRESS = re.compile(r"([\w.+-])[\w.+-]*@([\w-]+(?:\.[\w-]+)+)")
+
+
+def mask(text) -> str:
+    """Hide the addresses in a text that ends up in a public log, file or issue."""
+    return ADDRESS.sub(r"\1***@\2", str(text))
+
+
 def log(msg: str) -> None:
-    print(f"[UPCOMING-EMAIL] {msg}", flush=True)
+    print(f"[UPCOMING-EMAIL] {mask(msg)}", flush=True)
 
 
 # ---------------------------------------------------------------- config
+def parse_receivers(value: str) -> list:
+    """EMAIL_TO: "a@x.com, b@x.com" or a JSON list as in email.json."""
+    if not value.startswith("["):
+        return [x.strip() for x in value.split(",") if x.strip()]
+    try:
+        out = json.loads(value)
+    except ValueError:
+        out = None
+    if not isinstance(out, list) or not all(isinstance(r, (str, dict)) for r in out):
+        raise SystemExit("Secret EMAIL_TO 의 형식이 잘못되었습니다 — 이메일 발송관리 페이지에서 값을 다시 복사해 등록하세요.")
+    return out
+
+
 def load_config() -> dict:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
     env = {k: v.strip() for k, v in os.environ.items() if v and v.strip()}
@@ -97,7 +122,10 @@ def load_config() -> dict:
     if "EMAIL_FROM" in env:
         cfg["sender"] = env["EMAIL_FROM"]
     if "EMAIL_TO" in env:
-        cfg["receivers"] = [x.strip() for x in env["EMAIL_TO"].split(",") if x.strip()]
+        cfg["receivers"] = parse_receivers(env["EMAIL_TO"])
+    # which source was used, recorded in the state file (never the addresses themselves)
+    cfg["_from"] = {"receivers": "secret" if "EMAIL_TO" in env else "file",
+                    "smtp_user": "secret" if "SMTP_USER" in env else "file"}
     cfg.setdefault("smtp_host", "smtp.gmail.com")
     cfg["smtp_port"] = int(cfg.get("smtp_port") or 587)
     cfg.setdefault("sender", cfg.get("smtp_user"))
@@ -437,7 +465,7 @@ def send_all(cfg: dict, messages: list) -> list:
     """Send [(to, EmailMessage)], retrying transient failures. Returns [(to, error)]."""
     pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     if not cfg.get("smtp_user") or not pw:
-        err = "SMTP 설정 누락: smtp_user(email.json) 또는 GMAIL_APP_PASSWORD(Secret)"
+        err = "SMTP 설정 누락: Secret SMTP_USER(또는 email.json 의 smtp_user) 또는 Secret GMAIL_APP_PASSWORD"
         log(err)
         return [(to, err) for to, _ in messages]
     gave_up, todo, failed = [], messages, []
@@ -453,7 +481,7 @@ def send_all(cfg: dict, messages: list) -> list:
         todo = [m for m in todo if m[0] in again]
         if not todo:
             break
-    return [(to, str(exc)) for to, exc in gave_up + failed]
+    return [(to, mask(exc)) for to, exc in gave_up + failed]
 
 
 def build_messages(cfg: dict, items: list, today: dt.date) -> list:
@@ -502,6 +530,17 @@ def main() -> int:
             log(f"직전 실패 후 {RETRY_GAP_MIN}분이 지나지 않아 재시도를 미룹니다.")
             return 0
 
+    if not cfg.get("receivers") and not args.dry_run:   # e.g. the secret was deleted: do not fail silently
+        err = "수신자 없음: Secret EMAIL_TO 를 등록하세요"
+        log(err)
+        record_result(state, slot, now, [], [], args.force)
+        state["last_error"] = err
+        save_state(state)
+        create_issue(f"[Email] 다가오는 마감 이메일 수신자 없음 — {now.date().isoformat()}",
+                     "저장소 Secret `EMAIL_TO` 에 수신자를 등록한 뒤, Actions 의 **Upcoming deadline email** "
+                     "워크플로를 수동 실행(Run workflow)해 발송하세요.\n")
+        return 1
+
     today = now.date()
     messages = build_messages(cfg, load_items(), today)
     if not args.force:  # a retry goes only to those who have not got this slot's mail
@@ -524,6 +563,7 @@ def main() -> int:
     failed = send_all(cfg, messages)
     failed_to = {to for to, _ in failed}
     record_result(state, slot, now, [to for to, _ in messages if to not in failed_to], failed, args.force)
+    state["address_source"] = cfg["_from"]
     save_state(state)
 
     if failed:
@@ -544,7 +584,7 @@ def main() -> int:
             "| 항목 | 값 |\n| --- | --- |\n"
             f"| 발생 시각 | {now:%Y-%m-%d %H:%M:%S %Z} |\n"
             f"| SMTP 호스트 | {cfg['smtp_host']}:{cfg['smtp_port']} |\n"
-            f"| SMTP 사용자 | {cfg.get('smtp_user')} |\n"
+            f"| SMTP 사용자 | {mask(cfg.get('smtp_user'))} |\n"
             f"| 실패 / 대상 수신자 | {len(failed)} / {len(messages)} |\n\n"
             f"### 오류\n{errors}\n")
         return 1

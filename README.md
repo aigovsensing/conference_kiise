@@ -85,7 +85,7 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 ├── data/
 │   ├── excellent_sw_conferences_<연도>.csv # 원본 데이터 (KIISE, 2014·2016·2018·2020·2024)
 │   ├── misc_sw_conferences_2024.csv        # 기타(참고용) — KIISE 비지정 해외 학회
-│   ├── email.json                          # 마감 알림 메일 설정 (일정·수신자·D-day)
+│   ├── email.json                          # 마감 알림 메일 설정 (일정·D-day)
 │   └── email_state.json                    # 마지막 발송 회차 (Actions 가 자동 기록)
 ├── scripts/
 │   ├── build_data.py                        # CSV → docs/assets/data.js 생성기
@@ -239,34 +239,39 @@ GitHub Actions(`.github/workflows/upcoming-deadline-email.yml`)가 Gmail SMTP로
 기본 설정은 **매주 월요일 07:00 KST, D-7 이내 마감**입니다.
 
 1. **Secret 등록** — 저장소 *Settings → Secrets and variables → Actions* 에
-   `GMAIL_APP_PASSWORD` (Gmail [앱 비밀번호](https://myaccount.google.com/apppasswords)) 추가
+   아래 세 개를 추가합니다. 저장소가 공개이므로 주소는 파일이 아니라 Secret에 둡니다.
+
+   | Secret | 값 |
+   | --- | --- |
+   | `GMAIL_APP_PASSWORD` | Gmail [앱 비밀번호](https://myaccount.google.com/apppasswords) |
+   | `SMTP_USER` | 발신 Gmail 주소 |
+   | `EMAIL_TO` | 수신자 목록. `a@example.com, b@example.com` 또는 `[{"email": "a@example.com", "name": "홍길동", "dday": 14}]` |
 2. **설정** — `data/email.json` (stock-alert 의 `data/email.json` 형식 + 일정/D-day 확장)
 
    ```json
    {
      "enabled": true,
      "smtp_host": "smtp.gmail.com", "smtp_port": 587,
-     "smtp_user": "you@gmail.com", "sender": "you@gmail.com",
      "schedule": { "timezone": "Asia/Seoul", "days": ["MON"], "time": "07:00" },
      "dday": 7,
      "categories": ["S", "A", "M"],
      "send_if_empty": true,
-     "page_url": "https://aigovsensing.github.io/conference_kiise/upcoming.html",
-     "receivers": [
-       "plain@example.com",
-       { "email": "a@example.com", "name": "홍길동", "dday": 14, "enabled": true }
-     ]
+     "page_url": "https://aigovsensing.github.io/conference_kiise/upcoming.html"
    }
    ```
 
    - `dday` — 오늘(D-Day)부터 D-N일 이내 마감을 메일에 포함. 수신자별 `dday` 가 있으면 우선
    - 수신자마다 메일을 따로 보내므로 서로의 주소가 노출되지 않습니다
+   - Secret `EMAIL_TO`·`SMTP_USER` 가 없으면 이 파일의 `receivers`·`smtp_user` 를 대신 읽습니다(이전 방식, 주소가 공개됨).
+     어느 쪽을 썼는지는 `data/email_state.json` 의 `address_source` 에 남고, 실행 로그의 주소는 가려서 출력합니다
 3. **웹에서 관리** — 상단 메뉴 **📧 이메일 발송관리**(`email.html`)에서 발송 요일·시각,
-   기본 D-day, 수신자(추가·삭제·개별 D-day·수신 on/off)를 편집하고, *⚙️ GitHub Token 관리*의
+   기본 D-day 등을 편집하고, *⚙️ GitHub Token 관리*의
    Personal Access Token으로 `data/email.json` 에 바로 커밋합니다. 토큰은
    [Fine-grained](https://github.com/settings/personal-access-tokens/new) 로 이 저장소만 선택하고
    **Contents: Read and write** 를 부여하세요(🧪 *지금 로그인 테스트* 버튼으로 토큰 로그인·저장소 쓰기 권한을 바로 확인할 수 있습니다).
    토큰은 서버로 보내지 않고 GitHub API 호출에만 쓰이며, “기억하기”를 켠 경우에만 이 브라우저에 저장됩니다.
+   수신자는 *👥 수신자 관리*에서 편집한 뒤 📋 *EMAIL_TO 값 복사* 로 Secret에 붙여 넣습니다. Secret은 다시 읽을 수
+   없으므로 목록은 편집한 브라우저에만 남습니다.
 
 일정을 워크플로 파일에 고정하지 않도록 워크플로는 **매시 5분**에 실행되고,
 스크립트가 `email.json` 의 일정 시각이 지났고(**최대 18시간 이내**) 아직 보내지 않은 회차일 때만
@@ -284,7 +289,7 @@ Actions 탭에서 *Run workflow* 로 수동 실행하면 일정과 관계없이 
 python3 scripts/send_upcoming_email.py --force --dry-run --preview /tmp/mail.html
 ```
 
-> ⚠️ `data/email.json` 은 저장소에 커밋되므로 공개 저장소에서는 수신자 주소가 공개됩니다.
+> ⚠️ `data/email.json` 은 공개 파일입니다. 수신자·발신 주소를 적지 말고 Secret을 사용하세요.
 
 ## 🌐 GitHub Pages 배포
 
