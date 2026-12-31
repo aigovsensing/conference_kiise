@@ -1121,6 +1121,288 @@
       "kind": "논문",
       "date": "2026-06-24",
       "source": "https://vrst.acm.org/vrst2026/ (AoE) — 2027 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESORICS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-08",
+      "note": "1차 라운드",
+      "source": "https://www.esorics2027.org/call-for/papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESORICS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-20",
+      "note": "2차 라운드",
+      "source": "https://www.esorics2027.org/call-for/papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ACNS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-24",
+      "note": "1차 라운드",
+      "source": "https://acns2027.isg.rhul.ac.uk/calls/papers (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ACNS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-21",
+      "note": "2차 라운드",
+      "source": "https://acns2027.isg.rhul.ac.uk/calls/papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-05",
+      "source": "https://computationalcomplexity.org/Archive/2027/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CPM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-11",
+      "note": "1차 라운드",
+      "source": "https://cpm2027.github.io/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CPM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-12",
+      "note": "2차 라운드",
+      "source": "https://cpm2027.github.io/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "WiSec",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-11-30",
+      "note": "1차 라운드",
+      "source": "https://ntu-dtc.github.io/wisec2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "WiSec",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-15",
+      "note": "2차 라운드",
+      "source": "https://ntu-dtc.github.io/wisec2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICSME",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-19",
+      "source": "https://conf.researchr.org/track/icsme-2027/icsme-2027-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICSME",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-26",
+      "source": "https://conf.researchr.org/track/icsme-2027/icsme-2027-papers (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICWS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-03",
+      "source": "https://services.conferences.computer.org/2027/icws-2027/icws-cfp/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FM",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-08",
+      "source": "https://conf.researchr.org/track/fm-2027/fm-2027-event-track-fm2027 (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "FM",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-15",
+      "source": "https://conf.researchr.org/track/fm-2027/fm-2027-event-track-fm2027 (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONCUR",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-09",
+      "source": "http://confest2027.imtlucca.it/concur/index.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONCUR",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-16",
+      "source": "http://confest2027.imtlucca.it/concur/index.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESA",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-04-21",
+      "source": "https://algo-conference.org/2026/esa/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ESA",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-23",
+      "source": "https://algo-conference.org/2026/esa/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISAAC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-06-29",
+      "source": "https://www.algo-door.com/isaac2026/index.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "MFCS",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-24",
+      "source": "https://resources.illc.uva.nl/LogicList/newsitem.php?id=12497 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "STACS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-10-11",
+      "source": "https://events.gwdg.de/event/1460/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SWAT",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-02-16",
+      "every": 2,
+      "source": "https://swat2026.compute.dtu.dk/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SWAT",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-02-20",
+      "every": 2,
+      "source": "https://swat2026.compute.dtu.dk/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "WADS",
+      "edition": "2025",
+      "kind": "논문",
+      "date": "2025-02-21",
+      "every": 2,
+      "source": "https://sites.google.com/view/cccgwads-2025/wads-2025 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SAS",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-05-01",
+      "source": "https://conf.researchr.org/home/sas-2026 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SAS",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-07",
+      "source": "https://conf.researchr.org/home/sas-2026 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "VMCAI",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-09-23",
+      "source": "https://conf.researchr.org/home/VMCAI-2027 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "VMCAI",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-30",
+      "source": "https://conf.researchr.org/home/VMCAI-2027 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICSOC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-10",
+      "note": "1차 라운드",
+      "source": "https://icsoc2026.it.p.lodz.pl/call-research-papers.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICSOC",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-07-12",
+      "note": "2차 라운드",
+      "source": "https://icsoc2026.it.p.lodz.pl/call-research-papers.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICSOC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-07-19",
+      "note": "2차 라운드",
+      "source": "https://icsoc2026.it.p.lodz.pl/call-research-papers.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ACSAC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-26",
+      "source": "https://www.acsac.org/2026/submissions/papers/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "RAID",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-16",
+      "source": "https://lists.tu-clausthal.de/pipermail/ifi-ci-event/Week-of-Mon-20260309/009626.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "FC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-09-24",
+      "source": "https://fc27.ifca.ai/cfp.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ASIACCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-08-21",
+      "note": "1차 라운드",
+      "source": "https://asiaccs2027.cityu.edu.mo/call-for-papers/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ASIACCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-11",
+      "note": "2차 라운드",
+      "source": "https://asiaccs2027.cityu.edu.mo/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CODASPY",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-30",
+      "source": "https://www.codaspy.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CODASPY",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-07",
+      "source": "https://www.codaspy.org/2027/ (AoE) 2026-12-31 확인"
     }
   ]
 }

@@ -11139,7 +11139,7 @@ window.KIISE_DATA = {
       "major": "CS",
       "sub": "SE",
       "subName": "Software Engineering",
-      "abbr": "FSEICSME",
+      "abbr": "ICSME",
       "name": "IEEE International Conference on Software Maintenance and Evolution",
       "grade": "A",
       "note": "약칭 변경"
