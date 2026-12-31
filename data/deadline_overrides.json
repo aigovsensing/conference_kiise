@@ -106,6 +106,108 @@
       "kind": "논문",
       "date": "2027-03-31",
       "source": "https://2027.ieeeicip.org/important-dates/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-11",
+      "note": "1차 라운드",
+      "source": "https://www.sigsac.org/ccs/CCS2027/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15",
+      "replaces": "2027-01-12",
+      "note": "1차 라운드",
+      "source": "https://www.sigsac.org/ccs/CCS2027/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-12",
+      "note": "2차 라운드",
+      "source": "https://www.sigsac.org/ccs/CCS2027/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-19",
+      "note": "2차 라운드",
+      "source": "https://www.sigsac.org/ccs/CCS2027/cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CRYPTO",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-04",
+      "note": "논문 등록 마감",
+      "source": "https://crypto.iacr.org/2027/callforpapers.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CRYPTO",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11",
+      "source": "https://crypto.iacr.org/2027/callforpapers.php (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "InterSpeech",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-09",
+      "source": "https://interspeech2027.org/important-dates/ (시간대 표기 없음, AoE로 간주) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICCV",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-04",
+      "note": "논문 등록 마감",
+      "source": "https://iccv.thecvf.com/Conferences/2027/Dates (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICCV",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-11",
+      "source": "https://iccv.thecvf.com/Conferences/2027/Dates (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-25",
+      "source": "https://sc27.supercomputing.org/all-dates-deadlines/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "SC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-01",
+      "source": "https://sc27.supercomputing.org/all-dates-deadlines/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "UIST",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-31",
+      "time": "17:00",
+      "tz": "CEST",
+      "source": "https://uist.acm.org/2027/ (17:00 빈 시각) 2026-12-31 확인"
+    },
+    {
+      "abbr": "UIST",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-07",
+      "time": "17:00",
+      "tz": "CEST",
+      "source": "https://uist.acm.org/2027/ (17:00 빈 시각) 2026-12-31 확인"
     }
   ]
 }

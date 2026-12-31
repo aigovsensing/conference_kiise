@@ -134,6 +134,7 @@ def apply_overrides(seed: list, overrides: list) -> list:
         projection* are removed, so nothing stale is re-created by roll();
       * the override is added as a confirmed entry (keeping ``every``/``cat``) and
         becomes the anchor for the following years' estimates.
+    Several overrides may describe the rounds of one edition; each keeps its own entry.
     Idempotent: re-applying an override to its own result changes nothing.
     """
     def ed(i):
@@ -142,8 +143,15 @@ def apply_overrides(seed: list, overrides: list) -> list:
     seed = list(seed)
     for ov in overrides:
         group = [i for i in seed if (i["abbr"], i["kind"]) == (ov["abbr"], ov["kind"])]
-        same = [i for i in group if str(i["edition"]) == str(ov["edition"])
-                and (not ov.get("replaces") or i["date"] == ov["replaces"])]
+        same = [i for i in group if str(i["edition"]) == str(ov["edition"])]
+        done = [i for i in same if i["date"] == ov["date"]]
+        if done:                               # already applied by an earlier run
+            same = done[:1]
+        else:                                  # never take over another override's round
+            others = {o["date"] for o in overrides if o is not ov and
+                      (o["abbr"], o["kind"], str(o["edition"])) == (ov["abbr"], ov["kind"], str(ov["edition"]))}
+            same = [i for i in same if i["date"] not in others
+                    and (not ov.get("replaces") or i["date"] == ov["replaces"])]
         if len(same) > 1:
             raise SystemExit(f"override {ov['abbr']} {ov['edition']} {ov['kind']}: several rounds in the "
                              f"seed ({', '.join(i['date'] for i in same)}) — set \"replaces\" to the date to change")

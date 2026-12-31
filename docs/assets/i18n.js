@@ -103,7 +103,7 @@ window.KIISE_I18N = {
       "롤링(매월 1일)": "Rolling (1st of each month)", "롤링 마지막 마감": "Final rolling deadline",
       "ARR 마감": "ARR deadline", "IMWUT 분기 마감": "IMWUT quarterly",
       "분기 마감": "Quarterly deadline", "가을 라운드": "Fall round",
-      "제출 양식 등록 마감": "Submission form deadline", "1단계 확장초록 마감": "Stage 1 extended abstract",
+      "제출 양식 등록 마감": "Submission form deadline", "논문 등록 마감": "Paper registration deadline", "1단계 확장초록 마감": "Stage 1 extended abstract",
     }[n] || n),
     deadlineWord: "deadline",
     chipTitle: (abbr, ed, kind, ds, note, name, confirmed) =>

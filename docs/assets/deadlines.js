@@ -159,6 +159,14 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-11",
+      "status": "confirmed",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "IJCAI",
       "edition": "2027",
       "kind": "논문",
@@ -175,13 +183,6 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
-      "abbr": "CCS",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-12",
-      "note": "1차 라운드"
-    },
-    {
       "abbr": "ICML",
       "edition": "2027",
       "kind": "초록",
@@ -194,6 +195,14 @@ window.KIISE_DEADLINES = {
       "kind": "초록",
       "date": "2027-01-14",
       "status": "confirmed"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-15",
+      "status": "confirmed",
+      "note": "1차 라운드"
     },
     {
       "abbr": "CHES",
@@ -283,8 +292,30 @@ window.KIISE_DEADLINES = {
     {
       "abbr": "CRYPTO",
       "edition": "2027",
+      "kind": "초록",
+      "date": "2027-02-04",
+      "status": "confirmed",
+      "note": "논문 등록 마감"
+    },
+    {
+      "abbr": "InterSpeech",
+      "edition": "2027",
       "kind": "논문",
-      "date": "2027-02-10"
+      "date": "2027-02-09",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "CRYPTO",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-11",
+      "status": "confirmed"
+    },
+    {
+      "abbr": "IROS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-01"
     },
     {
       "abbr": "VLDB",
@@ -295,28 +326,12 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
-      "abbr": "IROS",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-03-02"
-    },
-    {
       "abbr": "ICCV",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-03-03"
-    },
-    {
-      "abbr": "InterSpeech",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-03-03"
-    },
-    {
-      "abbr": "ICCV",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-03-08"
+      "date": "2027-03-04",
+      "status": "confirmed",
+      "note": "논문 등록 마감"
     },
     {
       "abbr": "CVPR Workshops",
@@ -326,10 +341,18 @@ window.KIISE_DEADLINES = {
       "cat": "misc"
     },
     {
+      "abbr": "ICCV",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-11",
+      "status": "confirmed"
+    },
+    {
       "abbr": "SC",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-03-25"
+      "date": "2027-03-25",
+      "status": "confirmed"
     },
     {
       "abbr": "ICIP",
@@ -343,7 +366,10 @@ window.KIISE_DEADLINES = {
       "abbr": "UIST",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-03-31"
+      "date": "2027-03-31",
+      "status": "confirmed",
+      "time": "17:00",
+      "tz": "CEST"
     },
     {
       "abbr": "GLOBECOM",
@@ -356,7 +382,8 @@ window.KIISE_DEADLINES = {
       "abbr": "SC",
       "edition": "2027",
       "kind": "논문",
-      "date": "2027-04-01"
+      "date": "2027-04-01",
+      "status": "confirmed"
     },
     {
       "abbr": "MM",
@@ -376,7 +403,10 @@ window.KIISE_DEADLINES = {
       "abbr": "UIST",
       "edition": "2027",
       "kind": "논문",
-      "date": "2027-04-07"
+      "date": "2027-04-07",
+      "status": "confirmed",
+      "time": "17:00",
+      "tz": "CEST"
     },
     {
       "abbr": "FOCS",
@@ -395,6 +425,14 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-10"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-04-12",
+      "status": "confirmed",
+      "note": "2차 라운드"
     },
     {
       "abbr": "SOSP",
@@ -427,6 +465,14 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-17"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-04-19",
+      "status": "confirmed",
+      "note": "2차 라운드"
     },
     {
       "abbr": "CoRL",
@@ -1077,6 +1123,13 @@ window.KIISE_DEADLINES = {
       "date": "2028-01-04"
     },
     {
+      "abbr": "CCS",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-01-11",
+      "note": "1차 라운드"
+    },
+    {
       "abbr": "IJCAI",
       "edition": "2028",
       "kind": "논문",
@@ -1091,13 +1144,6 @@ window.KIISE_DEADLINES = {
       "note": "3차 라운드"
     },
     {
-      "abbr": "CCS",
-      "edition": "2028",
-      "kind": "논문",
-      "date": "2028-01-12",
-      "note": "1차 라운드"
-    },
-    {
       "abbr": "ICML",
       "edition": "2028",
       "kind": "초록",
@@ -1108,6 +1154,13 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "초록",
       "date": "2028-01-14"
+    },
+    {
+      "abbr": "CCS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-01-15",
+      "note": "1차 라운드"
     },
     {
       "abbr": "CHES",
@@ -1184,6 +1237,13 @@ window.KIISE_DEADLINES = {
       "edition": "2028",
       "kind": "논문",
       "date": "2028-02-02"
+    },
+    {
+      "abbr": "CRYPTO",
+      "edition": "2028",
+      "kind": "초록",
+      "date": "2028-02-04",
+      "note": "논문 등록 마감"
     }
   ]
 };

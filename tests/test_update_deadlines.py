@@ -87,6 +87,17 @@ class ApplyOverridesTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ud.apply_overrides(seed, [item("X", 2025, "초록", "2025-10-05")])
 
+    def test_two_rounds_of_one_edition_keep_separate_entries(self):
+        seed = [item("C", 2027, "논문", "2027-01-12"), item("C", 2028, "논문", "2028-01-12")]
+        ovs = [item("C", 2027, "논문", "2027-01-15", replaces="2027-01-12", note="1차"),
+               item("C", 2027, "논문", "2027-04-19", note="2차")]
+        for order in (ovs, ovs[::-1]):
+            once = ud.apply_overrides(seed, order)
+            self.assertEqual(sorted(i["date"] for i in once), ["2027-01-15", "2027-04-19"])
+            twice = ud.apply_overrides(once, order)
+            key = lambda i: i["date"]
+            self.assertEqual(sorted(twice, key=key), sorted(once, key=key))
+
 
 class SplitOverridesTest(unittest.TestCase):
     def test_routes_misc_conferences_to_misc(self):
