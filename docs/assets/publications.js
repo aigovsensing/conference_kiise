@@ -4,7 +4,7 @@ window.KIISE_PUBLICATIONS = {
   "source": "DBLP Computer Science Bibliography · OpenAlex",
   "sourceUrl": "https://dblp.org/",
   "method": "DBLP Search API conference-stream record count; OpenAlex works grouped by publication_year (per-record source)",
-  "retrieved": "2026-12-08",
+  "retrieved": "2026-12-31",
   "years": [
     2021,
     2022,
@@ -229,7 +229,7 @@ window.KIISE_PUBLICATIONS = {
       "counts": [
         847,
         893,
-        1123,
+        1124,
         1389,
         2000
       ]
@@ -243,8 +243,8 @@ window.KIISE_PUBLICATIONS = {
         517,
         482,
         0,
-        662,
-        903
+        663,
+        902
       ]
     },
     {
@@ -257,7 +257,7 @@ window.KIISE_PUBLICATIONS = {
         861,
         846,
         1236,
-        1264
+        1263
       ]
     },
     {
@@ -266,11 +266,11 @@ window.KIISE_PUBLICATIONS = {
       "stream": "openalex:S4210191458",
       "source": "OpenAlex",
       "counts": [
-        2328,
+        1958,
         1617,
         2020,
         2867,
-        3485
+        3483
       ]
     },
     {
@@ -279,11 +279,11 @@ window.KIISE_PUBLICATIONS = {
       "stream": "openalex:S4363606243",
       "source": "OpenAlex",
       "counts": [
-        2406,
-        2780,
-        3506,
-        4313,
-        5821
+        2395,
+        2796,
+        3512,
+        4322,
+        5822
       ]
     },
     {
@@ -293,10 +293,10 @@ window.KIISE_PUBLICATIONS = {
       "source": "OpenAlex",
       "counts": [
         830,
-        943,
-        1364,
-        2179,
-        3484
+        958,
+        1398,
+        2274,
+        3695
       ]
     },
     {
@@ -309,7 +309,7 @@ window.KIISE_PUBLICATIONS = {
         0,
         2158,
         0,
-        2702
+        2703
       ]
     },
     {
@@ -320,7 +320,7 @@ window.KIISE_PUBLICATIONS = {
       "counts": [
         489,
         591,
-        698,
+        699,
         786,
         979
       ]
@@ -383,11 +383,11 @@ window.KIISE_PUBLICATIONS = {
       "stream": "openalex:S4210210321",
       "source": "OpenAlex",
       "counts": [
-        313,
-        320,
-        385,
-        503,
-        399
+        314,
+        321,
+        387,
+        504,
+        401
       ]
     },
     {
@@ -413,7 +413,7 @@ window.KIISE_PUBLICATIONS = {
         88,
         101,
         119,
-        65
+        69
       ]
     },
     {
@@ -425,7 +425,7 @@ window.KIISE_PUBLICATIONS = {
         74,
         88,
         99,
-        86,
+        87,
         126
       ]
     },
@@ -439,7 +439,7 @@ window.KIISE_PUBLICATIONS = {
         0,
         43,
         42,
-        56
+        57
       ]
     },
     {
@@ -526,10 +526,10 @@ window.KIISE_PUBLICATIONS = {
       "stream": "openalex:S4306421123",
       "source": "OpenAlex",
       "counts": [
-        90,
-        221,
-        366,
-        383,
+        88,
+        220,
+        365,
+        380,
         275
       ]
     },
