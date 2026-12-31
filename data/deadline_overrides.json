@@ -1403,6 +1403,263 @@
       "kind": "논문",
       "date": "2026-12-07",
       "source": "https://www.codaspy.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "HPDC",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-11",
+      "source": "https://hpdc.sci.utah.edu/2027/calls-cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "HPDC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-18",
+      "source": "https://hpdc.sci.utah.edu/2027/calls-cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICDCS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-01-06",
+      "source": "https://icdcs2027.icdcs.org/calls/call-for-research-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICDCS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-01-13",
+      "source": "https://icdcs2027.icdcs.org/calls/call-for-research-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ECRTS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-02-26",
+      "source": "https://www.ecrts.org/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CLOUD",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-03",
+      "source": "https://services.conferences.computer.org/2027/cloud-2027/cloud-cfp/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISLPED",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-03-08",
+      "note": "공식 잠정 일정",
+      "tentative": true,
+      "source": "https://www.islped.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ISLPED",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-15",
+      "note": "공식 잠정 일정",
+      "tentative": true,
+      "source": "https://www.islped.org/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MIDDLEWARE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-27",
+      "note": "1차 라운드",
+      "source": "https://middleware-conf.github.io/2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MIDDLEWARE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-04",
+      "note": "1차 라운드",
+      "source": "https://middleware-conf.github.io/2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MIDDLEWARE",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-28",
+      "note": "2차 라운드",
+      "source": "https://middleware-conf.github.io/2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "MIDDLEWARE",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-06-04",
+      "note": "2차 라운드",
+      "source": "https://middleware-conf.github.io/2027/call-for-papers/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONEXT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-11-27",
+      "note": "1차 라운드",
+      "source": "https://conferences2.sigcomm.org/co-next/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONEXT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-04",
+      "note": "1차 라운드",
+      "source": "https://conferences2.sigcomm.org/co-next/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONEXT",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2027-05-28",
+      "note": "2차 라운드",
+      "source": "https://conferences2.sigcomm.org/co-next/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CONEXT",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-06-04",
+      "note": "2차 라운드",
+      "source": "https://conferences2.sigcomm.org/co-next/2027/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICS",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-01",
+      "source": "https://klab-ai3.github.io/ics2027/calls-cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-07",
+      "source": "https://klab-ai3.github.io/ics2027/calls-cfp.html (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCGRID",
+      "edition": "2027",
+      "kind": "초록",
+      "date": "2026-12-01",
+      "source": "https://hpcclab.org/ccgrid27/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CCGRID",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-08",
+      "source": "https://hpcclab.org/ccgrid27/ (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "CC",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-03",
+      "source": "https://conf.researchr.org/home/CC-2027 (AoE) 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICPP",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-04-24",
+      "source": "https://icpp2026.github.io/call-for-papers (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICPP",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-01",
+      "source": "https://icpp2026.github.io/call-for-papers (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "CLUSTER",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-07",
+      "source": "https://clustercomp.org/2026/papers/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "EURO-PAR",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-03-06",
+      "source": "https://2026.euro-par.org/calls/papers (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "EURO-PAR",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-03-13",
+      "source": "https://2026.euro-par.org/calls/papers (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "IISWC",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-05-14",
+      "source": "https://iiswc.org/iiswc2026/cfp.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "IISWC",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-21",
+      "source": "https://iiswc.org/iiswc2026/cfp.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "MASCOTS",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-06-05",
+      "source": "https://mascots26.iitis.pl/call-for-papers/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "LCTES",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-03-13",
+      "source": "https://pldi26.sigplan.org/home/LCTES-2026 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "LCTES",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-03-20",
+      "source": "https://pldi26.sigplan.org/home/LCTES-2026 (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "SYSTOR",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-05-25",
+      "source": "https://www.systor.org/2026/cfp/ (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "MSST",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-04-14",
+      "source": "https://www.msstconference.org/2026/research-cfp.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICCD",
+      "edition": "2026",
+      "kind": "초록",
+      "date": "2026-06-03",
+      "source": "https://www.iccd-conf.com/2026/Call_for_papers.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
+    },
+    {
+      "abbr": "ICCD",
+      "edition": "2026",
+      "kind": "논문",
+      "date": "2026-06-10",
+      "source": "https://www.iccd-conf.com/2026/Call_for_papers.html (AoE) — 다음 회차 예상일의 기준 2026-12-31 확인"
     }
   ]
 }
