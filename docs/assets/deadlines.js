@@ -6,21 +6,8 @@
 // 실제 마감일은 반드시 각 학회 공식 홈페이지에서 확인해야 합니다.
 // abbr 은 docs/assets/data.js 의 약칭과 일치해야 캘린더 칩이 학회 정보와 연결됩니다.
 window.KIISE_DEADLINES = {
-  "updated": "2026-12-27",
+  "updated": "2026-12-31",
   "items": [
-    {
-      "abbr": "ISSTA",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-29"
-    },
-    {
-      "abbr": "ICACT",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2026-10-31",
-      "cat": "misc"
-    },
     {
       "abbr": "UBICOMP",
       "edition": "2027",
@@ -126,6 +113,14 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
+      "abbr": "RSS",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2026-12-04",
+      "status": "confirmed",
+      "note": "1단계 확장초록 마감"
+    },
+    {
       "abbr": "USENIX OSDI",
       "edition": "2027",
       "kind": "논문",
@@ -187,22 +182,18 @@ window.KIISE_DEADLINES = {
       "note": "1차 라운드"
     },
     {
-      "abbr": "USENIX ATC",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-13"
-    },
-    {
-      "abbr": "CAV",
+      "abbr": "ICML",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-01-14"
+      "date": "2027-01-14",
+      "status": "confirmed"
     },
     {
       "abbr": "SIGIR",
       "edition": "2027",
       "kind": "초록",
-      "date": "2027-01-14"
+      "date": "2027-01-14",
+      "status": "confirmed"
     },
     {
       "abbr": "CHES",
@@ -222,20 +213,26 @@ window.KIISE_DEADLINES = {
     {
       "abbr": "SIGGRAPH",
       "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-21"
+      "kind": "초록",
+      "date": "2027-01-21",
+      "status": "confirmed",
+      "note": "제출 양식 등록 마감",
+      "time": "22:00",
+      "tz": "UTC"
     },
     {
       "abbr": "SIGIR",
       "edition": "2027",
       "kind": "논문",
-      "date": "2027-01-21"
+      "date": "2027-01-21",
+      "status": "confirmed"
     },
     {
       "abbr": "ICML",
       "edition": "2027",
-      "kind": "초록",
-      "date": "2027-01-23"
+      "kind": "논문",
+      "date": "2027-01-22",
+      "status": "confirmed"
     },
     {
       "abbr": "USENIX Security",
@@ -246,29 +243,13 @@ window.KIISE_DEADLINES = {
       "status": "confirmed"
     },
     {
-      "abbr": "ICIP",
+      "abbr": "SIGGRAPH",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-28",
-      "cat": "misc"
-    },
-    {
-      "abbr": "ICML",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-28"
-    },
-    {
-      "abbr": "RSS",
-      "edition": "2027",
-      "kind": "논문",
-      "date": "2027-01-29"
-    },
-    {
-      "abbr": "SIGCOMM",
-      "edition": "2027",
-      "kind": "초록",
-      "date": "2027-01-29"
+      "status": "confirmed",
+      "time": "22:00",
+      "tz": "UTC"
     },
     {
       "abbr": "ICLR Workshops (ReALM-GEN)",
@@ -296,7 +277,8 @@ window.KIISE_DEADLINES = {
       "abbr": "SIGCOMM",
       "edition": "2027",
       "kind": "논문",
-      "date": "2027-02-05"
+      "date": "2027-02-02",
+      "status": "confirmed"
     },
     {
       "abbr": "CRYPTO",
@@ -348,6 +330,14 @@ window.KIISE_DEADLINES = {
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-25"
+    },
+    {
+      "abbr": "ICIP",
+      "edition": "2027",
+      "kind": "논문",
+      "date": "2027-03-31",
+      "status": "confirmed",
+      "cat": "misc"
     },
     {
       "abbr": "UIST",
@@ -1047,6 +1037,13 @@ window.KIISE_DEADLINES = {
       "date": "2027-12-04"
     },
     {
+      "abbr": "RSS",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2027-12-04",
+      "note": "1단계 확장초록 마감"
+    },
+    {
       "abbr": "USENIX OSDI",
       "edition": "2028",
       "kind": "논문",
@@ -1101,13 +1098,7 @@ window.KIISE_DEADLINES = {
       "note": "1차 라운드"
     },
     {
-      "abbr": "USENIX ATC",
-      "edition": "2028",
-      "kind": "논문",
-      "date": "2028-01-13"
-    },
-    {
-      "abbr": "CAV",
+      "abbr": "ICML",
       "edition": "2028",
       "kind": "초록",
       "date": "2028-01-14"
@@ -1134,8 +1125,11 @@ window.KIISE_DEADLINES = {
     {
       "abbr": "SIGGRAPH",
       "edition": "2028",
-      "kind": "논문",
-      "date": "2028-01-21"
+      "kind": "초록",
+      "date": "2028-01-21",
+      "note": "제출 양식 등록 마감",
+      "time": "22:00",
+      "tz": "UTC"
     },
     {
       "abbr": "SIGIR",
@@ -1146,8 +1140,8 @@ window.KIISE_DEADLINES = {
     {
       "abbr": "ICML",
       "edition": "2028",
-      "kind": "초록",
-      "date": "2028-01-23"
+      "kind": "논문",
+      "date": "2028-01-22"
     },
     {
       "abbr": "USENIX Security",
@@ -1157,29 +1151,39 @@ window.KIISE_DEADLINES = {
       "note": "2차 라운드"
     },
     {
-      "abbr": "ICIP",
+      "abbr": "SIGGRAPH",
       "edition": "2028",
       "kind": "논문",
       "date": "2028-01-28",
+      "time": "22:00",
+      "tz": "UTC"
+    },
+    {
+      "abbr": "ICLR Workshops (ReALM-GEN)",
+      "edition": "2028",
+      "kind": "논문",
+      "date": "2028-02-01",
       "cat": "misc"
     },
     {
-      "abbr": "ICML",
+      "abbr": "UBICOMP",
       "edition": "2028",
       "kind": "논문",
-      "date": "2028-01-28"
+      "date": "2028-02-01",
+      "note": "IMWUT 분기 마감"
     },
     {
-      "abbr": "RSS",
+      "abbr": "VLDB",
       "edition": "2028",
       "kind": "논문",
-      "date": "2028-01-29"
+      "date": "2028-02-01",
+      "note": "롤링(매월 1일)"
     },
     {
       "abbr": "SIGCOMM",
       "edition": "2028",
-      "kind": "초록",
-      "date": "2028-01-29"
+      "kind": "논문",
+      "date": "2028-02-02"
     }
   ]
 };

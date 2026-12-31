@@ -78,6 +78,10 @@ class ApplyOverridesTest(unittest.TestCase):
         self.assertEqual(len(new), 1)
         self.assertEqual(new[0].get("cat"), "misc")  # base 의 cat 을 이어받는다
 
+    def test_deadline_time_is_carried_over(self):
+        out = ud.apply_overrides(self.seed, [item("X", 2025, "논문", "2025-12-04", time="22:00", tz="UTC")])
+        self.assertEqual((out[0]["time"], out[0]["tz"]), ("22:00", "UTC"))
+
     def test_several_rounds_need_replaces(self):
         seed = [item("X", 2025, "초록", "2025-10-01"), item("X", 2025, "초록", "2025-11-01")]
         with self.assertRaises(SystemExit):

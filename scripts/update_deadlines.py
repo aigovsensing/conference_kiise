@@ -48,6 +48,8 @@ INDEX = ROOT / "docs" / "index.html"
 
 PAST_DAYS = 60     # keep this much recent history visible
 FUTURE_DAYS = 400  # keep at least ~13 months of upcoming deadlines
+# time zones known to TZ_OFFSET in docs/assets/ics.js (it would silently read any other as AoE)
+TIME_ZONES = {"AoE", "UTC", "GMT", "KST", "JST", "CET", "CEST", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT"}
 
 JS_HEADER = """\
 // 자동 생성 파일 — 직접 수정하지 마세요.
@@ -112,6 +114,10 @@ def load_overrides() -> list:
             datetime.date.fromisoformat(ov["date"])
         except ValueError:
             raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): bad date {ov['date']!r} (YYYY-MM-DD)")
+        if "time" in ov and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(ov["time"])):
+            raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): bad time {ov['time']!r} (HH:MM)")
+        if "tz" in ov and ov["tz"] not in TIME_ZONES:
+            raise SystemExit(f"{OVERRIDES.name} #{n} ({ov['abbr']}): unknown tz {ov['tz']!r}")
         out.append(ov)
     return out
 
@@ -162,8 +168,9 @@ def apply_overrides(seed: list, overrides: list) -> list:
                 new[k] = base[k]
         if ov.get("cat"):
             new["cat"] = ov["cat"]
-        if ov.get("note"):
-            new["note"] = ov["note"]
+        for k in ("note", "time", "tz"):   # no time/tz means 23:59 AoE
+            if ov.get(k):
+                new[k] = ov[k]
         seed = [i for i in seed if not any(i is d for d in drop)] + [new]
     return seed
 
