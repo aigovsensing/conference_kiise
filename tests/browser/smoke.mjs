@@ -172,6 +172,34 @@ for (const page of ["conferences.html", "calendar.html", "korea.html", "dashboar
     .filter((n) => n.id !== "lang-toggle" && !n.closest("#korea-body"))
     .flatMap((n) => [n.title, n.getAttribute("aria-label")]).filter((s) => /[가-힣]/.test(s || "")).slice(0, 5)`, (v) => v.length === 0);
 }
+// 글자와 바탕의 명도 대비가 4.5:1 이상 (이번 달이 아닌 칸·그래프 막대 안 숫자는 제외). 큰 글자는 3:1
+const lowContrast = `(() => {
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), found = {};
+  const rgba = (s) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+  const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const texts = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const n = texts.currentNode.parentElement;
+    if (!texts.currentNode.textContent.trim() || !n.getClientRects().length || n.closest("[disabled], svg, option, .cal-cell.out, .seg")) continue;
+    const layers = []; let opacity = 1;
+    for (let q = n; q; q = q.parentElement) { const s = getComputedStyle(q); opacity *= s.opacity; layers.unshift(rgba(s.backgroundColor)); }
+    const bg = layers.reduce((below, l) => over(l, below), [255, 255, 255]);
+    const s = getComputedStyle(n), ink = rgba(s.color); ink[3] *= opacity;
+    const [a, b] = [lum(over(ink, bg)), lum(bg)], ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const size = parseFloat(s.fontSize), big = size >= 24 || size >= 18.6 && s.fontWeight >= 700;
+    if (ratio < (big ? 3 : 4.5)) found[n.tagName + "." + n.className] = ratio.toFixed(2);
+  }
+  return Object.entries(found).slice(0, 5).map((x) => x.join(" ")).join(", ");
+})()`;
+for (const theme of ["light", "dark"]) {
+  await evaluate(`localStorage.setItem("kiise-theme", "${theme}")`);
+  for (const page of ["conferences.html", "calendar.html", "dashboard.html", "korea.html", "email.html"]) {
+    await open(page);
+    await check(`${theme} ${page} 글자 대비`, lowContrast, (v) => v === "");
+    await check(`${theme} ${page} 입력칸 이름`, `[...document.querySelectorAll("input, select, textarea")].filter((n) => n.getClientRects().length && !n.labels.length && !n.getAttribute("aria-label")).map((n) => n.id).join()`, (v) => v === "");
+  }
+}
 await open("calendar.html");
 await click("#cal-ics");
 await check("영어 ICS 제목", `(async () => ((await window.__blob.text()).match(/^SUMMARY:.*$/gm) || []).filter((s) => /[가-힣]/.test(s)).length)()`, (v) => v === 0);
@@ -238,6 +266,7 @@ await check("구독 주소", `(async () => { const u = document.querySelector("#
 // 1분마다 목록을 다시 그려도 키보드 위치를 잃지 않는다
 await open("upcoming.html");
 await evaluate(`document.querySelectorAll("#upcoming-list .fav-btn")[2].focus(); window.__timers.forEach((f) => f())`);
+await check("다시 그린 뒤 포커스(이름)", `(() => { const all = () => [...document.querySelectorAll("#upcoming-list .up-open")]; all()[4].focus(); window.__timers.forEach((f) => f()); const at = all().indexOf(document.activeElement); document.querySelectorAll("#upcoming-list .fav-btn")[2].focus(); return at; })()`, (v) => v === 4);
 await check("다시 그린 뒤 포커스", `[...document.querySelectorAll("#upcoming-list .fav-btn")].indexOf(document.activeElement)`, (v) => v === 2);
 // 한국·일본 개최: AoE 마감은 한국 시간 다음 날 저녁까지 열려 있다
 await open("korea.html");

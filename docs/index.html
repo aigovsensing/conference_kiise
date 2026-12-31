@@ -7,7 +7,7 @@
   <meta name="description" content="KIISE 우수 SW 국제학술대회 목록(2014·2016·2018·2020·2024) 대시보드 — S/A 등급, 대분야·소분야별 분포와 검색">
   <title>KIISE 우수 SW 국제학술대회 대시보드</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20dd556c78">
+  <link rel="stylesheet" href="assets/style.css?v=ce6b612862">
   <script src="assets/site.js?v=bb67f0b01a"></script>
 </head>
 <body>
@@ -250,7 +250,7 @@
       <div class="filters">
         <select id="filter-year" aria-label="연도 필터" data-en-aria="Year filter"></select>
         <span id="year-summary" class="year-summary" aria-live="polite"></span>
-        <input type="search" id="search" placeholder="🔍 약칭·학회명 검색 (예: CVPR, Security…)" autocomplete="off">
+        <input type="search" id="search" aria-label="학회 검색" data-en-aria="Search conferences" placeholder="🔍 약칭·학회명 검색 (예: CVPR, Security…)" autocomplete="off">
         <div class="filter-group" id="filter-major" role="group" aria-label="대분야 필터" data-en-aria="Field filter"></div>
         <div class="filter-group" id="filter-grade" role="group" aria-label="등급 필터" data-en-aria="Grade filter"></div>
         <div class="filter-group" id="filter-fav" role="group" aria-label="관심 학회 필터" data-en-aria="Favorites filter"></div>
@@ -394,9 +394,9 @@
         <p class="card-sub" data-en="Each recipient gets a separate email, so addresses are never exposed to one another. Leave D-day empty to use the default D-day.">수신자마다 메일이 따로 발송되어 서로의 주소가 노출되지 않습니다. D-day를 비워 두면 기본 D-day를 사용합니다.</p>
       </div>
       <form class="em-add" id="em-add" autocomplete="off">
-        <input type="email" id="em-add-email" placeholder="이메일 주소 (예: name@example.com)" data-en-placeholder="Email address (e.g. name@example.com)" required>
-        <input id="em-add-name" placeholder="이름 (선택)" data-en-placeholder="Name (optional)">
-        <span class="em-inline"><span class="em-dprefix">D-</span><input type="number" id="em-add-dday" min="0" max="365" placeholder="기본" data-en-placeholder="Default"></span>
+        <input type="email" id="em-add-email" aria-label="이메일 주소" data-en-aria="Email address" placeholder="이메일 주소 (예: name@example.com)" data-en-placeholder="Email address (e.g. name@example.com)" required>
+        <input id="em-add-name" aria-label="이름" data-en-aria="Name" placeholder="이름 (선택)" data-en-placeholder="Name (optional)">
+        <span class="em-inline"><span class="em-dprefix">D-</span><input type="number" id="em-add-dday" aria-label="마감 며칠 전까지" data-en-aria="Days ahead" min="0" max="365" placeholder="기본" data-en-placeholder="Default"></span>
         <button class="btn primary" type="submit" data-en="➕ Add recipient">➕ 수신자 추가</button>
       </form>
       <div class="table-scroll">
@@ -491,10 +491,10 @@
   <script src="assets/deadlines.js?v=20261231"></script>
   <script src="assets/korea.js?v=20260727"></script>
   <script src="assets/publications.js?v=20261208"></script>
-  <script src="assets/publication-chart.js?v=aa7770d38c"></script>
+  <script src="assets/publication-chart.js?v=2756baa9e7"></script>
   <script src="assets/email-admin.js?v=fc03f91592"></script>
   <script src="assets/ics.js?v=64a75ea6e7"></script>
   <script src="assets/share.js?v=f207bd86d6"></script>
-  <script src="assets/app.js?v=1bcf735e84"></script>
+  <script src="assets/app.js?v=28ce012648"></script>
 </body>
 </html>

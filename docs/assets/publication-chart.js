@@ -90,7 +90,7 @@
         const cell = make("span", "heat-cell", value);
         const ratio = value / max;
         cell.style.setProperty("--heat-alpha", (0.12 + ratio * 0.88).toFixed(2));
-        cell.classList.toggle("heat-cell-dark", ratio > 0.55);
+        cell.classList.toggle("heat-cell-dark", ratio > 0.78);
         if (selectedField !== ALL && record.field === selectedField) cell.classList.add("selected");
         cell.title = t(`${record.abbr} · ${data.years[index]}년: ${format.format(value)}편`, `${record.abbr} · ${data.years[index]}: ${format.format(value)} papers`);
         grid.append(cell);

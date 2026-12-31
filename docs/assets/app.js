@@ -966,11 +966,12 @@
       };
 
       drawUpcoming = function () {
-        // the list is rebuilt every minute: put keyboard focus back on the same star
-        const stars = () => [...upList.querySelectorAll(".fav-btn")];
-        const had = stars().indexOf(document.activeElement);
-        const key = had >= 0 ? document.activeElement.dataset.fav : "";
-        const nth = stars().slice(0, had + 1).filter((b) => b.dataset.fav === key).length - 1;
+        // the list is rebuilt every minute: put keyboard focus back on the same star or name
+        const buttons = () => [...upList.querySelectorAll(".fav-btn, .up-open")];
+        const keyOf = (b) => b.dataset.fav || b.dataset.open;
+        const had = buttons().indexOf(document.activeElement);
+        const key = had >= 0 ? keyOf(document.activeElement) : "";
+        const nth = buttons().slice(0, had + 1).filter((b) => keyOf(b) === key).length - 1;
         upList.innerHTML = "";
         const now = Date.now();
         const upcoming = upcomingNow(now);
@@ -999,7 +1000,7 @@
               srcLine +
             `</div>` +
             `<div class="up-body">` +
-              `<div class="up-title">${favBtn(it.abbr, favKey(it.abbr, misc))}<b>${it.abbr} ${it.edition}</b>` +
+              `<div class="up-title">${favBtn(it.abbr, favKey(it.abbr, misc))}<button type="button" class="up-open" data-open="${[it.abbr, it.edition, it.kind, it.date].join("|")}">${it.abbr} ${it.edition}</button>` +
                 (rec ? `<span class="up-badge">${rec.subName}</span>` +
                        `<span class="pill grade-${rec.grade.toLowerCase()}">${T.upGrade(rec.grade)}</span>` +
                        `<span class="pill ${rec.major.toLowerCase()}">${rec.major}</span>` : "") +
@@ -1015,8 +1016,8 @@
         });
         upList.querySelectorAll(".fav-btn").forEach((b) => { b.dataset.host = "upcoming-list"; });
         if (had >= 0) {
-          const same = stars().filter((b) => b.dataset.fav === key);
-          const again = same[nth] || same[0] || stars()[0];
+          const same = buttons().filter((b) => keyOf(b) === key);
+          const again = same[nth] || same[0] || buttons()[0];
           if (again) again.focus({ preventScroll: true });
         }
         if (!upcoming.length) upList.appendChild(el("li", "empty", calState.fav && !favs.size ? T.favEmpty : T.none));

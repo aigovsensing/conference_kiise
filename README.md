@@ -133,7 +133,7 @@ node tests/browser/smoke.mjs      # Chrome 필요 (다른 위치면 CHROME=/path
 
 - `test_scheduled_scripts.py` — 예약 실행되는 스크립트를 저장소 사본에서 네트워크 없이 실제로 돌립니다. 마감 갱신은 날짜를 2년 뒤까지 옮겨 가며 확인
 - `browser/smoke.mjs` — 실제 Chrome 으로 모든 페이지를 한국어 데스크톱과 영어 다크 휴대폰 화면(390·360·320px)으로 열어 스크립트 오류, 없는 파일,
-  가로 스크롤, 필터·정렬·ICS·CSV·구독 동작을 확인합니다. 인터넷에는 접속하지 않습니다
+  가로 스크롤, 글자와 바탕의 명도 대비(4.5:1), 입력칸 이름, 필터·정렬·ICS·CSV·구독 동작을 확인합니다. 인터넷에는 접속하지 않습니다
 - `test_workflows.py` — 실행 일정이 바뀌지 않았는지 확인하고, 커밋·푸시 충돌, Issues 꺼짐, PR 생성 실패 상황을 재현
 
 ## 🤖 자동 실행 (GitHub Actions)
