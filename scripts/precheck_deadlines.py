@@ -8,6 +8,10 @@ that tomorrow's email will contain **and that is still an estimate**, with a lin
 to the official CFP and a ready-to-edit data/deadline_overrides.json snippet, so a
 person can verify the dates and fix them before they are mailed.
 
+It also lists the estimates up to LOOKAHEAD_DAYS away. The real deadline can be
+earlier than the estimate (ICML 2027 abstracts: Jan 14, estimated Jan 23), and
+checking only the days the email covers would find that out too late.
+
 It only writes an issue title/body to disk; .github/workflows/deadline-precheck.yml
 creates the GitHub issue (GitHub e-mails the repository owner about new issues).
 
@@ -28,6 +32,7 @@ from zoneinfo import ZoneInfo
 import send_upcoming_email as mail
 
 WINDOW_HOURS = 30    # create the issue when the next send is at most this far away ("the day before")
+LOOKAHEAD_DAYS = 30   # also check estimates this far ahead: the real date may be earlier
 LABEL = "deadline-check"
 
 
@@ -49,9 +54,17 @@ def next_slot(now: dt.datetime, cfg: dict):
 
 
 def build(items: list, slot: dt.datetime, dday: int, cfg: dict) -> tuple:
-    """(title, body) for the issue, or None when no estimated date is involved."""
-    picked = mail.select(items, slot.date(), dday, cfg["categories"])
-    sure, est = mail.split_items(picked)
+    """(title, body) for the issue, or None when no estimated date is involved.
+
+    dday: the days covered by the email; estimates after that, up to LOOKAHEAD_DAYS, get their own table.
+    """
+    ahead = max(dday, LOOKAHEAD_DAYS)
+    picked = mail.select(items, slot.date(), ahead, cfg["categories"])
+    mailed = [i for i in picked if i["left"] <= dday]
+    sure = mail.split_items(mailed)[0]
+    est = mail.split_items(picked)[1]
+    est_mailed = [i for i in est if i["left"] <= dday]
+    est_later = [i for i in est if i["left"] > dday]
     if not est:
         return None
     day = f"{slot:%Y-%m-%d}({mail.DOW_KO[slot.weekday()]})"
@@ -81,17 +94,23 @@ def build(items: list, slot: dt.datetime, dday: int, cfg: dict) -> tuple:
             d["replaces"] = i["date"]
         draft.append(d)
     snippet = json.dumps(draft, ensure_ascii=False, indent=2)
+    sections = ""
+    if est_mailed:
+        sections += (f"### ⚠️ 이번 메일에 들어가는 예상일 ({len(est_mailed)}건) — 먼저 확인\n\n"
+                     f"{table(est_mailed, True)}\n\n")
+    if est_later:
+        sections += (f"### 🔭 D-{dday + 1} ~ D-{ahead} 예상일 ({len(est_later)}건) — 앞당겨졌는지 확인\n\n"
+                     "실제 마감이 예상일보다 빠르면 메일에 실리기 전에 마감이 지날 수 있습니다. "
+                     "아직 공지가 없는 학회는 그대로 두면 다음 회차에 다시 올라옵니다.\n\n"
+                     f"{table(est_later, True)}\n\n")
     body = f"""## 📅 {day} {cfg['schedule']['time']} KST 발송 메일 — 예상일 점검
 
-곧 발송될 메일(D-{dday} 이내)에 들어가는 마감 **{len(picked)}건** 중 **{len(est)}건이 예상일**입니다.
+곧 발송될 메일(D-{dday} 이내)에 들어가는 마감 **{len(mailed)}건** 중 **{len(est_mailed)}건이 예상일**이고,
+그 뒤 D-{ahead} 까지 예상일이 **{len(est_later)}건** 더 있습니다.
 예상일은 직전 연도 일정으로 계산한 값이라 실제 공지와 다를 수 있습니다(메일에도 ⚠️ 예상으로 표시됩니다).
 메일이 나가기 전에 아래 항목을 확인해 주세요.
 
-### ⚠️ 확인이 필요한 예상일 ({len(est)}건)
-
-{table(est, True)}
-
-### 정정 방법
+{sections}### 정정 방법
 1. 위 **CFP 확인** 링크로 실제 마감일을 확인합니다.
 2. [`data/deadline_overrides.json`](../blob/main/data/deadline_overrides.json) 의 `items` 에 아래 초안을 추가합니다.
    날짜가 **맞으면 그대로**(확정으로 표시됨), **다르면 `date` 를 실제 날짜로** 고치세요. 확인하지 못한 항목은 지우면 됩니다.
@@ -139,7 +158,7 @@ def main() -> int:
     dday = max(r["dday"] for r in recv)       # the widest window any receiver gets
     result = build(mail.load_items(), slot, dday, cfg)
     if result is None:
-        log(f"{slot:%Y-%m-%d} 발송분(D-{dday} 이내)에 예상일이 없습니다 — 점검 이슈를 만들지 않습니다.")
+        log(f"{slot:%Y-%m-%d} 기준 D-{max(dday, LOOKAHEAD_DAYS)} 이내에 예상일이 없습니다 — 점검 이슈를 만들지 않습니다.")
         return 0
     title, body = result
     out = pathlib.Path(args.out_dir)

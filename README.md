@@ -175,8 +175,8 @@ ICME 12/5 → 12/30) 어긋날 수 있고, 시드(`data/deadlines.json`)의 `sta
 **메일의 예상일 표시와 일요일 사전 점검**: 알림 메일은 마감을 **✅ 확정**과 **⚠️ 예상일(공식 사이트 확인 필요)**
 두 구역으로 나눠 보여주고, 예상일에는 경고 배너와 항목별 **공식 CFP 확인** 링크를 붙입니다.
 또한 `deadline-precheck.yml` 이 발송 전날(기본: 일요일 09:17 KST, 지연에 대비해 15:17·21:17에도 재시도)
-`scripts/precheck_deadlines.py` 로 **다음 메일에 들어갈 예상일 목록**을 `deadline-check` 라벨의 GitHub 이슈로
-올립니다(GitHub 가 소유자에게 알림 메일을 보냄). 이슈의 CFP 링크로 실제 날짜를 확인하고, 함께 올라온 JSON 초안을
+`scripts/precheck_deadlines.py` 로 **다음 메일에 들어갈 예상일과 30일 이내의 예상일 목록**을 `deadline-check` 라벨의 GitHub 이슈로
+올립니다(GitHub 가 소유자에게 알림 메일을 보냄. 저장소 *Settings → General → Features* 의 **Issues** 가 켜져 있어야 합니다). 이슈의 CFP 링크로 실제 날짜를 확인하고, 함께 올라온 JSON 초안을
 `data/deadline_overrides.json` 에 붙여 커밋하면 달력 데이터가 즉시(`update-deadlines.yml` push 트리거) 다시 만들어져
 월요일 메일에 **확정**으로 나갑니다. 예상일이 없는 주에는 이슈를 만들지 않고, 같은 회차는 한 번만 만들며,
 이전 회차의 열린 이슈는 자동으로 닫습니다. 발송 요일·시각은 `data/email.json` 을 따릅니다.
