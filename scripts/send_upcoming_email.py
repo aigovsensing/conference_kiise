@@ -30,6 +30,11 @@ has not been sent yet. The sent slot is recorded in data/email_state.json, which
 the workflow commits. Changing the schedule on the web page therefore needs
 no workflow edit.
 
+A failed delivery is retried: first within the run (RUN_TRIES sessions), then
+by later runs of the same slot, at least RETRY_GAP_MIN apart and MAX_RUNS runs
+in all, only for the receivers that have not got the mail yet. The slot counts
+as sent once everybody has it or the runs are used up.
+
 The SMTP password comes from the GMAIL_APP_PASSWORD environment variable
 (a repository secret) — never from email.json. SMTP_HOST, SMTP_PORT,
 SMTP_USER, EMAIL_FROM and EMAIL_TO (comma list) environment variables,
@@ -41,6 +46,7 @@ when set, override the file (same convention as leemgs/stock-alert).
 """
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -48,6 +54,7 @@ import pathlib
 import smtplib
 import ssl
 import sys
+import time
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
@@ -66,6 +73,10 @@ GRADE_KO = {"S": "최우수(S)", "A": "우수(A)", "M": "기타"}
 # GitHub often runs scheduled workflows hours late (observed gaps of 4-11 h between "hourly" runs), so a
 # delayed run must still send. 18 h keeps a Monday 07:00 mail on Monday; the state file prevents repeats.
 GRACE_HOURS = 18
+RUN_TRIES = 3          # SMTP sessions per run
+RUN_TRY_WAIT = (15, 60)  # seconds to wait before the 2nd, 3rd session
+MAX_RUNS = 4           # runs per slot before giving up
+RETRY_GAP_MIN = 45     # minutes between runs that retry (the Monday crons are only ~8 min apart)
 DEFAULT_PAGE = "https://aigovsensing.github.io/conference_kiise/upcoming.html"
 
 
@@ -148,6 +159,47 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def receiver_key(email: str) -> str:
+    """Short hash of an address: email_state.json is public, and EMAIL_TO may be a secret."""
+    return hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
+
+
+def pending_retry(state: dict, slot) -> dict:
+    """The unfinished delivery of this slot ({} if there is none)."""
+    retry = state.get("retry") or {}
+    return retry if slot is not None and retry.get("slot") == slot.isoformat() else {}
+
+
+def too_soon(retry: dict, now: dt.datetime) -> bool:
+    return bool(retry) and now - dt.datetime.fromisoformat(retry["last_try"]) < dt.timedelta(minutes=RETRY_GAP_MIN)
+
+
+def record_result(state: dict, slot, now: dt.datetime, sent: list, failed: list, force: bool) -> None:
+    """Update the state after a run. sent: addresses, failed: [(address, error)].
+
+    A manual (force) run leaves the schedule alone, unless it completes a slot whose
+    scheduled delivery had failed: then the pending retry must not mail people twice.
+    """
+    retry = pending_retry(state, slot)
+    if slot is not None and (retry or not force):
+        runs = retry.get("runs", 0) + (0 if force else 1)
+        if not failed or runs >= MAX_RUNS:
+            state["last_slot"] = slot.isoformat()
+            state.pop("retry", None)
+        else:
+            state["retry"] = {
+                "slot": slot.isoformat(), "runs": runs, "last_try": now.isoformat(timespec="seconds"),
+                "delivered": sorted(set(retry.get("delivered", [])) | {receiver_key(a) for a in sent}),
+            }
+    state.update({
+        "last_run": now.isoformat(timespec="seconds"),
+        "last_mode": "force" if force else "schedule",
+        "last_sent": len(sent),
+        "last_failed": len(failed),
+        "last_error": "; ".join(dict.fromkeys(err for _, err in failed)) or None,
+    })
 
 
 # ---------------------------------------------------------------- data
@@ -346,28 +398,62 @@ def create_issue(title: str, body: str) -> None:
         log(f"실패 이슈 생성 중 오류(무시): {exc}")
 
 
-def send_all(cfg: dict, messages: list) -> list:
-    """Send [(to, EmailMessage)] over one SMTP session. Returns [(to, error)]."""
-    host, port, user = cfg["smtp_host"], cfg["smtp_port"], cfg.get("smtp_user")
-    pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
-    if not user or not pw:
-        raise RuntimeError("SMTP 설정 누락: smtp_user(email.json) 또는 GMAIL_APP_PASSWORD(Secret)")
+def is_permanent(exc: Exception) -> bool:
+    """5xx answers to the login or the address: trying again in a minute cannot help."""
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        return exc.smtp_code >= 500
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return all(code >= 500 for code, _ in exc.recipients.values())
+    return False
+
+
+def send_session(cfg: dict, pw: str, messages: list) -> list:
+    """One SMTP session. Returns [(to, exception)] of the messages that were not sent."""
+    host, port = cfg["smtp_host"], cfg["smtp_port"]
     ctx = ssl.create_default_context()
-    failed = []
-    smtp = (smtplib.SMTP_SSL(host, port, context=ctx, timeout=30) if port == 465
-            else smtplib.SMTP(host, port, timeout=30))
-    with smtp as s:
-        if port != 465:
-            s.starttls(context=ctx)
-        s.login(user, pw)
-        for to, msg in messages:
-            try:
-                s.send_message(msg)
-                log(f"발송 성공: {to}")
-            except Exception as exc:  # noqa: BLE001 — keep sending to the others
-                log(f"발송 실패: {to} — {exc}")
-                failed.append((to, str(exc)))
+    failed, done = [], 0
+    try:
+        smtp = (smtplib.SMTP_SSL(host, port, context=ctx, timeout=30) if port == 465
+                else smtplib.SMTP(host, port, timeout=30))
+        with smtp as s:
+            if port != 465:
+                s.starttls(context=ctx)
+            s.login(cfg["smtp_user"], pw)
+            for to, msg in messages:
+                try:
+                    s.send_message(msg)
+                    log(f"발송 성공: {to}")
+                except Exception as exc:  # noqa: BLE001 — keep sending to the others
+                    log(f"발송 실패: {to} — {exc}")
+                    failed.append((to, exc))
+                done += 1
+    except Exception as exc:  # noqa: BLE001 — connect/login failed: nobody after `done` got it
+        log(f"SMTP 세션 실패: {exc}")
+        failed += [(to, exc) for to, _ in messages[done:]]
     return failed
+
+
+def send_all(cfg: dict, messages: list) -> list:
+    """Send [(to, EmailMessage)], retrying transient failures. Returns [(to, error)]."""
+    pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    if not cfg.get("smtp_user") or not pw:
+        err = "SMTP 설정 누락: smtp_user(email.json) 또는 GMAIL_APP_PASSWORD(Secret)"
+        log(err)
+        return [(to, err) for to, _ in messages]
+    gave_up, todo, failed = [], messages, []
+    for n in range(RUN_TRIES):
+        if n:
+            wait = RUN_TRY_WAIT[n - 1]
+            log(f"{wait}초 뒤 {len(todo)}명에게 다시 시도합니다 ({n + 1}/{RUN_TRIES})")
+            time.sleep(wait)
+        failed = send_session(cfg, pw, todo)
+        gave_up += [f for f in failed if is_permanent(f[1])]
+        failed = [f for f in failed if not is_permanent(f[1])]
+        again = {to for to, _ in failed}
+        todo = [m for m in todo if m[0] in again]
+        if not todo:
+            break
+    return [(to, str(exc)) for to, exc in gave_up + failed]
 
 
 def build_messages(cfg: dict, items: list, today: dt.date) -> list:
@@ -412,9 +498,15 @@ def main() -> int:
         if state.get("last_slot") == slot.isoformat():
             log(f"이미 발송한 회차입니다: {slot.isoformat()}")
             return 0
+        if too_soon(pending_retry(state, slot), now):
+            log(f"직전 실패 후 {RETRY_GAP_MIN}분이 지나지 않아 재시도를 미룹니다.")
+            return 0
 
     today = now.date()
     messages = build_messages(cfg, load_items(), today)
+    if not args.force:  # a retry goes only to those who have not got this slot's mail
+        delivered = pending_retry(state, slot).get("delivered", [])
+        messages = [m for m in messages if receiver_key(m[0]) not in delivered]
     log(f"{now:%Y-%m-%d %H:%M %Z} — 수신자 {len(messages)}명에게 발송 준비")
     if args.preview and messages:
         body = messages[0][1].get_body(("html",)).get_content()
@@ -428,40 +520,33 @@ def main() -> int:
         log("보낼 메시지가 없습니다.")
         return 0
 
-    error, failed = None, []
-    try:
-        failed = send_all(cfg, messages)
-    except Exception as exc:  # noqa: BLE001
-        error = str(exc)
-        log(f"발송 실패: {error}")
-
-    # Record the slot even on failure so a broken setup files one issue,
-    # not one per hourly retry. Re-send with workflow_dispatch (force).
-    if not args.force and slot is not None:
-        state["last_slot"] = slot.isoformat()
-    state.update({
-        "last_run": now.isoformat(timespec="seconds"),
-        "last_mode": "force" if args.force else "schedule",
-        "last_sent": len(messages) - len(failed) if error is None else 0,
-        "last_failed": len(failed) if error is None else len(messages),
-        "last_error": error or "; ".join(f"{to}: {err}" for to, err in failed) or None,
-    })
+    first_failure = not pending_retry(state, slot)
+    failed = send_all(cfg, messages)
+    failed_to = {to for to, _ in failed}
+    record_result(state, slot, now, [to for to, _ in messages if to not in failed_to], failed, args.force)
     save_state(state)
 
-    if error or failed:
-        detail = error or "\n".join(f"- {to}: `{err}`" for to, err in failed)
+    if failed:
+        will_retry = bool(pending_retry(state, slot))
+        log("이후 실행에서 실패한 수신자에게 자동으로 재시도합니다." if will_retry else "자동 재시도를 하지 않습니다.")
+        # one issue when a slot first fails and one when it is given up, not one per retry
+        if will_retry and not first_failure and not args.force:
+            return 1
+        errors = "\n".join(f"- `{err}`" for err in dict.fromkeys(err for _, err in failed))
         create_issue(
             f"[Email] 다가오는 마감 이메일 발송 실패 — {today.isoformat()}",
             "## 📧 다가오는 마감 이메일(Gmail SMTP) 발송 실패\n\n"
             "Gmail 앱 비밀번호(Secret `GMAIL_APP_PASSWORD`) 또는 `data/email.json` 의 "
             "SMTP 설정을 확인한 뒤, Actions 의 **Upcoming deadline email** 워크플로를 "
             "수동 실행(Run workflow)해 다시 발송하세요.\n\n"
+            + (f"이 회차는 실패한 수신자에게 최대 {MAX_RUNS}회까지 자동으로 재시도합니다.\n\n" if will_retry
+               else "이 발송은 더 이상 자동으로 재시도하지 않습니다.\n\n") +
             "| 항목 | 값 |\n| --- | --- |\n"
             f"| 발생 시각 | {now:%Y-%m-%d %H:%M:%S %Z} |\n"
             f"| SMTP 호스트 | {cfg['smtp_host']}:{cfg['smtp_port']} |\n"
             f"| SMTP 사용자 | {cfg.get('smtp_user')} |\n"
-            f"| 수신자 수 | {len(messages)} |\n\n"
-            f"### 오류\n{detail}\n")
+            f"| 실패 / 대상 수신자 | {len(failed)} / {len(messages)} |\n\n"
+            f"### 오류\n{errors}\n")
         return 1
     return 0
 

@@ -7,6 +7,7 @@ name: Upcoming deadline email
 # 고정하지 않기 위해 매시간 점검하고, 스크립트가 email.json 의 일정
 # (기본: 매주 월요일 07:00 KST) 이 지났고 아직 보내지 않은 회차일 때만 실제로
 # 발송한다. 발송한 회차는 data/email_state.json 에 기록·커밋된다.
+# 발송에 실패하면 이후 실행이 같은 회차를 45분 이상 간격으로 최대 4회까지, 못 받은 수신자에게만 재시도한다.
 #
 # 필요한 Secret: GMAIL_APP_PASSWORD (Gmail 앱 비밀번호 — leemgs/stock-alert 와 동일)
 # 수동 실행(Run workflow) 시에는 일정과 무관하게 바로 발송한다(테스트 발송).

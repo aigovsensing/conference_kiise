@@ -21,7 +21,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 INDEX = DOCS / "index.html"
-SITE = "https://leemgs.github.io/conference_kiise/"
+SITE = "https://aigovsensing.github.io/conference_kiise/"
 
 BANNER = ("<!-- 자동 생성 파일 — 직접 수정하지 마세요. docs/index.html 을 수정한 뒤\n"
           "     python3 scripts/build_section_pages.py 를 실행하면 다시 만들어집니다. -->\n")

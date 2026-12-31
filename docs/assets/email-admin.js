@@ -135,7 +135,7 @@
       owner = owner || location.hostname.split(".")[0];
       repo = repo || location.pathname.split("/").filter(Boolean)[0] || "";
     }
-    $("#gh-owner").value = owner || "leemgs";
+    $("#gh-owner").value = owner || "aigovsensing";
     $("#gh-repo").value = repo || "conference_kiise";
     $("#gh-branch").value = g.branch || "main";
     $("#gh-path").value = g.path || "data/email.json";
