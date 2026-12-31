@@ -1997,13 +1997,6 @@ window.KIISE_DEADLINES = {
       "note": "1차 라운드"
     },
     {
-      "abbr": "UBICOMP",
-      "edition": "2028",
-      "kind": "논문",
-      "date": "2027-08-01",
-      "note": "IMWUT 분기 마감"
-    },
-    {
       "abbr": "VLDB",
       "edition": "2028",
       "kind": "논문",
