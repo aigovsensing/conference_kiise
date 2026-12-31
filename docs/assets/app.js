@@ -304,16 +304,16 @@
                   fav: false, sortKey: "grade", sortDir: 1, page: 1, pageSize: 15 };
   // filters carried by the page URL (conferences.html?grade=S&q=vision), so a filtered list can be shared
   const LIST_DEFAULTS = { q: "", year: state.year, major: "ALL", grade: "ALL", sub: "ALL", fav: false };
-  const calState = { cat: "ALL", fav: false, sure: false, q: "" };     // calendar + upcoming list
+  const calState = { cat: "ALL", sub: "ALL", fav: false, sure: false, q: "" };     // calendar + upcoming list
   const CAL_DEFAULTS = Object.assign({}, calState);
   Object.assign(state, readQuery(location.search, {
     q: "text", year: ["ALL", ...years], major: ["CS", "AI"], grade: ["S", "A", "M"],
     sub: [...new Set(allRecords.map((r) => r.sub))], fav: "flag",
   }));
   // calendar filters use their own names, so a list link never filters the calendar and vice versa
-  const CAL_KEYS = { cat: "cal", fav: "calfav", sure: "calsure", q: "calq" };
+  const CAL_KEYS = { cat: "cal", sub: "calsub", fav: "calfav", sure: "calsure", q: "calq" };
   const calQuery = (values) => Object.fromEntries(Object.entries(CAL_KEYS).map(([k, name]) => [name, values[k]]));
-  const calFromUrl = readQuery(location.search, { cal: ["S", "A", "M"], calfav: "flag", calsure: "flag", calq: "text" });
+  const calFromUrl = readQuery(location.search, { cal: ["S", "A", "M"], calsub: [...new Set(allRecords.map((r) => r.sub))], calfav: "flag", calsure: "flag", calq: "text" });
   Object.entries(CAL_KEYS).forEach(([k, name]) => { if (name in calFromUrl) calState[k] = calFromUrl[name]; });
   const listFilters = () => Object.fromEntries(Object.keys(LIST_DEFAULTS).map((k) => [k, state[k]]));
 
@@ -401,7 +401,7 @@
     };
     $("#list-csv").onclick = () => {
       const rows = filtered().sort(compare).map((r) =>
-        [r.no, r.year, r.major, r.sub, r.abbr, r.name, T.gradeShort(r.grade), r.note, r.url]);
+        [r.no, r.year, r.major, r.sub, r.abbr, r.name, T.gradeShort(r.grade), ...nextCsv(r), r.note, r.url]);
       download(toCSV([T.csvHead, ...rows]), `kiise-conferences-${state.year.toLowerCase()}.csv`, "text/csv;charset=utf-8");
     };
     // sortable headers
@@ -412,11 +412,33 @@
         else { state.sortKey = k; state.sortDir = 1; }
         resetAndRender();
       };
+      th.tabIndex = 0;                       // sortable with the keyboard too
+      th.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); th.onclick(); } };
     });
   }
   function setPressed(group, val) {
     group.querySelectorAll(".chip").forEach((c) =>
       c.setAttribute("aria-pressed", c.dataset.val === val));
+  }
+
+  // conference -> its earliest deadline still ahead (shown in the list)
+  const nextDeadline = new Map();
+  {
+    const now = Date.now();
+    ((window.KIISE_DEADLINES && window.KIISE_DEADLINES.items) || []).forEach((it) => {
+      const t = deadlineInstant(it), key = favKey(it.abbr, it.cat === "misc"), had = nextDeadline.get(key);
+      if (t >= now && (!had || t < had.t)) nextDeadline.set(key, { t, it });
+    });
+  }
+  const nextOf = (r) => nextDeadline.get(favKey(r.abbr, isMisc(r)));
+  const deadlineCsv = (it) => [it.date, `${it.time || "23:59"} ${it.tz || "AoE"}`, T.kind(it.kind), isConfirmed(it) ? T.sureWord : T.estWord];
+  const nextCsv = (r) => { const n = nextOf(r); return n ? deadlineCsv(n.it) : ["", "", "", ""]; };
+  function nextCell(r) {
+    const n = nextOf(r);
+    if (!n) return `<span class="muted" title="${T.nextNone}">–</span>`;
+    const days = Math.floor((n.t - Date.now()) / 86400000);
+    return `<span class="nx-date">${n.it.date}</span> <span class="nx-dday${days <= 7 ? " near" : ""}">${days ? "D-" + days : "D-Day"}</span>` +
+      `<span class="nx-kind">${T.kind(n.it.kind)} · ${isConfirmed(n.it) ? T.sureWord : T.estWord}</span>`;
   }
 
   function filtered() {
@@ -440,6 +462,10 @@
       const d = (GRADE_RANK[a.grade] - GRADE_RANK[b.grade]) * state.sortDir;
       return d || a.no.localeCompare(b.no, "en", { numeric: true });
     }
+    if (k === "next") {                      // conferences without a deadline stay at the end
+      const x = nextOf(a), y = nextOf(b);
+      return x && y ? (x.t - y.t) * state.sortDir : (x ? -1 : 0) + (y ? 1 : 0);
+    }
     const av = (a[k] || "").toString(), bv = (b[k] || "").toString();
     return av.localeCompare(bv, "en", { numeric: true }) * state.sortDir;
   }
@@ -454,6 +480,10 @@
     const start = (state.page - 1) * pageSize;
     const pageRows = rows.slice(start, start + pageSize);
 
+    document.querySelectorAll("#conf-table th[data-sort]").forEach((th) => {
+      if (th.dataset.sort === state.sortKey) th.setAttribute("aria-sort", state.sortDir > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
     const tbody = $("#conf-tbody");
     tbody.innerHTML = "";
     pageRows.forEach((r) => {
@@ -469,6 +499,7 @@
         `<td class="abbr">${favBtn(r.abbr, isMisc(r))}<b>${r.abbr}</b></td>` +
         `<td class="name"><a href="#" class="conf-link" data-q="${confQuery(r)}" title="${T.confLinkTitle}">${r.name}</a>${site}</td>` +
         `<td><span class="pill grade-${r.grade.toLowerCase()}">${T.gradeShort(r.grade)}</span></td>` +
+        `<td class="next">${nextCell(r)}</td>` +
         `<td>${note}</td>`;
       tbody.appendChild(tr);
     });
@@ -653,6 +684,7 @@
     const catOf = (it) => (it.cat === "misc" ? "M" : (recOf(it) || {}).grade || "");
     const isFav = (it) => favs.has(favKey(it.abbr, it.cat === "misc"));
     const visible = (it) => (calState.cat === "ALL" || catOf(it) === calState.cat)
+      && (calState.sub === "ALL" || (recOf(it) || {}).sub === calState.sub)
       && (!calState.fav || isFav(it)) && (!calState.sure || isConfirmed(it));
 
     // group deadline items by date string
@@ -670,6 +702,9 @@
     };
     const setFilter = (patch) => { Object.assign(calState, patch); redraw(); syncUrl(); };
     const drawFilters = [];
+    const fields = [...new Map(dl.items.map(recOf).filter(Boolean).map((r) => [r.sub, r.subName]))]
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    if (!fields.some(([s]) => s === calState.sub)) calState.sub = "ALL";
     onFavChange.push(redraw);
     [["#cal-filter", "#cal-toggles"], ["#up-filter", "#up-toggles"]].forEach(([catSel, togSel]) => {
       const cf = $(catSel), tg = $(togSel);
@@ -680,10 +715,17 @@
         b.onclick = () => setFilter({ cat: v });
         cf.appendChild(b);
       });
+      const field = el("select", "field-select");
+      field.setAttribute("aria-label", T.fieldFilter);
+      field.appendChild(new Option(T.allSubs, "ALL"));
+      fields.forEach(([s, name]) => field.appendChild(new Option(`${s} · ${name}`, s)));
+      field.onchange = () => setFilter({ sub: field.value });
+      cf.after(field);
       const setFav = toggleChip(tg, () => setFilter({ fav: !calState.fav }));
       const setSure = toggleChip(tg, () => setFilter({ sure: !calState.sure }));
       drawFilters.push(() => {
         setPressed(cf, calState.cat);
+        field.value = calState.sub;
         setFav(T.favChip(favs.size), calState.fav);
         setSure(T.sureChip, calState.sure);
       });
@@ -710,6 +752,7 @@
     };
 
     const pad = (n) => String(n).padStart(2, "0");
+    const fmtUtc = (d) => d.toISOString().slice(0, 10);
     const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     let cur = new Date(); cur.setDate(1);
 
@@ -731,8 +774,8 @@
         (byDate.get(ds) || []).filter(visible).forEach((it) => {
           const kindL = T.kind(it.kind);
           const misc = it.cat === "misc";
-          const btn = el("button", "cal-chip" + (misc ? " misc" : ""), `${isFav(it) ? "★ " : ""}${it.abbr} ${it.edition} ${kindL}`);
-          if (!misc) btn.style.background = chipColor(it.abbr);
+          const btn = el("button", "cal-chip" + (misc ? " misc" : "") + (isConfirmed(it) ? "" : " est"), `${isFav(it) ? "★ " : ""}${it.abbr}<span class="cc-more"> ${it.edition} ${kindL}</span>`);
+          if (!misc) btn.style.setProperty("--chip", chipColor(it.abbr));
           const rec = recOf(it);
           btn.title = (misc ? T.miscPrefix : "") + T.chipTitle(it.abbr, it.edition, kindL, ds,
             it.note ? T.note(it.note) : "", rec ? rec.name : "", isConfirmed(it));
@@ -745,6 +788,23 @@
         });
         grid.appendChild(cell);
       }
+      drawEmpty();
+    }
+
+    // a month without a matching deadline: say so and offer the next month that has one
+    function drawEmpty() {
+      const box = $("#cal-empty"), key = fmt(cur).slice(0, 7);
+      const months = [...new Set(dl.items.filter(visible).map((it) => it.date.slice(0, 7)))].sort();
+      box.hidden = months.includes(key);
+      if (box.hidden) return;
+      box.textContent = (calState.fav && !favs.size ? T.favEmpty : T.monthEmpty) + " ";
+      const to = months.find((m) => m > key) || months[months.length - 1];
+      if (!to) return;
+      const [y, m] = to.split("-").map(Number);
+      const b = el("button", "btn ghost", T.goMonth(T.calTitle(y, m)));
+      b.type = "button";
+      b.onclick = () => { cur = new Date(y, m - 1, 1); render(); $("#cal-next").focus({ preventScroll: true }); };
+      box.appendChild(b);
     }
 
     $("#cal-prev").onclick = () => { cur.setMonth(cur.getMonth() - 1); render(); };
@@ -755,7 +815,7 @@
     const icsBtn = $("#cal-ics");
     if (icsBtn) icsBtn.onclick = () => {
       const name = ["kiise-deadlines", calState.cat === "ALL" ? "" : calState.cat,
-        calState.fav ? "favorites" : "", calState.sure ? "confirmed" : ""].filter(Boolean).join("-");
+        calState.sub === "ALL" ? "" : calState.sub, calState.fav ? "favorites" : "", calState.sure ? "confirmed" : ""].filter(Boolean).join("-");
       download(window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() }),
         name + ".ics", "text/calendar;charset=utf-8");
     };
@@ -767,7 +827,7 @@
       const file = (calState.cat === "ALL" ? "all" : calState.cat.toLowerCase()) + (calState.sure ? "-confirmed" : "") + ".ics";
       const url = new URL("ics/" + file, location.href).href.split(/[?#]/)[0];
       const webcal = url.replace(/^https?:/, "webcal:");
-      $("#cal-sub-text").innerHTML = T.subText(cat, calState.sure, calState.fav);
+      $("#cal-sub-text").innerHTML = T.subText(cat, calState.sure, calState.fav || calState.sub !== "ALL");
       $("#cal-sub-url").value = url;
       $("#cal-sub-app").href = webcal;
       $("#cal-sub-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
@@ -852,11 +912,23 @@
         return `${it.abbr} ${it.edition} ${rec ? rec.name + " " + rec.subName : ""}`.toLowerCase().includes(q);
       };
 
+      const upcomingNow = (now) => {
+        const q = calState.q.toLowerCase();
+        return allItems.filter((it) => it._t >= now && visible(it) && (!q || matches(it, q)));
+      };
+      $("#up-csv").onclick = () => {
+        const rows = upcomingNow(Date.now()).map((it) => {
+          const r = recOf(it) || {}, k = kstParts(it._t);
+          return [`${fmtUtc(k)} ${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`, ...deadlineCsv(it), it.abbr, it.edition,
+            r.name, T.gradeShort(catOf(it) || "M"), r.sub, r.subName, it.note ? T.note(it.note) : "", r.url];
+        });
+        download(toCSV([T.upCsvHead, ...rows]), "kiise-upcoming-deadlines.csv", "text/csv;charset=utf-8");
+      };
+
       drawUpcoming = function () {
         upList.innerHTML = "";
-        const q = calState.q.toLowerCase();
         const now = Date.now();
-        const upcoming = allItems.filter((it) => it._t >= now && visible(it) && (!q || matches(it, q)));
+        const upcoming = upcomingNow(now);
         upcoming.slice(0, expanded ? upcoming.length : LIMIT).forEach((it) => {
           const k = kstParts(it._t); // KST 기준 마감 일시
           const left = it._t - now;
@@ -1060,9 +1132,11 @@
     const btns = [...nav.querySelectorAll("[data-target]")];
     if (!btns.length) return;
     const header = $(".site-header");
+    // on phones the header scrolls away (style.css), so nothing has to be reserved for it
+    const headerH = () => (header && getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0);
 
     // keep the sticky sub-nav parked right below the (also sticky) site header
-    function positionNav() { nav.style.top = (header ? header.offsetHeight : 0) + "px"; }
+    function positionNav() { nav.style.top = headerH() + "px"; }
     positionNav();
     window.addEventListener("resize", positionNav);
 
@@ -1070,7 +1144,7 @@
       const target = document.getElementById(id);
       if (!target) return;
       if (target.tagName === "DETAILS") target.open = true;   // reveal collapsed sections
-      const offset = (header ? header.offsetHeight : 0) + nav.offsetHeight + 16;
+      const offset = headerH() + nav.offsetHeight + 16;
       const y = target.getBoundingClientRect().top + window.scrollY - offset;
       if (smooth) {
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
@@ -1095,8 +1169,16 @@
 
     // scrollspy: highlight whichever section currently sits in the viewport band.
     // Track the live set of intersecting targets and mark the topmost (button order).
-    const setActive = (id) =>
+    const setActive = (id) => {
       btns.forEach((b) => b.classList.toggle("active", b.dataset.target === id));
+      showActive();
+    };
+    // the menu is one scrolling row on phones: keep the active entry in sight
+    function showActive() {
+      const b = btns.find((x) => x.classList.contains("active"));
+      if (b && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - 20;
+    }
+    showActive();
     if ("IntersectionObserver" in window) {
       const visible = new Set();
       const io = new IntersectionObserver((entries) => {

@@ -189,7 +189,7 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
   padding: 9px 13px; border-radius: 9px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text);
 }
-#filter-sub, #filter-year {
+#filter-sub, #filter-year, .field-select {
   font: inherit; font-size: .84rem; padding: 8px 11px; border-radius: 9px;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
 }
@@ -246,6 +246,15 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
 }
 @media (max-width: 640px) { .table-head { flex-wrap: wrap; } .table-actions { justify-content: flex-start; } }
+
+.field-select { max-width: 138px; text-overflow: ellipsis; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+th[data-sort]:focus-visible { outline: 2px solid var(--cs); outline-offset: -2px; }
+td.next { white-space: nowrap; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.nx-dday { font-weight: 700; color: var(--text-2); }
+.nx-dday.near { color: #e05252; }
+.nx-kind { display: block; font-size: .72rem; color: var(--muted); }
 
 /* ---------- table ---------- */
 .table-scroll { overflow-x: auto; }
@@ -542,7 +551,9 @@ tr.misc-row td { color: var(--text-2); }
 .section-nav button:hover, .section-nav a:hover { color: var(--text); background: var(--surface-2); }
 .section-nav button.active, .section-nav a.active { color: #fff; background: #4c8dff; border-color: #4c8dff; }
 @media (max-width: 480px) {
-  .section-nav { gap: 6px; }
+  .section-nav { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .section-nav button, .section-nav a { flex: none; }
+  .site-header { position: static; }           /* leave the small screen to the content */
   .section-nav button, .section-nav a { padding: 7px 12px; font-size: .82rem; }
 }
 
@@ -562,16 +573,28 @@ tr.misc-row td { color: var(--text-2); }
 .cal-day { font-size: .78rem; font-weight: 700; }
 .cal-cell.sun .cal-day { color: #e05252; }
 .cal-chip {
-  border: none; cursor: pointer; color: #fff; font-size: .68rem; font-weight: 700;
+  --chip: #1a73e8;
+  border: 1px solid var(--chip); background: var(--chip); cursor: pointer; color: #fff; font-size: .68rem; font-weight: 700;
   padding: 2px 7px; border-radius: 7px; text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 .cal-chip:hover { filter: brightness(1.12); }
+/* 예상일: 옅은 바탕 + 왼쪽 색 띠 (확정은 꽉 찬 색) */
+.cal-chip.est {
+  background: color-mix(in srgb, var(--chip) 12%, var(--surface)); color: var(--text);
+  border-color: color-mix(in srgb, var(--chip) 40%, var(--surface)); border-left: 4px solid var(--chip); font-weight: 600;
+}
 /* 기타(참고용) 학회 마감: 회색 점선 칩 */
 .cal-chip.misc {
   background: var(--surface-2); color: var(--text-2);
   border: 1px dashed var(--muted); font-weight: 600;
 }
+.cal-chip.misc:not(.est) { border-style: solid; font-weight: 700; }
+.cal-empty { margin: 12px 0 0; text-align: center; font-size: .86rem; color: var(--text-2); }
+.cal-empty .btn { margin-left: 6px; }
+.cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 12px 0 0; font-size: .74rem; }
+.cal-legend .cal-chip { cursor: default; }
+.cal-legend .cal-chip:not(:first-child) { margin-left: 8px; }
 .cal-chip.misc:hover { filter: none; border-color: var(--text-2); }
 .cal-filter { margin-left: auto; }
 @media (max-width: 560px) {
@@ -581,7 +604,9 @@ tr.misc-row td { color: var(--text-2); }
 @media (max-width: 720px) {
   .cal-grid, .cal-dow { gap: 3px; }
   .cal-cell { min-height: 62px; padding: 4px; border-radius: 7px; }
-  .cal-chip { font-size: .58rem; padding: 2px 4px; }
+  .cal-chip { font-size: .58rem; padding: 2px 3px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+  .cal-chip.est { border-left-width: 3px; }
+  .cal-grid .cc-more { display: none; }
 }
 
 /* ---------- upcoming deadlines ---------- */

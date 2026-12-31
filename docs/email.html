@@ -10,7 +10,7 @@
   <title>이메일 발송관리 · KIISE 우수 SW 국제학술대회 대시보드</title>
   <link rel="canonical" href="https://aigovsensing.github.io/conference_kiise/email.html">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=e32051eff6">
+  <link rel="stylesheet" href="assets/style.css?v=e7e205ecd6">
   <script src="assets/site.js?v=bb67f0b01a"></script>
 </head>
 <body>
@@ -175,7 +175,7 @@
     <section class="card" id="deadline-card">
       <div class="card-head">
         <h2 id="h-deadline">논문 제출 마감 캘린더</h2>
-        <p id="s-deadline" class="card-sub">KIISE 최우수(S)·우수(A) 학회와 기타(참고용) 학회의 초록·논문 마감 일정 — 직전 연도 일정 기반 <strong>예상일</strong>이므로 반드시 공식 홈페이지에서 확인하세요. 기타 학회는 회색 점선 칩으로 표시됩니다.</p>
+        <p id="s-deadline" class="card-sub">KIISE 최우수(S)·우수(A) 학회와 기타(참고용) 학회의 초록·논문 마감 일정 — 옅은 색은 지난 일정으로 추정한 <strong>예상일</strong>입니다. 제출 전에는 반드시 공식 홈페이지에서 확인하세요.</p>
       </div>
       <div class="cal-toolbar">
         <button id="cal-prev" class="btn ghost icon" title="이전 달" aria-label="이전 달">‹</button>
@@ -201,18 +201,21 @@
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div id="cal-grid" class="cal-grid"></div>
+      <p id="cal-empty" class="cal-empty" role="status" hidden></p>
+      <p id="cal-legend" class="cal-legend muted"><span class="cal-chip">확정</span> 공식 확인된 날짜 <span class="cal-chip est">예상</span> 지난 일정으로 추정한 날짜 <span class="cal-chip misc est">기타</span> KIISE 비지정(참고용)</p>
     </section>
 
     <!-- Upcoming deadlines -->
     <section class="card" id="upcoming-card">
       <div class="card-head">
         <h2 id="h-upcoming">다가오는 마감</h2>
-        <p id="s-upcoming" class="card-sub">오늘 이후 예정된 초록·논문 마감 (S · A · 기타) — <strong>KST(한국 표준시)</strong> 기준 마감 시각과 남은 시간 표시. 시각 미확인 항목은 AoE 23:59 로 가정 · 직전 연도 일정 기반 <strong>예상일</strong></p>
+        <p id="s-upcoming" class="card-sub">오늘 이후 예정된 초록·논문 마감 (S · A · 기타) — <strong>KST(한국 표준시)</strong> 기준 마감 시각과 남은 시간 표시. 시각 미확인 항목은 AoE 23:59 로 가정 · <strong>📅 예상</strong> 표시는 지난 일정으로 추정한 날짜</p>
       </div>
       <div class="cal-toolbar up-toolbar">
         <input type="search" id="up-search" placeholder="🔍 다가오는 마감 검색" aria-label="다가오는 마감 검색" autocomplete="off">
         <div class="filter-group" id="up-filter" role="group" aria-label="학회 분류 필터"></div>
         <div class="filter-group" id="up-toggles" role="group" aria-label="관심·확정 필터"></div>
+        <button id="up-csv" class="btn ghost" type="button" title="지금 필터에 맞는 다가오는 마감 전체를 CSV 파일로 저장">⬇️ CSV</button>
       </div>
       <p class="data-fresh muted" role="status"></p>
       <details id="up-changes" class="up-changes" hidden>
@@ -279,6 +282,7 @@
               <th data-sort="abbr">약칭</th>
               <th data-sort="name">학회명</th>
               <th data-sort="grade">등급</th>
+              <th data-sort="next">다음 마감</th>
               <th data-sort="note">비고</th>
             </tr>
           </thead>
@@ -486,7 +490,7 @@
   </aside>
 
   <script src="assets/data.js?v=d2f4ee3714"></script>
-  <script src="assets/i18n.js?v=a8c1a5de07"></script>
+  <script src="assets/i18n.js?v=673daf3b72"></script>
   <script src="assets/deadlines.js?v=20261231"></script>
   <script src="assets/korea.js?v=20260727"></script>
   <script src="assets/publications.js?v=20261208"></script>
@@ -494,6 +498,6 @@
   <script src="assets/email-admin.js?v=0c2d8e7315"></script>
   <script src="assets/ics.js?v=ea7e053d3e"></script>
   <script src="assets/share.js?v=f207bd86d6"></script>
-  <script src="assets/app.js?v=5e2c042905"></script>
+  <script src="assets/app.js?v=2ed9402f00"></script>
 </body>
 </html>
