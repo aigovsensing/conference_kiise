@@ -40,6 +40,14 @@ SITE_HINTS = {
 }
 
 
+def parse_date(value):
+    """ISO 날짜 → date. 자동 감지 항목처럼 비어 있거나 잘못된 값이면 None."""
+    try:
+        return datetime.date.fromisoformat(value or "")
+    except ValueError:
+        return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--issue-body", type=pathlib.Path,
@@ -52,13 +60,13 @@ def main() -> None:
 
     keep, moved = [], []
     for it in data["items"]:
-        end = datetime.date.fromisoformat(it["end"])
-        (moved if end < cutoff else keep).append(it)
+        end = parse_date(it.get("end"))        # 날짜 미정(자동 감지 항목)은 그대로 둔다
+        (moved if end and end < cutoff else keep).append(it)
 
     if moved:
         data["items"] = keep
         data.setdefault("past", []).extend(moved)
-        data["past"].sort(key=lambda i: (i["year"], i["start"], i["abbr"]))
+        data["past"].sort(key=lambda i: (i["year"], i.get("start") or "", i["abbr"]))
         data["updated"] = today.isoformat()
         SRC.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                        encoding="utf-8")
@@ -80,15 +88,15 @@ def main() -> None:
             "|---|---|---|---|---|",
         ]
         for it in sorted(data["items"],
-                         key=lambda i: (i.get("country", "KR"), i["start"])):
-            end = datetime.date.fromisoformat(it["end"])
-            start = datetime.date.fromisoformat(it["start"])
-            status = ("종료" if end < today
+                         key=lambda i: (i.get("country", "KR"), i.get("start") or "9999")):
+            end, start = parse_date(it.get("end")), parse_date(it.get("start"))
+            status = ("일정 미정 — 확인 필요" if not (start and end)
+                      else "종료" if end < today
                       else "진행 중" if start <= today else "예정")
             country = it.get("country", "KR")
             place = it["city"] + (f" · {it['venue']}" if it.get("venue") else "")
             lines.append(f"| {flag.get(country, '')} {country} | {it['abbr']} {it['edition']} "
-                         f"| {place} | {it['start']} ~ {it['end']} | {status} |")
+                         f"| {place} | {it.get('start') or '미정'} ~ {it.get('end') or '미정'} | {status} |")
         if moved:
             lines += ["", "이번 달 `past` 로 보관 처리: "
                       + ", ".join(f"{i['abbr']} {i['edition']}" for i in moved)]

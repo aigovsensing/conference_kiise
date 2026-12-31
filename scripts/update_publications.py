@@ -47,7 +47,7 @@ CONFERENCES = [
 ]
 API = "https://dblp.org/search/publ/api"
 SOURCE_URL = "https://dblp.org/"
-USER_AGENT = "conference-kiise-dashboard/1.0 (https://github.com/leemgs/conference_kiise)"
+USER_AGENT = "conference-kiise-dashboard/1.0 (https://github.com/aigovsensing/conference_kiise)"
 
 
 # (표시 약칭, 연구 분야, OpenAlex source id 목록) — 2026-12 에 DBLP 수치와 대조해 커버리지가 타당한 학회만 등재.
@@ -105,6 +105,21 @@ class DblpBlocked(Exception):
     """DBLP 가 JSON 이 아닌 응답(봇 차단 등)을 계속 돌려줄 때."""
 
 
+def retry_delay(header, default: int) -> int:
+    """Retry-After 는 초 또는 날짜 형식일 수 있다. 날짜면 기본값을 쓰고, 너무 긴 대기는 5분으로 자른다."""
+    return min(int(header), 300) if str(header or "").strip().isdigit() else default
+
+
+def keep_good(abbr: str, counts: list, old: list) -> list:
+    """이전 값의 절반 아래로 줄어든 연도는 이전 값을 유지한다(출처의 일시적 누락으로 그래프가 무너지지 않게)."""
+    if not old:
+        return counts
+    out = [o if n < o * 0.5 else n for n, o in zip(counts, old)]
+    if out != counts:
+        print(f"WARNING {abbr}: 급감한 값 무시 {counts} → 이전 값 유지 {out}", flush=True)
+    return out
+
+
 def fetch_count(stream: str, year: int) -> int:
     query = f"stream:streams/conf/{stream}: year:{year}:"
     url = API + "?" + urllib.parse.urlencode({"q": query, "format": "json", "h": 0})
@@ -124,7 +139,7 @@ def fetch_count(stream: str, year: int) -> int:
         except urllib.error.HTTPError as error:
             if ((error.code != 429 and error.code < 500) or attempt == 9):
                 raise
-            delay = int(error.headers.get("Retry-After", 10 * (attempt + 1)))
+            delay = retry_delay(error.headers.get("Retry-After"), 10 * (attempt + 1))
             print(f"DBLP HTTP {error.code}; retrying in {delay}s", flush=True)
             time.sleep(delay)
         except (urllib.error.URLError, ConnectionError, http.client.HTTPException) as error:
@@ -171,6 +186,7 @@ def main() -> None:
             if stream in previous:
                 records.append(previous[stream])
             continue
+        counts = keep_good(abbr, counts, previous.get(stream, {}).get("counts"))
         records.append({"abbr": abbr, "field": field, "stream": stream, "source": "DBLP", "counts": counts})
         print(f"{abbr}: {counts}")
     for r in records:
@@ -188,6 +204,7 @@ def main() -> None:
             if stream in previous:
                 records.append(previous[stream])
             continue
+        counts = keep_good(abbr, counts, previous.get(stream, {}).get("counts"))
         records.append({"abbr": abbr, "field": field, "stream": stream, "source": "OpenAlex", "counts": counts})
         oa_ok += 1
         print(f"{abbr} (OpenAlex): {counts}")

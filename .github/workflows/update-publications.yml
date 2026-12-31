@@ -13,22 +13,24 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-publications
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # 이벤트 시점이 아니라 실행 시점의 최신 커밋
       - name: Fetch DBLP conference publication counts
         run: python3 scripts/update_publications.py
+      - name: Validate generated data
+        run: python3 scripts/validate_site.py
+
       - name: Commit and push if changed
-        run: |
-          if git diff --quiet; then
-            echo "No publication-count changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/publications.json docs/assets/publications.js
-          git commit -m "data: refresh DBLP publication counts"
-          git push
+        run: >-
+          bash .github/scripts/commit-push.sh "data: refresh DBLP publication counts"
+          data/publications.json docs/assets/publications.js

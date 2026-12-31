@@ -27,7 +27,7 @@ JS_HEADER = """\
 
 def main() -> None:
     data = json.loads(SRC.read_text(encoding="utf-8"))
-    data["items"].sort(key=lambda i: (i["year"], i["start"], i["abbr"]))
+    data["items"].sort(key=lambda i: (i["year"], i.get("start") or "", i["abbr"]))
     OUT.write_text(JS_HEADER + "window.KIISE_KOREA = "
                    + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
                    encoding="utf-8")

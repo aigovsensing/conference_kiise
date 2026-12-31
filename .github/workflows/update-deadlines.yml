@@ -16,27 +16,26 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-deadlines
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # 이벤트 시점이 아니라 실행 시점의 최신 커밋
 
       - name: Roll deadline window forward
         run: python3 scripts/update_deadlines.py
 
+      - name: Validate generated data
+        run: python3 scripts/validate_site.py
+
       - name: Commit and push if changed
-        run: |
-          if git diff --quiet; then
-            echo "No changes — calendar window already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/deadlines.json docs/assets/deadlines.js docs/*.html
-          git commit -m "chore: roll deadline calendar window forward"
-          for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
-            sleep $((i * 5))
-          done
-          exit 1
+        run: >-
+          bash .github/scripts/commit-push.sh "chore: roll deadline calendar window forward"
+          data/deadlines.json docs/assets/deadlines.js docs/*.html

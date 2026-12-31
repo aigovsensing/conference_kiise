@@ -56,6 +56,12 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 - **📅 캘린더 파일(ICS) 내보내기** — 달력의 **📅 ICS** 버튼으로 현재 분류 필터(전체/S/A/기타)에
   맞는 마감 일정을 `.ics` 파일로 저장해 구글·애플·아웃룩 캘린더에 가져올 수 있습니다.
   일정은 마감 시각(1시간)이며 하루 전 알림이 붙고, 예상일은 제목에 `[예상]`이 붙습니다.
+- **⭐ 관심 학회** — 목록·다가오는 마감에서 학회 이름 옆 ☆ 를 누르면 관심 학회로 저장됩니다(이 브라우저에만 저장).
+  목록·달력·다가오는 마감을 **⭐ 관심**만 모아 볼 수 있고, 그 상태로 ICS 를 받으면 관심 학회 일정만 담깁니다.
+- **✅ 확정만 보기 · 다가오는 마감 검색** — 공식 확인된 마감만 추리거나 학회명으로 바로 찾기
+- **🔗 필터 주소 공유 · ⬇️ CSV** — 필터가 주소에 담겨(예: `conferences.html?grade=S&q=Vision`) 그대로 공유되고,
+  지금 보이는 학회 목록 전체를 CSV 로 저장할 수 있습니다.
+- **데이터 갱신일 표시** — 마감 데이터가 10일 넘게 갱신되지 않으면 화면에 경고가 나타납니다.
 - **📧 다가오는 마감 이메일 알림** — GitHub Actions가 매주 월요일 07:00(KST)에
   ⏳ 다가오는 마감(D-7 이내) 정보를 이메일로 발송. 발송 요일·시각, 수신자, 수신자별
   D-day는 웹페이지 **📧 이메일 발송관리** 메뉴에서 편집하고 GitHub Token으로 바로 커밋
@@ -90,7 +96,9 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 ├── scripts/
 │   ├── build_data.py                        # CSV → docs/assets/data.js 생성기
 │   ├── send_upcoming_email.py               # 다가오는 마감 이메일 발송
-│   └── precheck_deadlines.py                # 발송 전날 예상일 점검 이슈 생성
+│   ├── precheck_deadlines.py                # 발송 전날 예상일 점검 이슈 생성
+│   └── validate_site.py                     # 게시 전 데이터 검증 (자동 커밋 직전·CI)
+├── .github/scripts/                         # 워크플로 공용 스크립트 (커밋·푸시, 이슈 알림, 개최지 후보 PR)
 ├── docs/                                     # GitHub Pages 배포 폴더
 │   ├── index.html                            # 대시보드 페이지
 │   ├── dashboard.html · korea.html · …       # 메뉴별 페이지 20개 (index.html 에서 자동 생성)
@@ -99,6 +107,7 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 │   └── assets/
 │       ├── style.css                         # 스타일 (라이트/다크)
 │       ├── ics.js                            # 마감 일정 계산 · .ics 생성 (순수 함수)
+│       ├── share.js                          # 관심 학회 · 필터 주소 · CSV (순수 함수)
 │       ├── app.js                            # 차트·표·필터 로직 (vanilla JS)
 │       ├── email-admin.js                    # 📧 이메일 발송관리 (email.json 편집·커밋)
 │       └── data.js                           # 자동 생성 (window.KIISE_DATA)
@@ -108,13 +117,35 @@ S/A 등급 구성, 대분야(AI·CS)·소분야(16개)별 분포를 시각화하
 
 ## 🧪 테스트
 
-데이터 빌드·마감 투영·이메일 재시도 로직과 섹션 페이지 동기화(Python), `.ics` 생성(Node)에 대한
-단위 테스트가 있으며, `main` 푸시와 PR마다 GitHub Actions(`tests.yml`)가 자동으로 실행합니다.
+`main` 푸시와 PR마다, 그리고 매주 수요일에 GitHub Actions(`tests.yml`)가 자동으로 실행합니다.
 
 ```bash
 python3 -m unittest discover -s tests -v
-node --test tests/ics.test.js
+node --test tests/*.test.js
+python3 scripts/validate_site.py
 ```
+
+- `test_scheduled_scripts.py` — 예약 실행되는 스크립트를 저장소 사본에서 네트워크 없이 실제로 돌립니다. 마감 갱신은 날짜를 2년 뒤까지 옮겨 가며 확인
+- `test_workflows.py` — 실행 일정이 바뀌지 않았는지 확인하고, 커밋·푸시 충돌, Issues 꺼짐, PR 생성 실패 상황을 재현
+
+## 🤖 자동 실행 (GitHub Actions)
+
+| 워크플로 | 실행 시각 (KST) | 하는 일 |
+|---|---|---|
+| `update-deadlines.yml` | 매주 월 03:00 · 정정 파일 커밋 시 | 마감 달력 갱신 |
+| `upcoming-deadline-email.yml` | 매시 점검 (기본 발송: 월 07:00) | 마감 알림 메일 |
+| `deadline-precheck.yml` | 매일 09:17 · 15:17 · 21:17 | 발송 전날 예상일 점검 |
+| `korea-scan.yml` | 매주 화 05:00 | 한국·일본 개최 후보 스캔 |
+| `korea-monthly-check.yml` | 매월 2일 04:00 | 지난 학회 보관 · 점검 목록 |
+| `update-publications.yml` | 매월 2일 03:30 | 등재 논문수 갱신 |
+| `tests.yml` | 푸시 · PR · 매주 수 10:40 | 테스트 · 데이터 검증 · 자동 갱신이 멈췄는지 확인 |
+
+- **깨진 데이터는 게시되지 않습니다.** 데이터를 갱신하는 워크플로는 커밋 직전에 `validate_site.py` 로 형식 오류와
+  항목 급감(30% 초과)을 확인합니다. 실패하면 라이브 사이트는 직전 정상 상태로 남고 GitHub 가 실패 메일을 보냅니다.
+- **동시에 푸시해도 결과를 잃지 않습니다.** 그사이 `main` 이 바뀌면 다시 맞춰 최대 6회 푸시합니다. 같은 줄을 고쳐 충돌하면
+  덮어쓰지 않고 실패로 끝나므로, 해당 워크플로를 다시 실행하면 됩니다.
+- **Issues 가 꺼져 있으면** 점검 내용은 해당 실행의 *Summary* 에만 남습니다. 알림을 받으려면 *Settings → General → Features* 에서 켜세요.
+- Actions 버전은 Dependabot 이 매월 확인해 PR 로 제안합니다.
 
 ## 🚀 로컬 실행
 

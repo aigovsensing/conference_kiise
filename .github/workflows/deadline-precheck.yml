@@ -31,8 +31,11 @@ concurrency:
 jobs:
   precheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # 이벤트 시점이 아니라 실행 시점의 최신 커밋
 
       - name: Build the pre-check issue (if an email is due soon)
         env:
@@ -53,22 +56,8 @@ jobs:
             echo "Nothing to check."
             exit 0
           fi
-          TITLE="$(cat /tmp/precheck/title.txt)"
-          SLOT="$(cat /tmp/precheck/slot.txt)"
-          gh label create deadline-check --color FBCA04 \
-            --description "다음 마감 알림 메일의 예상일 사전 점검" --force
-
-          # 같은 회차 이슈가 이미 있으면(열림/닫힘 무관) 다시 만들지 않는다.
-          EXISTING=$(gh issue list --label deadline-check --state all --limit 100 \
-            --json number,title --jq ".[] | select(.title | contains(\"사전 점검 — ${SLOT}\")) | .number" | head -n1)
-          if [ -n "$EXISTING" ]; then
-            echo "Issue #$EXISTING already exists for $SLOT."
-          else
-            gh issue create --title "$TITLE" --label deadline-check --body-file /tmp/precheck/body.md
-          fi
-
-          # 이전 회차의 열린 점검 이슈는 닫는다.
-          for N in $(gh issue list --label deadline-check --state open --limit 100 \
-              --json number,title --jq ".[] | select(.title | contains(\"사전 점검 — ${SLOT}\") | not) | .number"); do
-            gh issue close "$N" --comment "다음 회차(${SLOT}) 점검 이슈가 만들어져 자동으로 닫습니다." || true
-          done
+          # 같은 회차는 한 번만 만들고, 이전 회차의 열린 이슈는 닫는다.
+          bash .github/scripts/notify-issue.sh --label deadline-check --color FBCA04 \
+            --desc "다음 마감 알림 메일의 예상일 사전 점검" \
+            --title "$(cat /tmp/precheck/title.txt)" --body /tmp/precheck/body.md \
+            --key "사전 점검 — $(cat /tmp/precheck/slot.txt)"

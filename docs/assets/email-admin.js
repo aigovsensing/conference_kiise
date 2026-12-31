@@ -208,6 +208,29 @@
     throw new Error(r ? `HTTP ${r.status}` : t("네트워크 오류", "Network error"));
   }
 
+  /** 📬 Result of the last delivery, recorded by GitHub Actions next to the settings file. */
+  async function loadDelivery() {
+    const box = $("#em-delivery");
+    let s;
+    try {
+      const g = gh();
+      s = JSON.parse((await fetchRemote(Object.assign(g, { path: g.path.replace(/[^/]*$/, "email_state.json") }))).text);
+    } catch (_) { box.hidden = true; return; }        // optional information: never blocks the page
+    if (!s || !s.last_run) { box.hidden = true; return; }
+    const bad = s.last_failed > 0 || !!s.last_error;
+    const from = s.address_source || {};
+    const when = String(s.last_run).slice(0, 16).replace("T", " ") + " KST";
+    box.className = "em-delivery" + (bad ? " err" : "");
+    box.textContent = (bad ? "⚠️ " : "📬 ") + t("마지막 발송 결과: ", "Last delivery: ") + when + " · " +
+      (s.last_mode === "force" ? t("수동", "manual") : t("예약", "scheduled")) + " · " +
+      t(`성공 ${s.last_sent || 0}명 · 실패 ${s.last_failed || 0}명`, `${s.last_sent || 0} sent · ${s.last_failed || 0} failed`) +
+      (s.last_error ? ` — ${s.last_error}` : "") +
+      (from.receivers ? " · " + t("수신자 출처: ", "recipients from: ") +
+        (from.receivers === "secret" ? "Secret EMAIL_TO" : "data/email.json") : "");
+    if (s.retry) box.textContent += " · " + t("자동 재시도 예정", "will retry automatically");
+    box.hidden = false;
+  }
+
   async function load(discardDraft = false) {
     const draft = !discardDraft && store.get(LS_DRAFT);
     if (draft && draft.cfg) {
@@ -724,9 +747,11 @@
     $("#em-reload").onclick = () => {
       if (isDirty() && !confirm(t("커밋되지 않은 변경사항을 버리고 저장소에서 다시 불러올까요?", "Discard uncommitted changes and reload from the repository?"))) return;
       load(true);
+      loadDelivery();
     };
     cfg = normalize({});
     load();
+    loadDelivery();
   }
 
   window.KIISE_EMAIL_ADMIN = { activate };

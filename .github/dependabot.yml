@@ -1,0 +1,10 @@
+# GitHub Actions(checkout 등)의 새 버전을 매월 확인해 PR 로 제안한다. PR 마다 Tests 가 실행된다.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

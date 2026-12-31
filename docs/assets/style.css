@@ -211,6 +211,26 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
 }
 .chip[aria-pressed="true"] { background: var(--cs); color: #fff; }
 
+/* ---------- favorites, list actions, data freshness ---------- */
+.fav-btn {
+  font: inherit; font-size: 1.05rem; line-height: 1; border: none; background: none; cursor: pointer;
+  padding: 4px 6px 4px 0; color: var(--muted); vertical-align: -1px;
+}
+.fav-btn[aria-pressed="true"] { color: #e8a600; }
+.fav-btn:hover { color: #e8a600; }
+.table-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.data-fresh { margin: 0 0 12px; font-size: .78rem; }
+.data-fresh.stale {
+  color: var(--text); font-weight: 600; padding: 8px 12px; border-radius: 9px;
+  background: color-mix(in srgb, #f4b400 16%, transparent); border: 1px solid color-mix(in srgb, #f4b400 45%, transparent);
+}
+.up-toolbar { flex-wrap: wrap; }
+#up-search {
+  flex: 1 1 200px; min-width: 160px; font: inherit; font-size: .86rem; padding: 8px 12px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+}
+@media (max-width: 640px) { .table-head { flex-wrap: wrap; } .table-actions { justify-content: flex-start; } }
+
 /* ---------- table ---------- */
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .85rem; }
@@ -511,7 +531,7 @@ tr.misc-row td { color: var(--text-2); }
 }
 
 /* ---------- paper submission deadline calendar ---------- */
-.cal-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.cal-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .cal-title { font-size: 1rem; font-weight: 700; margin: 0 4px; min-width: 110px; text-align: center; }
 .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
 .cal-dow span { text-align: center; font-size: .78rem; font-weight: 600; color: var(--text-2); padding: 4px 0; }
@@ -660,6 +680,11 @@ body.panel-open { overflow: hidden; }
 .em-status-text { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; min-width: 0; }
 .em-status-text .muted { font-size: .78rem; overflow-wrap: anywhere; }
 .em-status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.em-delivery {
+  margin: 0 0 16px; padding: 10px 14px; font-size: .84rem; border-radius: 10px; overflow-wrap: anywhere;
+  background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--ai);
+}
+.em-delivery.err { border-left-color: #d93025; }
 .em-form { display: flex; flex-direction: column; gap: 12px; }
 .em-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
 .em-label { font-size: .86rem; font-weight: 600; color: var(--text-2); }

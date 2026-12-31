@@ -38,6 +38,58 @@
   // KST 벽시계 값 (UTC getter 로 읽는다)
   const kstParts = (ms) => new Date(ms + 9 * 3600000);
 
+  /* ---------------- favorites (⭐ 관심 학회, this browser only) ---------------- */
+  const { parseFavs, favKey, readQuery, writeQuery, toCSV, daysSince } = window.KIISE_SHARE;
+  const LS_FAV = "kiise-fav";
+  let favs = parseFavs(localStorage.getItem(LS_FAV));
+  const onFavChange = [];      // re-render hooks of the list and the calendar
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function favBtn(abbr, misc) {
+    const key = favKey(abbr, misc), on = favs.has(key);
+    const label = esc(on ? T.favDel(abbr) : T.favAdd(abbr));
+    return `<button type="button" class="fav-btn" data-fav="${esc(key)}" aria-pressed="${on}" ` +
+      `title="${label}" aria-label="${label}">${on ? "★" : "☆"}</button>`;
+  }
+  function initFavs() {
+    // capture phase: the star sits inside rows that open the search panel when clicked
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".fav-btn");
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const key = b.dataset.fav;
+      if (favs.has(key)) favs.delete(key); else favs.add(key);
+      try { localStorage.setItem(LS_FAV, JSON.stringify([...favs].sort())); } catch (_) { /* this page only */ }
+      onFavChange.forEach((f) => f());
+      // the clicked button was re-rendered: keep keyboard focus on its replacement in the same list
+      const host = b.dataset.host && document.getElementById(b.dataset.host);
+      const again = host && [...host.querySelectorAll(".fav-btn")].find((x) => x.dataset.fav === key);
+      if (again) again.focus({ preventScroll: true });
+    }, true);
+    window.addEventListener("storage", (e) => {      // changed in another tab
+      if (e.key !== LS_FAV) return;
+      favs = parseFavs(e.newValue);
+      onFavChange.forEach((f) => f());
+    });
+  }
+  // toggle chip (on/off) used by the ⭐ and ✅ filters
+  function toggleChip(host, onToggle) {
+    const b = el("button", "chip");
+    b.type = "button";
+    b.onclick = () => onToggle();
+    host.appendChild(b);
+    return (label, pressed) => { b.textContent = label; b.setAttribute("aria-pressed", String(pressed)); };
+  }
+  function download(text, name, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   // conference identity for year-over-year diff: abbr sans parenthetical qualifier
   const confKey = (r) =>
     (r.abbr || r.name).replace(/\(.*?\)/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -249,10 +301,33 @@
   // Default: 가장 최근 연도, S 등급 우선 정렬, 페이지당 15개
   const state = { q: "", year: years.length ? years[years.length - 1] : "ALL",
                   major: "ALL", grade: "ALL", sub: "ALL",
-                  sortKey: "grade", sortDir: 1, page: 1, pageSize: 15 };
+                  fav: false, sortKey: "grade", sortDir: 1, page: 1, pageSize: 15 };
+  // filters carried by the page URL (conferences.html?grade=S&q=vision), so a filtered list can be shared
+  const LIST_DEFAULTS = { q: "", year: state.year, major: "ALL", grade: "ALL", sub: "ALL", fav: false };
+  const calState = { cat: "ALL", fav: false, sure: false, q: "" };     // calendar + upcoming list
+  const CAL_DEFAULTS = Object.assign({}, calState);
+  Object.assign(state, readQuery(location.search, {
+    q: "text", year: ["ALL", ...years], major: ["CS", "AI"], grade: ["S", "A", "M"],
+    sub: [...new Set(allRecords.map((r) => r.sub))], fav: "flag",
+  }));
+  // calendar filters use their own names, so a list link never filters the calendar and vice versa
+  const CAL_KEYS = { cat: "cal", fav: "calfav", sure: "calsure", q: "calq" };
+  const calQuery = (values) => Object.fromEntries(Object.entries(CAL_KEYS).map(([k, name]) => [name, values[k]]));
+  const calFromUrl = readQuery(location.search, { cal: ["S", "A", "M"], calfav: "flag", calsure: "flag", calq: "text" });
+  Object.entries(CAL_KEYS).forEach(([k, name]) => { if (name in calFromUrl) calState[k] = calFromUrl[name]; });
+  const listFilters = () => Object.fromEntries(Object.keys(LIST_DEFAULTS).map((k) => [k, state[k]]));
+
+  // write the filters of the visible view into the address bar (no new history entry)
+  function syncUrl() {
+    const shown = (id) => { const v = document.getElementById(id); return v && !v.hidden; };
+    let q = location.search;
+    q = writeQuery(q, shown("view-list") ? listFilters() : LIST_DEFAULTS, LIST_DEFAULTS);
+    q = writeQuery(q, calQuery(shown("view-calendar") ? calState : CAL_DEFAULTS), calQuery(CAL_DEFAULTS));
+    if (q !== location.search) history.replaceState(history.state, "", location.pathname + q + location.hash);
+  }
 
   // reset to first page whenever the result set changes, then re-render
-  function resetAndRender() { state.page = 1; renderTable(); }
+  function resetAndRender() { state.page = 1; renderTable(); syncUrl(); }
 
   function scoped() {
     return state.year === "ALL" ? allRecords : allRecords.filter((r) => r.year === state.year);
@@ -263,7 +338,7 @@
     const ys = $("#filter-year");
     ys.appendChild(new Option(years.length > 1 ? T.allYears : T.yearOpt(years[0]), "ALL"));
     if (years.length > 1) years.forEach((y) => ys.appendChild(new Option(T.yearOpt(y), y)));
-    ys.onchange = () => { state.year = ys.value; refresh(); };
+    ys.onchange = () => { state.year = ys.value; refresh(); syncUrl(); };
     ys.value = state.year;               // reflect the default (latest year)
     if (years.length <= 1) ys.disabled = true;
 
@@ -272,7 +347,7 @@
     [["ALL", T.all], ["CS", "CS"], ["AI", "AI"]].forEach(([v, label]) => {
       const b = el("button", "chip", label);
       b.dataset.val = v;
-      b.setAttribute("aria-pressed", v === "ALL");
+      b.setAttribute("aria-pressed", v === state.major);
       b.onclick = () => { state.major = v; setPressed(mg, v); resetAndRender(); };
       mg.appendChild(b);
     });
@@ -281,7 +356,7 @@
     [["ALL", T.all], ["S", T.sChip], ["A", T.aChip], ["M", T.mChip]].forEach(([v, label]) => {
       const b = el("button", "chip", label);
       b.dataset.val = v;
-      b.setAttribute("aria-pressed", v === "ALL");
+      b.setAttribute("aria-pressed", v === state.grade);
       b.onclick = () => { state.grade = v; setPressed(gg, v); resetAndRender(); };
       gg.appendChild(b);
     });
@@ -292,15 +367,43 @@
       const rec = allRecords.find((r) => r.sub === s);
       sel.appendChild(new Option(`${s} · ${rec.subName}`, s));
     });
+    sel.value = state.sub;
     sel.onchange = () => { state.sub = sel.value; resetAndRender(); };
     // page size
     const ps = $("#page-size");
     ps.onchange = () => { state.pageSize = parseInt(ps.value, 10) || 15; resetAndRender(); };
     // search
+    $("#search").value = state.q;
     $("#search").addEventListener("input", (e) => {
-      state.q = e.target.value.trim().toLowerCase();
+      state.q = e.target.value.trim();
       resetAndRender();
     });
+    // ⭐ favorites only
+    const setFavChip = toggleChip($("#filter-fav"), () => { state.fav = !state.fav; drawFav(); resetAndRender(); });
+    const drawFav = () => setFavChip(T.favChip(favs.size), state.fav);
+    drawFav();
+    onFavChange.push(() => { drawFav(); renderTable(); });
+    // reset · share · export
+    $("#filter-reset").onclick = () => {
+      Object.assign(state, LIST_DEFAULTS);
+      ys.value = state.year; sel.value = state.sub; $("#search").value = "";
+      setPressed(mg, "ALL"); setPressed(gg, "ALL"); drawFav();
+      refresh(); syncUrl();
+    };
+    $("#list-link").onclick = async (e) => {
+      const b = e.currentTarget, label = b.textContent;
+      syncUrl();
+      let ok = true;
+      try { await navigator.clipboard.writeText(location.href); } catch (_) { ok = false; }
+      b.textContent = ok ? T.linkCopied : T.linkFailed;
+      b.disabled = true;
+      setTimeout(() => { b.textContent = label; b.disabled = false; }, 1600);
+    };
+    $("#list-csv").onclick = () => {
+      const rows = filtered().sort(compare).map((r) =>
+        [r.no, r.year, r.major, r.sub, r.abbr, r.name, T.gradeShort(r.grade), r.note, r.url]);
+      download(toCSV([T.csvHead, ...rows]), `kiise-conferences-${state.year.toLowerCase()}.csv`, "text/csv;charset=utf-8");
+    };
     // sortable headers
     document.querySelectorAll("thead th[data-sort]").forEach((th) => {
       th.onclick = () => {
@@ -317,13 +420,15 @@
   }
 
   function filtered() {
+    const q = state.q.toLowerCase();
     return scoped().filter((r) => {
+      if (state.fav && !favs.has(favKey(r.abbr, isMisc(r)))) return false;
       if (state.major !== "ALL" && r.major !== state.major) return false;
       if (state.grade !== "ALL" && r.grade !== state.grade) return false;
       if (state.sub !== "ALL" && r.sub !== state.sub) return false;
-      if (state.q) {
+      if (q) {
         const hay = (r.abbr + " " + r.name + " " + r.subName).toLowerCase();
-        if (!hay.includes(state.q)) return false;
+        if (!hay.includes(q)) return false;
       }
       return true;
     });
@@ -361,13 +466,16 @@
         `<td class="no">${r.no}</td>` +
         `<td><span class="pill ${r.major.toLowerCase()}">${r.major}</span></td>` +
         `<td>${r.sub}</td>` +
-        `<td class="abbr"><b>${r.abbr}</b></td>` +
+        `<td class="abbr">${favBtn(r.abbr, isMisc(r))}<b>${r.abbr}</b></td>` +
         `<td class="name"><a href="#" class="conf-link" data-q="${confQuery(r)}" title="${T.confLinkTitle}">${r.name}</a>${site}</td>` +
         `<td><span class="pill grade-${r.grade.toLowerCase()}">${T.gradeShort(r.grade)}</span></td>` +
         `<td>${note}</td>`;
       tbody.appendChild(tr);
     });
+    tbody.querySelectorAll(".fav-btn").forEach((b) => { b.dataset.host = "conf-tbody"; });
     $("#empty-msg").hidden = total > 0;
+    $("#empty-msg").textContent = state.fav && !favs.size ? T.favEmpty : T.emptyMsg;
+    $("#filter-reset").hidden = Object.entries(listFilters()).every(([k, v]) => v === LIST_DEFAULTS[k]);
     $("#table-count").textContent = total;
     renderPagination(total, pages, start, pageRows.length);
   }
@@ -543,8 +651,9 @@
     const recOf = (it) => (it.cat === "misc" ? miscByAbbr : byAbbr).get(it.abbr);
     // 캘린더 분류 필터: 전체 / S / A / 기타
     const catOf = (it) => (it.cat === "misc" ? "M" : (recOf(it) || {}).grade || "");
-    let calCat = "ALL";
-    const visible = (it) => calCat === "ALL" || catOf(it) === calCat;
+    const isFav = (it) => favs.has(favKey(it.abbr, it.cat === "misc"));
+    const visible = (it) => (calState.cat === "ALL" || catOf(it) === calState.cat)
+      && (!calState.fav || isFav(it)) && (!calState.sure || isConfirmed(it));
 
     // group deadline items by date string
     const byDate = new Map();
@@ -553,21 +662,43 @@
       byDate.get(it.date).push(it);
     });
 
-    const cf = $("#cal-filter");
-    if (cf) {
+    // the same filters above the calendar and above the upcoming list, kept in sync
+    const redraw = () => {
+      drawFilters.forEach((f) => f());
+      render();
+      if (drawUpcoming) drawUpcoming();
+    };
+    const setFilter = (patch) => { Object.assign(calState, patch); redraw(); syncUrl(); };
+    const drawFilters = [];
+    onFavChange.push(redraw);
+    [["#cal-filter", "#cal-toggles"], ["#up-filter", "#up-toggles"]].forEach(([catSel, togSel]) => {
+      const cf = $(catSel), tg = $(togSel);
       [["ALL", T.all], ["S", T.sChip], ["A", T.aChip], ["M", T.mChip]].forEach(([v, label]) => {
         const b = el("button", "chip", label);
         b.type = "button";
         b.dataset.val = v;
-        b.setAttribute("aria-pressed", v === "ALL");
-        b.onclick = () => {
-          calCat = v; setPressed(cf, v);
-          render();
-          if (drawUpcoming) drawUpcoming();
-        };
+        b.onclick = () => setFilter({ cat: v });
         cf.appendChild(b);
       });
-    }
+      const setFav = toggleChip(tg, () => setFilter({ fav: !calState.fav }));
+      const setSure = toggleChip(tg, () => setFilter({ sure: !calState.sure }));
+      drawFilters.push(() => {
+        setPressed(cf, calState.cat);
+        setFav(T.favChip(favs.size), calState.fav);
+        setSure(T.sureChip, calState.sure);
+      });
+    });
+    drawFilters.forEach((f) => f());
+
+    // how fresh the data is; a warning when the weekly update has stopped
+    const age = daysSince(dl.updated, Date.now());
+    const sureN = count(dl.items, isConfirmed);
+    document.querySelectorAll(".data-fresh").forEach((n) => {
+      const stale = age === null || age > 10;
+      n.classList.toggle("stale", stale);
+      n.textContent = stale ? T.stale(dl.updated || "?", age === null ? "?" : age)
+        : T.fresh(dl.updated, sureN, dl.items.length - sureN);
+    });
 
     // stable per-conference chip color
     const PALETTE = ["#1a73e8", "#0b8457", "#8e24aa", "#e53935", "#f4511e", "#00897b",
@@ -600,7 +731,7 @@
         (byDate.get(ds) || []).filter(visible).forEach((it) => {
           const kindL = T.kind(it.kind);
           const misc = it.cat === "misc";
-          const btn = el("button", "cal-chip" + (misc ? " misc" : ""), `${it.abbr} ${it.edition} ${kindL}`);
+          const btn = el("button", "cal-chip" + (misc ? " misc" : ""), `${isFav(it) ? "★ " : ""}${it.abbr} ${it.edition} ${kindL}`);
           if (!misc) btn.style.background = chipColor(it.abbr);
           const rec = recOf(it);
           btn.title = (misc ? T.miscPrefix : "") + T.chipTitle(it.abbr, it.edition, kindL, ds,
@@ -623,15 +754,10 @@
     // 현재 분류 필터에 맞는 마감 일정을 .ics 로 내려받기 (구글·애플·아웃룩 캘린더 가져오기용)
     const icsBtn = $("#cal-ics");
     if (icsBtn) icsBtn.onclick = () => {
-      const text = window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() });
-      const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = calCat === "ALL" ? "kiise-deadlines.ics" : `kiise-deadlines-${calCat}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const name = ["kiise-deadlines", calState.cat === "ALL" ? "" : calState.cat,
+        calState.fav ? "favorites" : "", calState.sure ? "confirmed" : ""].filter(Boolean).join("-");
+      download(window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() }),
+        name + ".ics", "text/calendar;charset=utf-8");
     };
     render();
 
@@ -664,10 +790,21 @@
         return rows.length ? `<p class="up-pubs">${T.upPubs(rows, r.source || "DBLP")}</p>` : `<p class="up-pubs muted">${T.upPubsNone}</p>`;
       }
 
+      const upSearch = $("#up-search");
+      upSearch.value = calState.q;
+      upSearch.addEventListener("input", () => {
+        calState.q = upSearch.value.trim(); expanded = false; drawUpcoming(); syncUrl();
+      });
+      const matches = (it, q) => {
+        const rec = recOf(it);
+        return `${it.abbr} ${it.edition} ${rec ? rec.name + " " + rec.subName : ""}`.toLowerCase().includes(q);
+      };
+
       drawUpcoming = function () {
         upList.innerHTML = "";
+        const q = calState.q.toLowerCase();
         const now = Date.now();
-        const upcoming = allItems.filter((it) => it._t >= now && visible(it));
+        const upcoming = allItems.filter((it) => it._t >= now && visible(it) && (!q || matches(it, q)));
         upcoming.slice(0, expanded ? upcoming.length : LIMIT).forEach((it) => {
           const k = kstParts(it._t); // KST 기준 마감 일시
           const left = it._t - now;
@@ -693,7 +830,7 @@
               srcLine +
             `</div>` +
             `<div class="up-body">` +
-              `<div class="up-title"><b>${it.abbr} ${it.edition}</b>` +
+              `<div class="up-title">${favBtn(it.abbr, misc)}<b>${it.abbr} ${it.edition}</b>` +
                 (rec ? `<span class="up-badge">${rec.subName}</span>` +
                        `<span class="pill grade-${rec.grade.toLowerCase()}">${T.upGrade(rec.grade)}</span>` +
                        `<span class="pill ${rec.major.toLowerCase()}">${rec.major}</span>` : "") +
@@ -707,7 +844,8 @@
           li.onclick = () => searchFor(it);
           upList.appendChild(li);
         });
-        if (!upcoming.length) upList.appendChild(el("li", "empty", T.none));
+        upList.querySelectorAll(".fav-btn").forEach((b) => { b.dataset.host = "upcoming-list"; });
+        if (!upcoming.length) upList.appendChild(el("li", "empty", calState.fav && !favs.size ? T.favEmpty : T.none));
         moreBtn.hidden = upcoming.length <= LIMIT;
         moreBtn.textContent = expanded ? T.collapse : T.more(upcoming.length - LIMIT);
       };
@@ -896,7 +1034,8 @@
       event.preventDefault();
       const href = b.getAttribute("href");
       const url = href && new URL(href, location.href).href;
-      if (url && url !== location.href) history.pushState(null, "", url);
+      if (url && url !== location.origin + location.pathname) history.pushState(null, "", url);
+      syncUrl();
       if (pageOf.has(b.dataset.target)) setTitle(b.dataset.target);
       scrollToTarget(b.dataset.target, event.isTrusted);
       setActive(b.dataset.target);
@@ -981,12 +1120,13 @@
         });
       }
       setTitle(key);
+      syncUrl();
       return section;
     }
     tabs.forEach((tab) => tab.addEventListener("click", (event) => {
       event.preventDefault();
       const url = new URL(tab.getAttribute("href"), location.href).href;
-      if (url !== location.href) history.pushState(null, "", url);
+      if (url !== location.origin + location.pathname) history.pushState(null, "", url);
       route();
       window.scrollTo(0, 0);
     }));
@@ -1022,6 +1162,7 @@
       });
     }
     $("#search").placeholder = T.searchPh;
+    if (T.upSearchPh) { $("#up-search").placeholder = T.upSearchPh; $("#up-search").setAttribute("aria-label", T.upSearchPh.replace(/^\W+/, "")); }
   }
 
   /* ---------------- monthly deadline column chart (design ported from conference_field) ---------------- */
@@ -1185,6 +1326,7 @@
 
   /* ---------------- boot ---------------- */
   applyLang();
+  initFavs();
   buildFilters();
   initConfSearch();
   initCalendar();

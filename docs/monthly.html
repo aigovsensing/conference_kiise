@@ -10,7 +10,7 @@
   <title>월별 학회 현황 · KIISE 우수 SW 국제학술대회 대시보드</title>
   <link rel="canonical" href="https://aigovsensing.github.io/conference_kiise/monthly.html">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261207">
+  <link rel="stylesheet" href="assets/style.css?v=20261231">
   <script src="assets/site.js?v=20261204"></script>
 </head>
 <body>
@@ -184,7 +184,9 @@
         <button id="cal-today" class="btn ghost">오늘</button>
         <button id="cal-ics" class="btn ghost" title="현재 분류 필터의 마감 일정을 캘린더 앱에서 가져올 수 있는 .ics 파일로 저장">📅 ICS</button>
         <div class="filter-group cal-filter" id="cal-filter" role="group" aria-label="학회 분류 필터"></div>
+        <div class="filter-group" id="cal-toggles" role="group" aria-label="관심·확정 필터"></div>
       </div>
+      <p class="data-fresh muted" role="status"></p>
       <div class="cal-dow" aria-hidden="true">
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
@@ -197,6 +199,12 @@
         <h2 id="h-upcoming">다가오는 마감</h2>
         <p id="s-upcoming" class="card-sub">오늘 이후 예정된 초록·논문 마감 (S · A · 기타) — <strong>KST(한국 표준시)</strong> 기준 마감 시각과 남은 시간 표시. 시각 미확인 항목은 AoE 23:59 로 가정 · 직전 연도 일정 기반 <strong>예상일</strong></p>
       </div>
+      <div class="cal-toolbar up-toolbar">
+        <input type="search" id="up-search" placeholder="🔍 다가오는 마감 검색" aria-label="다가오는 마감 검색" autocomplete="off">
+        <div class="filter-group" id="up-filter" role="group" aria-label="학회 분류 필터"></div>
+        <div class="filter-group" id="up-toggles" role="group" aria-label="관심·확정 필터"></div>
+      </div>
+      <p class="data-fresh muted" role="status"></p>
       <ol id="upcoming-list" class="upcoming-list"></ol>
       <div class="upcoming-more-wrap">
         <button id="upcoming-more" class="btn ghost" hidden></button>
@@ -218,6 +226,11 @@
           <h2 id="h-table">학회 목록</h2>
           <p id="s-table" class="card-sub"><span id="table-count">216</span>개 학회 · 약칭 또는 학회명으로 검색</p>
         </div>
+        <div class="table-actions">
+          <button id="filter-reset" class="btn ghost" type="button" hidden>↺ 필터 초기화</button>
+          <button id="list-link" class="btn ghost" type="button" title="지금 필터가 담긴 주소를 복사">🔗 링크 복사</button>
+          <button id="list-csv" class="btn ghost" type="button" title="지금 필터에 맞는 학회 전체를 CSV 파일로 저장">⬇️ CSV</button>
+        </div>
       </div>
 
       <div class="filters">
@@ -226,6 +239,7 @@
         <input type="search" id="search" placeholder="🔍 약칭·학회명 검색 (예: CVPR, Security…)" autocomplete="off">
         <div class="filter-group" id="filter-major" role="group" aria-label="대분야 필터"></div>
         <div class="filter-group" id="filter-grade" role="group" aria-label="등급 필터"></div>
+        <div class="filter-group" id="filter-fav" role="group" aria-label="관심 학회 필터"></div>
         <select id="filter-sub" aria-label="소분야 필터"></select>
         <label class="page-size"><span id="pp-before">페이지당</span>
           <select id="page-size" aria-label="페이지당 학회 수">
@@ -299,6 +313,8 @@
         <h2 data-en="⏰ Schedule · D-day">⏰ 발송 일정 · D-day</h2>
         <p class="card-sub" data-en="GitHub Actions emails the <a href=&quot;upcoming.html&quot;>⏳ Upcoming Deadlines</a> digest on the schedule in <code>data/email.json</code> (default: every Monday 07:00 KST).">GitHub Actions가 <code>data/email.json</code>의 일정에 맞춰 <a href="upcoming.html">⏳ 다가오는 마감</a> 정보를 이메일로 발송합니다 (기본: 매주 월요일 07:00 KST).</p>
       </div>
+      <!-- Result of the last delivery, from data/email_state.json (written by GitHub Actions) -->
+      <p class="em-delivery" id="em-delivery" role="status" hidden></p>
       <div class="em-form">
         <div class="em-row">
           <span class="em-label" data-en="Auto-send">자동 발송</span>
@@ -456,13 +472,14 @@
   </aside>
 
   <script src="assets/data.js?v=20261021"></script>
-  <script src="assets/i18n.js?v=20261231b"></script>
+  <script src="assets/i18n.js?v=20261231c"></script>
   <script src="assets/deadlines.js?v=20261231"></script>
   <script src="assets/korea.js?v=20260727"></script>
   <script src="assets/publications.js?v=20261208"></script>
   <script src="assets/publication-chart.js?v=20261208b"></script>
-  <script src="assets/email-admin.js?v=20261231b"></script>
+  <script src="assets/email-admin.js?v=20261231c"></script>
   <script src="assets/ics.js?v=20261201"></script>
-  <script src="assets/app.js?v=20261208"></script>
+  <script src="assets/share.js?v=20261231"></script>
+  <script src="assets/app.js?v=20261231"></script>
 </body>
 </html>
