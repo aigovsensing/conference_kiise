@@ -132,7 +132,7 @@ node tests/browser/smoke.mjs      # Chrome 필요 (다른 위치면 CHROME=/path
 ```
 
 - `test_scheduled_scripts.py` — 예약 실행되는 스크립트를 저장소 사본에서 네트워크 없이 실제로 돌립니다. 마감 갱신은 날짜를 2년 뒤까지 옮겨 가며 확인
-- `browser/smoke.mjs` — 실제 Chrome 으로 모든 페이지를 한국어 데스크톱과 영어 다크 휴대폰 화면으로 열어 스크립트 오류, 없는 파일,
+- `browser/smoke.mjs` — 실제 Chrome 으로 모든 페이지를 한국어 데스크톱과 영어 다크 휴대폰 화면(390·360·320px)으로 열어 스크립트 오류, 없는 파일,
   가로 스크롤, 필터·정렬·ICS·CSV·구독 동작을 확인합니다. 인터넷에는 접속하지 않습니다
 - `test_workflows.py` — 실행 일정이 바뀌지 않았는지 확인하고, 커밋·푸시 충돌, Issues 꺼짐, PR 생성 실패 상황을 재현
 
@@ -208,6 +208,8 @@ ICME 12/5 → 12/30) 어긋날 수 있고, 시드(`data/deadlines.json`)의 `sta
 
 격년 학회는 `"every": 2` 를 함께 적습니다. 지난 회차의 항목은 다음 예상일의 기준이 되므로 지우지 않아도 됩니다.
 공식 사이트가 "잠정(tentative)"이라고 밝힌 날짜는 `"tentative": true` 를 적으면 날짜는 반영하되 계속 **예상**으로 표시합니다.
+나중에 확정되면 `tentative` 를 지우고 날짜를 고치거나, 확정 항목을 새로 추가하세요(잠정 항목은 자동으로 빠집니다).
+이미 반영된 항목의 `date` 를 다시 고치거나 항목을 지워도 됩니다. 고치면 옛 날짜가 바뀌고, 지우면 **예상**으로 돌아갑니다.
 `python3 scripts/update_deadlines.py` (또는 주간 Actions)가 해당 항목과 그 오래된 후속 예상일을 지우고,
 이 날짜를 **확정**으로 표시하며, 내년 예상일도 이 날짜에서 다시 계산합니다. 기타(참고용) 학회도 같은 파일을
 씁니다. 한 회차에 라운드가 여러 개(VLDB 등)면 바꿀 기존 날짜를 `"replaces": "2026-12-01"` 로 지정해야 하며,
@@ -289,7 +291,7 @@ GitHub Actions(`.github/workflows/upcoming-deadline-email.yml`)가 Gmail SMTP로
    | --- | --- |
    | `GMAIL_APP_PASSWORD` | Gmail [앱 비밀번호](https://myaccount.google.com/apppasswords) |
    | `SMTP_USER` | 발신 Gmail 주소 |
-   | `EMAIL_TO` | 수신자 목록. `a@example.com, b@example.com` 또는 `[{"email": "a@example.com", "name": "홍길동", "dday": 14}]` |
+   | `EMAIL_TO` | 수신자 목록. `a@example.com, b@example.com`(쉼표·세미콜론·줄바꿈으로 구분) 또는 `[{"email": "a@example.com", "name": "홍길동", "dday": 14}]` |
 2. **설정** — `data/email.json` (stock-alert 의 `data/email.json` 형식 + 일정/D-day 확장)
 
    ```json

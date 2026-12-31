@@ -681,6 +681,7 @@ tr.misc-row td { color: var(--text-2); }
   box-shadow: -12px 0 40px rgba(11,11,11,.18);
   transform: translateX(100%); transition: transform .3s cubic-bezier(.22,.61,.36,1);
 }
+.search-panel[hidden] { display: none; }   /* or its shadow and buttons stay at the screen edge */
 .search-panel.open { transform: translateX(0); }
 
 .search-panel-head {
@@ -788,3 +789,16 @@ body.panel-open { overflow: hidden; }
 
 .em-note.ok { border-left-color: var(--ai); }
 .em-note div + div { margin-top: 4px; }
+
+/* ---------- narrow phones (320–420px) ----------
+   Nothing may be wider than the screen, whatever font the device has: long selects shrink, chips and
+   badges wrap. Checked at 390, 360 and 320px by tests/browser/smoke.mjs. */
+.filters select, .publication-filters, .publication-filters label { max-width: 100%; min-width: 0; }
+.up-badge { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  .publication-filters label { width: 100%; }
+  .publication-filters select, .publication-filters label:last-child select { flex: 1; min-width: 0; width: 0; }
+  .year-summary, .filter-group { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
+  .up-badge { white-space: normal; }
+  .mi-kind { flex-shrink: 1; min-width: 0; }
+}

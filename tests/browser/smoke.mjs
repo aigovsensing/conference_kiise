@@ -12,6 +12,8 @@ const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../d
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".ics": "text/calendar" };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const problems = [];
+// GitHub 에서는 실패 이유를 실행 요약에도 남긴다(로그는 로그인해야 보인다)
+const fail = (text) => console.log(`FAIL  ${text}` + (process.env.GITHUB_ACTIONS ? `\n::error title=Browser check::${text.replace(/\s+/g, " ")}` : ""));
 
 /* ---------- local server ---------- */
 const server = http.createServer((req, res) => {
@@ -29,7 +31,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kiise-smoke-"));
 const chrome = spawn(process.env.CHROME || "google-chrome",
   ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--no-first-run",
-    "--disable-background-networking", "--disable-component-update",
+    "--disable-background-networking", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1200,1000", "about:blank"],
   // D-Bus 를 끄지 않으면 데스크톱 세션이 없는 서버에서 첫 페이지가 25초(버스 응답 대기) 늦게 열린다
   { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: "/dev/null" } });
@@ -41,8 +43,8 @@ function finish(code) {
   });
   if (!chrome.kill()) process.exit(code);
 }
-chrome.once("error", (e) => { console.error(`Chrome 을 실행하지 못했습니다: ${e.message}`); process.exit(1); });
-setTimeout(() => { console.error("FAIL  180초 안에 끝나지 않았습니다"); finish(1); }, 180000).unref();
+chrome.once("error", (e) => { fail(`Chrome 을 실행하지 못했습니다: ${e.message}`); process.exit(1); });
+setTimeout(() => { fail("180초 안에 끝나지 않았습니다"); finish(1); }, 180000).unref();
 
 const endpoint = await new Promise((resolve) => {
   let log = "";
@@ -120,7 +122,7 @@ async function check(name, expression, ok) {
     await wait(50);
   }
   failed++;
-  console.log(`FAIL  ${name}: ${JSON.stringify(got)}`);
+  fail(`${name}: ${JSON.stringify(got)}`);
 }
 const click = async (selector) => {
   const r = await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
@@ -142,10 +144,28 @@ for (const mode of ["ko", "en-dark-mobile"]) {
     await check(`${mode} ${page} 화면 하나`,
       `document.querySelectorAll("main > [id^=view-]:not([hidden])").length + "/" + document.querySelectorAll(".view-tabs .active").length`,
       (v) => v === "1/1");
+    await check(`${mode} ${page} 숨긴 요소`, `[...document.querySelectorAll("[hidden]")].filter((n) => getComputedStyle(n).display !== "none").map((n) => n.id || n.className)`,
+      (v) => v.length === 0);
     // 휴대폰 흉내에서는 innerWidth 가 내용만큼 늘어나므로 실제 화면 폭과 비교한다
     await check(`${mode} ${page} 가로 스크롤 없음`, `document.documentElement.scrollWidth - ${mode === "ko" ? "window.innerWidth" : 390}`, (v) => v <= 0);
   }
 }
+// 더 좁은 휴대폰(360·320px): 폭을 넘는 요소가 있으면 이름까지 알려 준다
+for (const lang of ["en", "ko"]) {
+  await evaluate(`localStorage.setItem("kiise-lang", "${lang}")`);
+  for (const page of ["conferences.html", "calendar.html", "upcoming.html", "dashboard.html", "korea.html", "email.html"]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+    await open(page);
+    for (const width of [360, 320]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: true });
+      await check(`${lang} ${width}px ${page} 가로 스크롤 없음`, `document.documentElement.scrollWidth <= ${width} ? "" :
+        [...document.querySelectorAll("main *, body > header *")].filter((n) => n.getBoundingClientRect().right > ${width} + 1)
+          .slice(0, 4).map((n) => n.tagName + "#" + n.id + "." + n.className).join(" ")`, (v) => v === "");
+    }
+  }
+}
+await evaluate(`localStorage.setItem("kiise-lang", "en")`);
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: true });
 for (const page of ["conferences.html", "calendar.html", "korea.html", "dashboard.html", "email.html"]) {
   await open(page);
   await check(`en ${page} 설명·이름표에 한국어 없음`, `[...document.querySelectorAll("[title], [aria-label]")]
@@ -167,6 +187,12 @@ await click("#conf-tbody .fav-btn");
 await check("관심 학회 저장", `JSON.parse(localStorage.getItem("kiise-fav")).length`, (v) => v === 1);
 await click("#list-csv");
 await check("목록 CSV", `window.__download + (window.__blob.size > 1000)`, (v) => /^kiise-conferences-.*\.csvtrue$/.test(v));
+
+// 학회 검색 패널: 열고 닫으면 완전히 사라지고, 누르던 자리로 키보드 위치가 돌아온다
+await evaluate(`window.__link = document.querySelector("#conf-tbody a.conf-link"); window.__link.focus(); window.__link.click()`);
+await check("검색 패널 열림", `document.querySelector("#search-panel").classList.contains("open") && document.activeElement.id === "search-panel-close"`, isTrue);
+await evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+await check("검색 패널 닫힘", `getComputedStyle(document.querySelector("#search-panel")).display === "none" && document.querySelector("#search-backdrop").hidden && document.activeElement === window.__link`, isTrue);
 
 // 약칭이 같은 두 학회(FSE)는 마감과 관심 표시를 나눠 갖지 않는다
 await evaluate("localStorage.clear()");
@@ -228,6 +254,6 @@ await open("email.html");
 await check("설정을 못 불러온 상태 표시", `document.querySelector("#em-status").className.includes("err") && !Object.keys(localStorage).some((k) => /draft/i.test(k))`, isTrue);
 await check("이메일 화면", `document.querySelector("#email-schedule-card").textContent.trim().length > 50`, isTrue);
 
-problems.forEach((p) => console.log(`FAIL  ${p}`));
+problems.forEach(fail);
 console.log(`${passed} passed, ${failed + problems.length} failed`);
 finish(failed + problems.length ? 1 : 0);

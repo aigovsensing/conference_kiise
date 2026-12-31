@@ -127,13 +127,16 @@
   // Bing serves without X-Frame-Options/frame-ancestors so it embeds in an
   // iframe without tripping bot detection (Google's igu=1 trick triggers
   // frequent reCAPTCHA challenges). The ↗ button still opens Google in a tab.
+  let searchOpener = null;                 // gets the keyboard focus back when the panel closes
   function openConfSearch(query, title) {
+    if (!document.body.classList.contains("panel-open")) searchOpener = document.activeElement;
     const panel = $("#search-panel"), backdrop = $("#search-backdrop");
     $("#search-panel-title").textContent = title;
     $("#search-panel-open").href = "https://www.google.com/search?q=" + query;
     $("#search-frame").src = "https://www.bing.com/search?q=" + query;
     backdrop.hidden = false; panel.hidden = false;
-    requestAnimationFrame(() => { backdrop.classList.add("open"); panel.classList.add("open"); });
+    void panel.offsetWidth;                // lay it out off-screen first, so that it slides in
+    backdrop.classList.add("open"); panel.classList.add("open");
     document.body.classList.add("panel-open");
     $("#search-panel-close").focus();
   }
@@ -141,12 +144,13 @@
     const panel = $("#search-panel"), backdrop = $("#search-backdrop");
     panel.classList.remove("open"); backdrop.classList.remove("open");
     document.body.classList.remove("panel-open");
-    const done = () => {
+    if (searchOpener && searchOpener.isConnected) searchOpener.focus();
+    searchOpener = null;
+    setTimeout(() => {                     // after the slide-out; no transition event comes if motion is off
+      if (panel.classList.contains("open")) return;   // opened again meanwhile
       panel.hidden = true; backdrop.hidden = true;
       $("#search-frame").src = "about:blank"; // stop the framed page
-      panel.removeEventListener("transitionend", done);
-    };
-    panel.addEventListener("transitionend", done);
+    }, 320);
   }
 
   /* ---------------- tooltip ---------------- */
