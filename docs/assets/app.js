@@ -44,8 +44,21 @@
   let favs = parseFavs(localStorage.getItem(LS_FAV));
   const onFavChange = [];      // re-render hooks of the list and the calendar
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function favBtn(abbr, misc) {
-    const key = favKey(abbr, misc), on = favs.has(key);
+  // Two different conferences in one survey may share an abbreviation (FSE: software engineering and
+  // Fast Software Encryption). Deadlines belong to the first one; the others get a key of their own.
+  const abbrOwner = new Map();
+  years.slice().reverse().forEach((y) => {
+    const seen = new Map();
+    allRecords.forEach((r) => {
+      if (r.year !== y || isMisc(r)) return;
+      if (!seen.has(r.abbr)) seen.set(r.abbr, r.sub);
+      else if (seen.get(r.abbr) !== r.sub && !abbrOwner.has(r.abbr)) abbrOwner.set(r.abbr, seen.get(r.abbr));
+    });
+  });
+  const recKey = (r) => favKey(r.abbr, isMisc(r)) +
+    (!isMisc(r) && abbrOwner.has(r.abbr) && abbrOwner.get(r.abbr) !== r.sub ? "#" + r.sub : "");
+  function favBtn(abbr, key) {
+    const on = favs.has(key);
     const label = esc(on ? T.favDel(abbr) : T.favAdd(abbr));
     return `<button type="button" class="fav-btn" data-fav="${esc(key)}" aria-pressed="${on}" ` +
       `title="${label}" aria-label="${label}">${on ? "★" : "☆"}</button>`;
@@ -306,14 +319,16 @@
   const LIST_DEFAULTS = { q: "", year: state.year, major: "ALL", grade: "ALL", sub: "ALL", fav: false };
   const calState = { cat: "ALL", sub: "ALL", fav: false, sure: false, q: "" };     // calendar + upcoming list
   const CAL_DEFAULTS = Object.assign({}, calState);
-  Object.assign(state, readQuery(location.search, {
+  const LIST_SPEC = {
     q: "text", year: ["ALL", ...years], major: ["CS", "AI"], grade: ["S", "A", "M"],
     sub: [...new Set(allRecords.map((r) => r.sub))], fav: "flag",
-  }));
+  };
+  Object.assign(state, readQuery(location.search, LIST_SPEC));
   // calendar filters use their own names, so a list link never filters the calendar and vice versa
   const CAL_KEYS = { cat: "cal", sub: "calsub", fav: "calfav", sure: "calsure", q: "calq" };
   const calQuery = (values) => Object.fromEntries(Object.entries(CAL_KEYS).map(([k, name]) => [name, values[k]]));
-  const calFromUrl = readQuery(location.search, { cal: ["S", "A", "M"], calsub: [...new Set(allRecords.map((r) => r.sub))], calfav: "flag", calsure: "flag", calq: "text" });
+  const CAL_SPEC = { cal: ["S", "A", "M"], calsub: [...new Set(allRecords.map((r) => r.sub))], calfav: "flag", calsure: "flag", calq: "text" };
+  const calFromUrl = readQuery(location.search, CAL_SPEC);
   Object.entries(CAL_KEYS).forEach(([k, name]) => { if (name in calFromUrl) calState[k] = calFromUrl[name]; });
   const listFilters = () => Object.fromEntries(Object.keys(LIST_DEFAULTS).map((k) => [k, state[k]]));
 
@@ -324,6 +339,20 @@
     q = writeQuery(q, shown("view-list") ? listFilters() : LIST_DEFAULTS, LIST_DEFAULTS);
     q = writeQuery(q, calQuery(shown("view-calendar") ? calState : CAL_DEFAULTS), calQuery(CAL_DEFAULTS));
     if (q !== location.search) history.replaceState(history.state, "", location.pathname + q + location.hash);
+  }
+
+  // back/forward: the address decides which filters the opened view has
+  const redrawFilters = {};                    // view -> redraw its controls and rows
+  function restoreFilters() {
+    const shown = (id) => { const v = document.getElementById(id); return v && !v.hidden; };
+    if (shown("view-list") && redrawFilters.list) {
+      Object.assign(state, LIST_DEFAULTS, readQuery(location.search, LIST_SPEC));
+      redrawFilters.list();
+    } else if (shown("view-calendar") && redrawFilters.calendar) {
+      const got = readQuery(location.search, CAL_SPEC);
+      Object.entries(CAL_KEYS).forEach(([k, name]) => { calState[k] = name in got ? got[name] : CAL_DEFAULTS[k]; });
+      redrawFilters.calendar();
+    }
   }
 
   // reset to first page whenever the result set changes, then re-render
@@ -386,9 +415,12 @@
     // reset · share · export
     $("#filter-reset").onclick = () => {
       Object.assign(state, LIST_DEFAULTS);
-      ys.value = state.year; sel.value = state.sub; $("#search").value = "";
-      setPressed(mg, "ALL"); setPressed(gg, "ALL"); drawFav();
-      refresh(); syncUrl();
+      redrawFilters.list(); syncUrl();
+    };
+    redrawFilters.list = () => {
+      ys.value = state.year; sel.value = state.sub; $("#search").value = state.q;
+      setPressed(mg, state.major); setPressed(gg, state.grade); drawFav();
+      refresh();
     };
     $("#list-link").onclick = async (e) => {
       const b = e.currentTarget, label = b.textContent;
@@ -421,22 +453,21 @@
       c.setAttribute("aria-pressed", c.dataset.val === val));
   }
 
-  // conference -> its earliest deadline still ahead (shown in the list)
-  const nextDeadline = new Map();
-  {
-    const now = Date.now();
-    ((window.KIISE_DEADLINES && window.KIISE_DEADLINES.items) || []).forEach((it) => {
-      const t = deadlineInstant(it), key = favKey(it.abbr, it.cat === "misc"), had = nextDeadline.get(key);
-      if (t >= now && (!had || t < had.t)) nextDeadline.set(key, { t, it });
-    });
-  }
-  const nextOf = (r) => nextDeadline.get(favKey(r.abbr, isMisc(r)));
+  // conference -> its deadlines in time order; the list shows the first one still ahead
+  const deadlinesOf = new Map();
+  ((window.KIISE_DEADLINES && window.KIISE_DEADLINES.items) || []).forEach((it) => {
+    const key = favKey(it.abbr, it.cat === "misc");
+    if (!deadlinesOf.has(key)) deadlinesOf.set(key, []);
+    deadlinesOf.get(key).push({ t: deadlineInstant(it), it });
+  });
+  deadlinesOf.forEach((list) => list.sort((a, b) => a.t - b.t));
+  const nextOf = (r) => { const now = Date.now(); return (deadlinesOf.get(recKey(r)) || []).find((n) => n.t >= now); };
   const deadlineCsv = (it) => [it.date, `${it.time || "23:59"} ${it.tz || "AoE"}`, T.kind(it.kind), isConfirmed(it) ? T.sureWord : T.estWord];
   const nextCsv = (r) => { const n = nextOf(r); return n ? deadlineCsv(n.it) : ["", "", "", ""]; };
   function nextCell(r) {
     const n = nextOf(r);
     if (!n) return `<span class="muted" title="${T.nextNone}">–</span>`;
-    const days = Math.floor((n.t - Date.now()) / 86400000);
+    const days = Math.max(0, Math.floor((n.t - Date.now()) / 86400000));
     return `<span class="nx-date">${n.it.date}</span> <span class="nx-dday${days <= 7 ? " near" : ""}">${days ? "D-" + days : "D-Day"}</span>` +
       `<span class="nx-kind">${T.kind(n.it.kind)} · ${isConfirmed(n.it) ? T.sureWord : T.estWord}</span>`;
   }
@@ -444,7 +475,7 @@
   function filtered() {
     const q = state.q.toLowerCase();
     return scoped().filter((r) => {
-      if (state.fav && !favs.has(favKey(r.abbr, isMisc(r)))) return false;
+      if (state.fav && !favs.has(recKey(r))) return false;
       if (state.major !== "ALL" && r.major !== state.major) return false;
       if (state.grade !== "ALL" && r.grade !== state.grade) return false;
       if (state.sub !== "ALL" && r.sub !== state.sub) return false;
@@ -496,7 +527,7 @@
         `<td class="no">${r.no}</td>` +
         `<td><span class="pill ${r.major.toLowerCase()}">${r.major}</span></td>` +
         `<td>${r.sub}</td>` +
-        `<td class="abbr">${favBtn(r.abbr, isMisc(r))}<b>${r.abbr}</b></td>` +
+        `<td class="abbr">${favBtn(r.abbr, recKey(r))}<b>${r.abbr}</b></td>` +
         `<td class="name"><a href="#" class="conf-link" data-q="${confQuery(r)}" title="${T.confLinkTitle}">${r.name}</a>${site}</td>` +
         `<td><span class="pill grade-${r.grade.toLowerCase()}">${T.gradeShort(r.grade)}</span></td>` +
         `<td class="next">${nextCell(r)}</td>` +
@@ -706,6 +737,11 @@
       .sort((a, b) => a[0].localeCompare(b[0]));
     if (!fields.some(([s]) => s === calState.sub)) calState.sub = "ALL";
     onFavChange.push(redraw);
+    redrawFilters.calendar = () => {
+      if (!fields.some(([s]) => s === calState.sub)) calState.sub = "ALL";
+      $("#up-search").value = calState.q;
+      redraw();
+    };
     [["#cal-filter", "#cal-toggles"], ["#up-filter", "#up-toggles"]].forEach(([catSel, togSel]) => {
       const cf = $(catSel), tg = $(togSel);
       [["ALL", T.all], ["S", T.sChip], ["A", T.aChip], ["M", T.mChip]].forEach(([v, label]) => {
@@ -816,7 +852,7 @@
     if (icsBtn) icsBtn.onclick = () => {
       const name = ["kiise-deadlines", calState.cat === "ALL" ? "" : calState.cat,
         calState.sub === "ALL" ? "" : calState.sub, calState.fav ? "favorites" : "", calState.sure ? "confirmed" : ""].filter(Boolean).join("-");
-      download(window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now() }),
+      download(window.KIISE_CAL.buildICS(dl.items.filter(visible), { now: Date.now(), text: T.ics }),
         name + ".ics", "text/calendar;charset=utf-8");
     };
 
@@ -926,6 +962,11 @@
       };
 
       drawUpcoming = function () {
+        // the list is rebuilt every minute: put keyboard focus back on the same star
+        const stars = () => [...upList.querySelectorAll(".fav-btn")];
+        const had = stars().indexOf(document.activeElement);
+        const key = had >= 0 ? document.activeElement.dataset.fav : "";
+        const nth = stars().slice(0, had + 1).filter((b) => b.dataset.fav === key).length - 1;
         upList.innerHTML = "";
         const now = Date.now();
         const upcoming = upcomingNow(now);
@@ -954,7 +995,7 @@
               srcLine +
             `</div>` +
             `<div class="up-body">` +
-              `<div class="up-title">${favBtn(it.abbr, misc)}<b>${it.abbr} ${it.edition}</b>` +
+              `<div class="up-title">${favBtn(it.abbr, favKey(it.abbr, misc))}<b>${it.abbr} ${it.edition}</b>` +
                 (rec ? `<span class="up-badge">${rec.subName}</span>` +
                        `<span class="pill grade-${rec.grade.toLowerCase()}">${T.upGrade(rec.grade)}</span>` +
                        `<span class="pill ${rec.major.toLowerCase()}">${rec.major}</span>` : "") +
@@ -969,6 +1010,11 @@
           upList.appendChild(li);
         });
         upList.querySelectorAll(".fav-btn").forEach((b) => { b.dataset.host = "upcoming-list"; });
+        if (had >= 0) {
+          const same = stars().filter((b) => b.dataset.fav === key);
+          const again = same[nth] || same[0] || stars()[0];
+          if (again) again.focus({ preventScroll: true });
+        }
         if (!upcoming.length) upList.appendChild(el("li", "empty", calState.fav && !favs.size ? T.favEmpty : T.none));
         moreBtn.hidden = upcoming.length <= LIMIT;
         moreBtn.textContent = expanded ? T.collapse : T.more(upcoming.length - LIMIT);
@@ -1007,8 +1053,7 @@
 
     function deadlineCell(it) {
       return (it.deadlines || []).map((d) => {
-        const dd = new Date(d.date + "T00:00:00");
-        const diff = Math.round((dd - today) / 86400000);
+        const diff = Math.floor((deadlineInstant(d) - Date.now()) / 86400000);   // AoE unless stated otherwise
         const badge = diff < 0
           ? `<span class="kr-dday past">${T.krClosed}</span>`
           : `<span class="kr-dday${diff <= 30 ? " near" : ""}">${diff === 0 ? "D-Day" : "D-" + diff}</span>`;
@@ -1204,7 +1249,11 @@
       nav.hidden = btns.every((b) => b.hidden);
     }
     syncVisibility();
-    sectionNavs.push({ syncVisibility });
+    sectionNavs.push({
+      syncVisibility,
+      has: (id) => btns.some((b) => b.dataset.target === id),
+      jump: (id) => { scrollToTarget(id, false); setActive(id); },
+    });
   }
 
   function initSectionNavs() {
@@ -1232,7 +1281,7 @@
     // open whatever the URL points at: a sub-menu page (major.html), a main menu
     // page (korea.html), or a legacy #section / #view hash, which is rewritten to
     // its page URL. Returns the section id, if any.
-    function route(initial = false) {
+    function route(initial = false, fromHistory = false) {
       const hash = location.hash.slice(1);
       let { section, view } = hash
         ? (document.getElementById(hash) ? { section: hash } : { view: hash })
@@ -1254,6 +1303,7 @@
         });
       }
       setTitle(key);
+      if (fromHistory) restoreFilters();
       syncUrl();
       return section;
     }
@@ -1269,14 +1319,15 @@
     // Scrolling is ours — the browser's restore would fight the view switch.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("popstate", () => {
-      const section = route();
+      const section = route(false, true);
       if (section) jumpToSection(section); else window.scrollTo(0, 0);
     });
     route(true);
   }
   function jumpToSection(id) {
-    const link = document.querySelector(`.section-nav [data-target="${window.CSS.escape(id)}"]`);
-    if (link) link.click();
+    // scroll only: the address is already right, so nothing may be added to the history
+    const nav = sectionNavs.find((n) => n.has(id));
+    if (nav) nav.jump(id);
   }
 
   /* ---------------- apply language to static markup ---------------- */
@@ -1289,6 +1340,10 @@
         localStorage.setItem("kiise-lang", LANG === "ko" ? "en" : "ko");
         location.reload();
       };
+    }
+    if (LANG === "en") {
+      [["title", "data-en-title"], ["aria-label", "data-en-aria"]].forEach(([attr, src]) =>
+        document.querySelectorAll(`[${src}]`).forEach((n) => n.setAttribute(attr, n.getAttribute(src))));
     }
     if (T.static) {
       Object.entries(T.static).forEach(([sel, html]) => {
@@ -1472,7 +1527,9 @@
   syncSectionNavs();   // month-card 등 렌더 후 최종 버튼 노출 상태 동기화
   // Re-apply a direct section URL after dynamic charts/lists have established
   // their final heights; otherwise content inserted above can shift the target.
+  const bootPath = location.pathname;
   window.setTimeout(() => {
+    if (location.pathname !== bootPath) return;       // the visitor has already moved on
     const id = location.hash.slice(1) || pathTarget().section || document.documentElement.dataset.section;
     if (id) jumpToSection(id);
   }, 150);

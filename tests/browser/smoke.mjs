@@ -80,7 +80,21 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: `
   const realFetch = window.fetch;
   window.fetch = (u, o) => /^https?:\\/\\/(?!127\\.0\\.0\\.1)/.test(String(u && u.url || u))
     ? Promise.resolve(new Response("{}", { status: 404 })) : realFetch(u, o);
-  HTMLAnchorElement.prototype.click = function () { if (this.download) window.__download = this.download; };
+  const realClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.download) window.__download = this.download; else realClick.call(this);
+  };
+  const realInterval = window.setInterval;            // 1분마다 도는 갱신을 점검에서 바로 부른다
+  window.__timers = [];
+  window.setInterval = (f, ms) => { window.__timers.push(f); return realInterval(f, ms); };
+  const shift = Number(localStorage.getItem("__shift")) || 0;       // 시계를 옮겨서 여는 점검용
+  if (shift) {
+    const RealDate = Date;
+    window.Date = class extends RealDate {
+      constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + shift); }
+      static now() { return RealDate.now() + shift; }
+    };
+  }
   const makeUrl = URL.createObjectURL;
   URL.createObjectURL = (b) => { window.__blob = b; return makeUrl.call(URL, b); };` });
 
@@ -132,6 +146,15 @@ for (const mode of ["ko", "en-dark-mobile"]) {
     await check(`${mode} ${page} 가로 스크롤 없음`, `document.documentElement.scrollWidth - ${mode === "ko" ? "window.innerWidth" : 390}`, (v) => v <= 0);
   }
 }
+for (const page of ["conferences.html", "calendar.html", "korea.html", "dashboard.html", "email.html"]) {
+  await open(page);
+  await check(`en ${page} 설명·이름표에 한국어 없음`, `[...document.querySelectorAll("[title], [aria-label]")]
+    .filter((n) => n.id !== "lang-toggle" && !n.closest("#korea-body"))
+    .flatMap((n) => [n.title, n.getAttribute("aria-label")]).filter((s) => /[가-힣]/.test(s || "")).slice(0, 5)`, (v) => v.length === 0);
+}
+await open("calendar.html");
+await click("#cal-ics");
+await check("영어 ICS 제목", `(async () => ((await window.__blob.text()).match(/^SUMMARY:.*$/gm) || []).filter((s) => /[가-힣]/.test(s)).length)()`, (v) => v === 0);
 await evaluate("localStorage.clear()");
 await send("Emulation.clearDeviceMetricsOverride");
 
@@ -145,6 +168,37 @@ await check("관심 학회 저장", `JSON.parse(localStorage.getItem("kiise-fav"
 await click("#list-csv");
 await check("목록 CSV", `window.__download + (window.__blob.size > 1000)`, (v) => /^kiise-conferences-.*\.csvtrue$/.test(v));
 
+// 약칭이 같은 두 학회(FSE)는 마감과 관심 표시를 나눠 갖지 않는다
+await evaluate("localStorage.clear()");
+await open("conferences.html?q=FSE");
+await click("#conf-tbody .fav-btn");
+await check("약칭이 같은 학회 구분", `(() => {
+  const rows = [...document.querySelectorAll("#conf-tbody tr")];
+  const of = (name) => rows.find((r) => r.textContent.includes(name));
+  const se = of("Foundations of Software Engineering"), enc = of("Fast Software Encryption");
+  return !enc.querySelector(".nx-date") && document.querySelectorAll('#conf-tbody .fav-btn[aria-pressed="true"]').length === 1 && !!se;
+})()`, isTrue);
+// 다른 화면에서 새로고침한 뒤 뒤로 가도 주소에 담긴 필터가 살아난다
+await open("conferences.html?grade=S&q=vision");
+const before = await evaluate(`document.querySelector("#table-count").textContent`);
+await click('.view-tabs [data-view="calendar"]');
+await evaluate("window.__old = 1; location.reload()");
+await check("새로고침", "!window.__old && document.readyState === 'complete'", isTrue);
+await evaluate("history.back()");
+await check("뒤로 가기 후 필터", `[location.search, document.querySelector("#table-count").textContent, document.querySelector("#search").value].join("|")`,
+  (v) => v === `?grade=S&q=vision|${before}|vision`);
+// 섹션 주소로 열면 방문 기록이 늘지 않는다
+await open("removed.html");
+const visits = await evaluate("history.length");
+await wait(400);
+await check("섹션 이동은 기록을 남기지 않음", "history.length", (v) => v === visits);
+// 마감이 지나도록 목록을 열어 두어도 지난 마감이 남지 않는다
+await evaluate(`localStorage.setItem("__shift", String(40 * 86400000))`);
+await open("conferences.html");
+await click('#conf-table th[data-sort="next"]');
+await check("40일 뒤 목록의 다음 마감", `[...document.querySelectorAll("#conf-tbody .nx-dday")].every((x) => /^D-(\\d+|Day)$/.test(x.textContent))`, isTrue);
+await evaluate("localStorage.clear()");
+
 // 3) 달력·다가오는 마감: 일정이 그려지고 필터·내보내기가 된다
 await open("calendar.html");
 await check("다가오는 마감 표시", `document.querySelectorAll("#upcoming-list .up-item").length > 5`, isTrue);
@@ -155,8 +209,23 @@ await check("S 필터", `location.search === "?cal=S" && [...document.querySelec
 await click("#cal-sub");
 await check("구독 주소", `(async () => { const u = document.querySelector("#cal-sub-url").value; const t = await (await fetch(u)).text(); return u.endsWith("/ics/s.ics") && t.startsWith("BEGIN:VCALENDAR"); })()`, isTrue);
 
-// 4) 이메일 관리: GitHub 에 연결되지 않아도 화면이 깨지지 않는다
+// 1분마다 목록을 다시 그려도 키보드 위치를 잃지 않는다
+await open("upcoming.html");
+await evaluate(`document.querySelectorAll("#upcoming-list .fav-btn")[2].focus(); window.__timers.forEach((f) => f())`);
+await check("다시 그린 뒤 포커스", `[...document.querySelectorAll("#upcoming-list .fav-btn")].indexOf(document.activeElement)`, (v) => v === 2);
+// 한국·일본 개최: AoE 마감은 한국 시간 다음 날 저녁까지 열려 있다
+await open("korea.html");
+const aoe = await evaluate(`(() => { const d = KIISE_KOREA.items.flatMap((i) => i.deadlines || []).find((x) => !x.tz && !x.time); return d ? d.date : ""; })()`);
+if (aoe) {
+  await evaluate(`localStorage.setItem("__shift", String(Date.parse("${aoe}T00:00:00Z") + 25 * 3600000 - Date.now()))`);
+  await open("korea.html");
+  await check("AoE 마감 당일", `[...document.querySelectorAll(".kr-dl")].filter((n) => n.textContent.includes("${aoe.replace(/-/g, ".")}")).every((n) => n.textContent.includes("D-Day"))`, isTrue);
+  await evaluate("localStorage.clear()");
+}
+
+// 4) 이메일 관리: GitHub 에 연결되지 않아도 화면이 깨지지 않고, 기본값을 "수정한 설정"으로 저장하지 않는다
 await open("email.html");
+await check("설정을 못 불러온 상태 표시", `document.querySelector("#em-status").className.includes("err") && !Object.keys(localStorage).some((k) => /draft/i.test(k))`, isTrue);
 await check("이메일 화면", `document.querySelector("#email-schedule-card").textContent.trim().length > 50`, isTrue);
 
 problems.forEach((p) => console.log(`FAIL  ${p}`));

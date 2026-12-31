@@ -17,7 +17,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="brand">
-        <a class="brand-mark" href="index.html" title="대시보드 홈으로" aria-label="대시보드 홈으로">🎓</a>
+        <a class="brand-mark" href="index.html" title="대시보드 홈으로" data-en-title="Dashboard home" aria-label="대시보드 홈으로" data-en-aria="Dashboard home">🎓</a>
         <div>
           <h1 id="site-title">KIISE 우수 SW 국제학술대회 대시보드</h1>
           <p class="tagline">한국정보과학회(KIISE) 선정 · <strong id="tag-year">2024년</strong> 우수 국제학술대회 목록 — <span id="tag-count">216</span>개 학회<span id="tag-misc"></span> <span class="muted">(연도 선택 가능)</span></p>
@@ -26,7 +26,7 @@
       <div class="header-actions">
         <a id="kiise-link" class="btn ghost" href="https://www.kiise.or.kr/academy/main/getContent.fa?content_no=86&MENU_ID=130500" target="_blank" rel="noopener">KIISE 공식 안내 ↗</a>
         <button id="lang-toggle" class="btn ghost" title="Language / 언어">EN</button>
-        <button id="theme-toggle" class="btn ghost icon" title="라이트/다크 전환" aria-label="테마 전환">🌓</button>
+        <button id="theme-toggle" class="btn ghost icon" title="라이트/다크 전환" data-en-title="Switch light/dark" aria-label="테마 전환" data-en-aria="Switch theme">🌓</button>
       </div>
     </div>
   </header>
@@ -35,7 +35,7 @@
     <!-- View menu. Every tab and every section-nav entry below has its own page
          URL (dashboard.html, major.html …), generated from this file by
          scripts/build_section_pages.py — re-run it after editing index.html. -->
-    <nav class="view-tabs" aria-label="화면 선택">
+    <nav class="view-tabs" aria-label="화면 선택" data-en-aria="Views">
       <a href="dashboard.html" data-view="dashboard" class="active">📊 대시보드</a>
       <a href="korea.html" data-view="korea">🌏 개최지별(한국/일본)</a>
       <a href="calendar.html" data-view="calendar">📅 달력</a>
@@ -45,7 +45,7 @@
 
     <div id="view-dashboard">
     <!-- Quick-jump sub-navigation: jump straight to a dashboard section -->
-    <nav class="section-nav" aria-label="대시보드 섹션 바로가기">
+    <nav class="section-nav" aria-label="대시보드 섹션 바로가기" data-en-aria="Dashboard sections">
       <a href="major.html" data-target="major-card">📊 대분야별 등급 분포</a>
       <a href="grade.html" data-target="grade-card">🍩 등급 구성</a>
       <a class="active" href="subfield.html" data-target="sub-card">📶 소분야별 학회 수</a>
@@ -55,7 +55,7 @@
     </nav>
 
     <!-- Summary tiles -->
-    <section class="tiles" id="tiles" aria-label="요약 통계"></section>
+    <section class="tiles" id="tiles" aria-label="요약 통계" data-en-aria="Summary"></section>
 
     <!-- Charts -->
     <section class="grid-2">
@@ -93,13 +93,13 @@
           <h2>연도별 학회 논문 출판 현황</h2>
           <p class="card-sub">학회별 출판·등재 논문 수 비교 · 분야를 선택하면 요약 통계는 해당 분야로 좁혀지고, 히트맵과 상위 10개 순위는 전체 분야 비교 맥락을 유지하며 선택 분야를 강조합니다.</p>
         </div>
-        <div class="publication-filters" aria-label="논문 출판 현황 필터">
-          <label>연도 <select id="publication-year"></select></label>
-          <label>연구 분야 강조 <select id="publication-field"></select></label>
+        <div class="publication-filters" aria-label="논문 출판 현황 필터" data-en-aria="Publication filters">
+          <label><span id="pub-l-year">연도</span> <select id="publication-year"></select></label>
+          <label><span id="pub-l-field">연구 분야 강조</span> <select id="publication-field"></select></label>
         </div>
       </div>
       <div class="publication-notice" id="publication-source" role="note"></div>
-      <div class="publication-stats" id="publication-stats" aria-label="논문 출판 요약"></div>
+      <div class="publication-stats" id="publication-stats" aria-label="논문 출판 요약" data-en-aria="Publication summary"></div>
       <div class="publication-grid">
         <section class="publication-panel" aria-labelledby="publication-heat-title">
           <h3 id="publication-heat-title">학회별 연도 추이</h3>
@@ -147,7 +147,7 @@
 
     <div id="view-korea" hidden>
     <!-- Quick-jump sub-navigation: jump straight to a country section -->
-    <nav class="section-nav" aria-label="개최지 섹션 바로가기">
+    <nav class="section-nav" aria-label="개최지 섹션 바로가기" data-en-aria="Venue sections">
       <a class="active" href="hosted-korea.html" data-target="kr-country-KR">🇰🇷 한국 개최 학회 현황</a>
       <a href="hosted-japan.html" data-target="kr-country-JP">🇯🇵 일본 개최 학회 현황</a>
     </nav>
@@ -166,7 +166,7 @@
 
     <div id="view-calendar" hidden>
     <!-- Quick-jump sub-navigation: jump straight to a calendar section -->
-    <nav class="section-nav" aria-label="캘린더 섹션 바로가기">
+    <nav class="section-nav" aria-label="캘린더 섹션 바로가기" data-en-aria="Calendar sections">
       <a class="active" href="deadlines.html" data-target="deadline-card">📅 논문 제출 마감 캘린더</a>
       <a href="upcoming.html" data-target="upcoming-card">⏳ 다가오는 마감</a>
     </nav>
@@ -178,14 +178,14 @@
         <p id="s-deadline" class="card-sub">KIISE 최우수(S)·우수(A) 학회와 기타(참고용) 학회의 초록·논문 마감 일정 — 옅은 색은 지난 일정으로 추정한 <strong>예상일</strong>입니다. 제출 전에는 반드시 공식 홈페이지에서 확인하세요.</p>
       </div>
       <div class="cal-toolbar">
-        <button id="cal-prev" class="btn ghost icon" title="이전 달" aria-label="이전 달">‹</button>
+        <button id="cal-prev" class="btn ghost icon" title="이전 달" data-en-title="Previous month" aria-label="이전 달" data-en-aria="Previous month">‹</button>
         <h3 id="cal-title" class="cal-title" aria-live="polite"></h3>
-        <button id="cal-next" class="btn ghost icon" title="다음 달" aria-label="다음 달">›</button>
+        <button id="cal-next" class="btn ghost icon" title="다음 달" data-en-title="Next month" aria-label="다음 달" data-en-aria="Next month">›</button>
         <button id="cal-today" class="btn ghost">오늘</button>
-        <button id="cal-ics" class="btn ghost" title="현재 분류 필터의 마감 일정을 캘린더 앱에서 가져올 수 있는 .ics 파일로 저장">📅 ICS</button>
-        <button id="cal-sub" class="btn ghost" aria-expanded="false" aria-controls="cal-sub-panel" title="캘린더 앱에 주소를 등록하면 마감일이 바뀔 때 자동으로 반영됩니다">🔔 구독</button>
-        <div class="filter-group cal-filter" id="cal-filter" role="group" aria-label="학회 분류 필터"></div>
-        <div class="filter-group" id="cal-toggles" role="group" aria-label="관심·확정 필터"></div>
+        <button id="cal-ics" class="btn ghost" title="현재 분류 필터의 마감 일정을 캘린더 앱에서 가져올 수 있는 .ics 파일로 저장" data-en-title="Save the deadlines shown now as an .ics file for your calendar app">📅 ICS</button>
+        <button id="cal-sub" class="btn ghost" aria-expanded="false" aria-controls="cal-sub-panel" title="캘린더 앱에 주소를 등록하면 마감일이 바뀔 때 자동으로 반영됩니다" data-en-title="Add the address to your calendar app and deadline changes appear automatically">🔔 구독</button>
+        <div class="filter-group cal-filter" id="cal-filter" role="group" aria-label="학회 분류 필터" data-en-aria="Category filter"></div>
+        <div class="filter-group" id="cal-toggles" role="group" aria-label="관심·확정 필터" data-en-aria="Favorites and confirmed filter"></div>
       </div>
       <div id="cal-sub-panel" class="sub-panel" hidden>
         <p id="cal-sub-text"></p>
@@ -194,7 +194,7 @@
           <a id="cal-sub-app" class="btn ghost">캘린더 앱에서 열기</a>
           <button id="cal-sub-copy" class="btn ghost" type="button">🔗 주소 복사</button>
         </div>
-        <input id="cal-sub-url" type="text" readonly aria-label="구독 주소">
+        <input id="cal-sub-url" type="text" readonly aria-label="구독 주소" data-en-aria="Subscription address">
       </div>
       <p class="data-fresh muted" role="status"></p>
       <div class="cal-dow" aria-hidden="true">
@@ -213,9 +213,9 @@
       </div>
       <div class="cal-toolbar up-toolbar">
         <input type="search" id="up-search" placeholder="🔍 다가오는 마감 검색" aria-label="다가오는 마감 검색" autocomplete="off">
-        <div class="filter-group" id="up-filter" role="group" aria-label="학회 분류 필터"></div>
-        <div class="filter-group" id="up-toggles" role="group" aria-label="관심·확정 필터"></div>
-        <button id="up-csv" class="btn ghost" type="button" title="지금 필터에 맞는 다가오는 마감 전체를 CSV 파일로 저장">⬇️ CSV</button>
+        <div class="filter-group" id="up-filter" role="group" aria-label="학회 분류 필터" data-en-aria="Category filter"></div>
+        <div class="filter-group" id="up-toggles" role="group" aria-label="관심·확정 필터" data-en-aria="Favorites and confirmed filter"></div>
+        <button id="up-csv" class="btn ghost" type="button" title="지금 필터에 맞는 다가오는 마감 전체를 CSV 파일로 저장" data-en-title="Save all upcoming deadlines matching the filters as CSV">⬇️ CSV</button>
       </div>
       <p class="data-fresh muted" role="status"></p>
       <details id="up-changes" class="up-changes" hidden>
@@ -231,7 +231,7 @@
 
     <div id="view-list" hidden>
     <!-- Quick-jump sub-navigation: jump straight to a list section -->
-    <nav class="section-nav" aria-label="목록 섹션 바로가기">
+    <nav class="section-nav" aria-label="목록 섹션 바로가기" data-en-aria="List sections">
       <a class="active" href="conferences.html" data-target="list-card">📋 학회 목록</a>
       <a href="removed.html" data-target="deleted-card">🗑️ 제외(삭제)된 학회</a>
     </nav>
@@ -245,21 +245,21 @@
         </div>
         <div class="table-actions">
           <button id="filter-reset" class="btn ghost" type="button" hidden>↺ 필터 초기화</button>
-          <button id="list-link" class="btn ghost" type="button" title="지금 필터가 담긴 주소를 복사">🔗 링크 복사</button>
-          <button id="list-csv" class="btn ghost" type="button" title="지금 필터에 맞는 학회 전체를 CSV 파일로 저장">⬇️ CSV</button>
+          <button id="list-link" class="btn ghost" type="button" title="지금 필터가 담긴 주소를 복사" data-en-title="Copy the address with the current filters">🔗 링크 복사</button>
+          <button id="list-csv" class="btn ghost" type="button" title="지금 필터에 맞는 학회 전체를 CSV 파일로 저장" data-en-title="Save all conferences matching the filters as CSV">⬇️ CSV</button>
         </div>
       </div>
 
       <div class="filters">
-        <select id="filter-year" aria-label="연도 필터"></select>
+        <select id="filter-year" aria-label="연도 필터" data-en-aria="Year filter"></select>
         <span id="year-summary" class="year-summary" aria-live="polite"></span>
         <input type="search" id="search" placeholder="🔍 약칭·학회명 검색 (예: CVPR, Security…)" autocomplete="off">
-        <div class="filter-group" id="filter-major" role="group" aria-label="대분야 필터"></div>
-        <div class="filter-group" id="filter-grade" role="group" aria-label="등급 필터"></div>
-        <div class="filter-group" id="filter-fav" role="group" aria-label="관심 학회 필터"></div>
-        <select id="filter-sub" aria-label="소분야 필터"></select>
+        <div class="filter-group" id="filter-major" role="group" aria-label="대분야 필터" data-en-aria="Field filter"></div>
+        <div class="filter-group" id="filter-grade" role="group" aria-label="등급 필터" data-en-aria="Grade filter"></div>
+        <div class="filter-group" id="filter-fav" role="group" aria-label="관심 학회 필터" data-en-aria="Favorites filter"></div>
+        <select id="filter-sub" aria-label="소분야 필터" data-en-aria="Subfield filter"></select>
         <label class="page-size"><span id="pp-before">페이지당</span>
-          <select id="page-size" aria-label="페이지당 학회 수">
+          <select id="page-size" aria-label="페이지당 학회 수" data-en-aria="Conferences per page">
             <option value="5">5</option>
             <option value="10">10</option>
             <option value="15" selected>15</option>
@@ -291,7 +291,7 @@
         <p id="empty-msg" class="empty" hidden>조건에 맞는 학회가 없습니다.</p>
       </div>
 
-      <nav class="pagination" id="pagination" aria-label="페이지 이동"></nav>
+      <nav class="pagination" id="pagination" aria-label="페이지 이동" data-en-aria="Pagination"></nav>
     </section>
 
     <details class="card deleted-note" id="deleted-card">
@@ -478,26 +478,26 @@
       </div>
       <div class="search-panel-actions">
         <a id="search-panel-open" class="btn ghost icon" href="#" target="_blank"
-           rel="noopener" title="Google에서 새 탭으로 열기" aria-label="Google에서 새 탭으로 열기">↗</a>
-        <button id="search-panel-close" class="btn ghost icon" title="닫기"
-                aria-label="패널 닫기">✕</button>
+           rel="noopener" title="Google에서 새 탭으로 열기" data-en-title="Open in Google in a new tab" aria-label="Google에서 새 탭으로 열기" data-en-aria="Open in Google in a new tab">↗</a>
+        <button id="search-panel-close" class="btn ghost icon" title="닫기" data-en-title="Close"
+                aria-label="패널 닫기" data-en-aria="Close panel">✕</button>
       </div>
     </header>
     <div class="search-panel-body">
-      <iframe id="search-frame" title="웹 검색 결과" loading="lazy"
+      <iframe id="search-frame" title="웹 검색 결과" data-en-title="Web search results" loading="lazy"
               referrerpolicy="no-referrer"></iframe>
     </div>
   </aside>
 
   <script src="assets/data.js?v=d2f4ee3714"></script>
-  <script src="assets/i18n.js?v=673daf3b72"></script>
+  <script src="assets/i18n.js?v=a521811661"></script>
   <script src="assets/deadlines.js?v=20261231"></script>
   <script src="assets/korea.js?v=20260727"></script>
   <script src="assets/publications.js?v=20261208"></script>
-  <script src="assets/publication-chart.js?v=a9a6e16579"></script>
-  <script src="assets/email-admin.js?v=0c2d8e7315"></script>
-  <script src="assets/ics.js?v=ea7e053d3e"></script>
+  <script src="assets/publication-chart.js?v=aa7770d38c"></script>
+  <script src="assets/email-admin.js?v=fc03f91592"></script>
+  <script src="assets/ics.js?v=64a75ea6e7"></script>
   <script src="assets/share.js?v=f207bd86d6"></script>
-  <script src="assets/app.js?v=2ed9402f00"></script>
+  <script src="assets/app.js?v=9e489b0a49"></script>
 </body>
 </html>

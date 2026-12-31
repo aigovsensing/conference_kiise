@@ -132,7 +132,8 @@
     out.smtp_port = parseInt(out.smtp_port, 10) || 587;
     return JSON.stringify(out, null, 2) + "\n";
   }
-  const isDirty = () => cfg && serialize(cfg) !== baseline;
+  // baseline null = the repository settings were never read: what is shown are defaults, not edits
+  const isDirty = () => cfg && baseline != null && serialize(cfg) !== baseline;
   const usesSecret = (raw) => !((raw && raw.receivers) || []).length;
   const canonical = (text) => {
     try { const raw = JSON.parse(text); return serialize(normalize(raw), usesSecret(raw)); } catch (_) { return text; }
@@ -233,7 +234,7 @@
 
   async function load(discardDraft = false) {
     const draft = !discardDraft && store.get(LS_DRAFT);
-    if (draft && draft.cfg) {
+    if (draft && draft.cfg && draft.baseline != null) {
       secretMode = usesSecret(draft.cfg);
       cfg = normalize(draft.cfg);
       if (secretMode) cfg.receivers = localRecipients();
@@ -616,9 +617,13 @@
           toast(t("저장소의 수신자 보관 방식이 바뀌었습니다 — 🔄 불러오기 후 다시 편집하세요.", "The repository now stores recipients differently — 🔄 Reload, then edit again."), 7000);
           return;
         }
+        if (baseline == null) {              // loading failed earlier: never replace real settings with defaults
+          toast(t("저장소 설정을 아직 불러오지 못했습니다 — 🔄 불러오기 후 다시 편집하세요.", "The repository settings have not been loaded yet — 🔄 Reload, then edit again."), 7000);
+          return;
+        }
         const remote = canonical(remoteText);
         if (remote === text) { baseline = text; changed(); toast(t("변경사항이 없습니다 — 이미 저장소와 같습니다.", "No changes — already identical to the repository.")); return; }
-        if (baseline != null && remote !== baseline &&
+        if (remote !== baseline &&
             !confirm(t("불러온 이후 저장소의 email.json이 다른 곳에서 변경되었습니다.\n덮어쓸까요?", "email.json in the repository was changed elsewhere since you loaded it.\nOverwrite it?"))) return;
       } else if (cur.status !== 404) {
         const err = await cur.json().catch(() => ({}));

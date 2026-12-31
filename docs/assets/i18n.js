@@ -166,6 +166,13 @@ window.KIISE_I18N = {
     sureWord: "Confirmed", estWord: "Est.", nextNone: "No deadline on record", fieldFilter: "Subfield filter",
     monthEmpty: "No matching deadlines this month.", goMonth: (m) => `Go to ${m} →`,
     upSearchPh: "🔍 Search upcoming deadlines",
+    ics: {
+      calName: "KIISE conference deadlines", misc: "Other",
+      summary(it, estimate) { return `${estimate ? "[Est.] " : ""}${it.abbr} ${it.edition} ${window.KIISE_I18N.en.kind(it.kind)} deadline`; },
+      status: (estimate) => (estimate ? "Estimated from past cycles. Please confirm on the official website." : "Confirmed deadline."),
+      original: (when) => `Original deadline: ${when}`,
+      note(n) { return `Note: ${window.KIISE_I18N.en.note(n)}`; },
+    },
 
     static: {
       "#filter-reset": "↺ Reset filters",
@@ -198,6 +205,11 @@ window.KIISE_I18N = {
       "#s-grade-comp": "Share of S (Top), A (Excellent) and Other (not KIISE-listed, reference only)",
       "#h-sub-count": "Conferences per Subfield",
       "#s-sub-count": "16 subfields · colored by field (AI/CS) · sorted by count",
+      '.section-nav [data-target="publication-card"]': "📚 Papers per Year",
+      ".publication-heading h2": "Papers Published per Conference and Year",
+      ".publication-heading .card-sub": "Compares published papers per conference. Choosing a field narrows the summary figures to it, while the heatmap and top 10 keep all fields and highlight your choice.",
+      "#pub-l-year": "Year", "#pub-l-field": "Highlight field",
+      ".heat-legend": "<span>Fewer</span><i></i><span>More</span>",
       "#h-month": "Deadlines by Month",
       "#s-month": "Abstract/paper deadlines of KIISE-listed (S/A) venues over the next 12 months (click a bar for details)",
       "#h-changes": "Changes vs Previous Survey",
