@@ -22,6 +22,7 @@
       "kind": "논문",
       "date": "2026-11-02",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -35,7 +36,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2026-11-05",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SenSys",
@@ -43,6 +45,7 @@
       "kind": "논문",
       "date": "2026-11-05",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -58,6 +61,7 @@
       "kind": "초록",
       "date": "2026-11-10",
       "status": "confirmed",
+      "src": "override",
       "note": "1차 라운드"
     },
     {
@@ -92,6 +96,7 @@
       "kind": "논문",
       "date": "2026-11-17",
       "status": "confirmed",
+      "src": "override",
       "note": "1차 라운드"
     },
     {
@@ -115,6 +120,7 @@
       "kind": "논문",
       "date": "2026-11-19",
       "status": "confirmed",
+      "src": "override",
       "note": "1차 라운드"
     },
     {
@@ -128,28 +134,32 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2026-11-20",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "EuroVis",
       "edition": "2027",
       "kind": "초록",
       "date": "2026-11-23",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "EuroS&P",
       "edition": "2027",
       "kind": "초록",
       "date": "2026-11-25",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SOCG",
       "edition": "2027",
       "kind": "초록",
       "date": "2026-11-25",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "DSN",
@@ -163,6 +173,7 @@
       "kind": "논문",
       "date": "2026-11-30",
       "status": "confirmed",
+      "src": "override",
       "note": "3차 라운드"
     },
     {
@@ -185,21 +196,24 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "EuroVis",
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SOCG",
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "PODS",
@@ -207,6 +221,7 @@
       "kind": "초록",
       "date": "2026-12-03",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -220,7 +235,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-04",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "RSS",
@@ -228,6 +244,7 @@
       "kind": "논문",
       "date": "2026-12-04",
       "status": "confirmed",
+      "src": "override",
       "note": "1단계 확장초록 마감"
     },
     {
@@ -243,6 +260,7 @@
       "kind": "논문",
       "date": "2026-12-10",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -250,14 +268,16 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2026-12-11",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "ISPASS",
       "edition": "2027",
       "kind": "논문",
       "date": "2026-12-18",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "VLDB",
@@ -273,6 +293,7 @@
       "kind": "논문",
       "date": "2027-01-04",
       "status": "confirmed",
+      "src": "override",
       "note": "ARR 마감"
     },
     {
@@ -280,14 +301,16 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-01-04",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "FCCM",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-01-10",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CCS",
@@ -295,6 +318,7 @@
       "kind": "초록",
       "date": "2027-01-11",
       "status": "confirmed",
+      "src": "override",
       "note": "1차 라운드"
     },
     {
@@ -303,6 +327,7 @@
       "kind": "논문",
       "date": "2027-01-11",
       "status": "confirmed",
+      "src": "override",
       "note": "저자정보 마감 동일"
     },
     {
@@ -318,14 +343,16 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-01-14",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SIGIR",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-01-14",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CCS",
@@ -333,6 +360,7 @@
       "kind": "논문",
       "date": "2027-01-15",
       "status": "confirmed",
+      "src": "override",
       "note": "1차 라운드"
     },
     {
@@ -349,6 +377,7 @@
       "kind": "논문",
       "date": "2027-01-15",
       "status": "confirmed",
+      "src": "override",
       "note": "3차 라운드"
     },
     {
@@ -362,7 +391,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-17",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CAV",
@@ -377,6 +407,7 @@
       "kind": "초록",
       "date": "2027-01-21",
       "status": "confirmed",
+      "src": "override",
       "note": "제출 양식 등록 마감",
       "time": "22:00",
       "tz": "UTC"
@@ -386,14 +417,16 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-21",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "ICML",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-22",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "LICS",
@@ -407,6 +440,7 @@
       "kind": "초록",
       "date": "2027-01-22",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -423,6 +457,7 @@
       "kind": "논문",
       "date": "2027-01-28",
       "status": "confirmed",
+      "src": "override",
       "note": "3차 라운드"
     },
     {
@@ -431,6 +466,7 @@
       "kind": "논문",
       "date": "2027-01-28",
       "status": "confirmed",
+      "src": "override",
       "time": "22:00",
       "tz": "UTC"
     },
@@ -439,7 +475,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-01-29",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SPAA",
@@ -447,6 +484,7 @@
       "kind": "논문",
       "date": "2027-01-29",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -469,14 +507,16 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-02-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SIGCOMM",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CRYPTO",
@@ -484,6 +524,7 @@
       "kind": "초록",
       "date": "2027-02-04",
       "status": "confirmed",
+      "src": "override",
       "note": "논문 등록 마감"
     },
     {
@@ -505,28 +546,32 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-08",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "InterSpeech",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-09",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "ICALP",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-10",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CRYPTO",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-11",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "ECOOP",
@@ -534,6 +579,7 @@
       "kind": "논문",
       "date": "2027-02-11",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -542,6 +588,7 @@
       "kind": "초록",
       "date": "2027-02-11",
       "status": "confirmed",
+      "src": "override",
       "time": "23:59",
       "tz": "PST"
     },
@@ -557,7 +604,8 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-02-18",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "RE",
@@ -565,6 +613,7 @@
       "kind": "초록",
       "date": "2027-02-22",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -573,6 +622,7 @@
       "kind": "논문",
       "date": "2027-02-25",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -581,6 +631,7 @@
       "kind": "논문",
       "date": "2027-02-25",
       "status": "confirmed",
+      "src": "override",
       "time": "23:59",
       "tz": "PST"
     },
@@ -589,14 +640,16 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-25",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "UAI",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-02-26",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "PETS",
@@ -604,6 +657,7 @@
       "kind": "논문",
       "date": "2027-02-28",
       "status": "confirmed",
+      "src": "override",
       "note": "4차 라운드"
     },
     {
@@ -618,6 +672,7 @@
       "kind": "논문",
       "date": "2027-03-01",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -634,6 +689,7 @@
       "kind": "초록",
       "date": "2027-03-04",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -642,6 +698,7 @@
       "kind": "초록",
       "date": "2027-03-04",
       "status": "confirmed",
+      "src": "override",
       "every": 2,
       "note": "논문 등록 마감"
     },
@@ -650,6 +707,7 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-08",
+      "src": "override",
       "note": "공식 잠정 일정"
     },
     {
@@ -658,6 +716,7 @@
       "kind": "논문",
       "date": "2027-03-10",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -666,6 +725,7 @@
       "kind": "논문",
       "date": "2027-03-11",
       "status": "confirmed",
+      "src": "override",
       "every": 2
     },
     {
@@ -674,6 +734,7 @@
       "kind": "초록",
       "date": "2027-03-12",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -681,6 +742,7 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-15",
+      "src": "override",
       "note": "공식 잠정 일정"
     },
     {
@@ -688,7 +750,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-18",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "MODELS",
@@ -696,6 +759,7 @@
       "kind": "논문",
       "date": "2027-03-19",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -703,56 +767,64 @@
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-21",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CASES",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-22",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CODES+ISSS",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-22",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "EMSOFT",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-22",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SC",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-03-25",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CASES",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-29",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "CODES+ISSS",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-29",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "EMSOFT",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-29",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "IMC",
@@ -760,6 +832,7 @@
       "kind": "초록",
       "date": "2027-03-31",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -768,6 +841,7 @@
       "kind": "초록",
       "date": "2027-03-31",
       "status": "confirmed",
+      "src": "override",
       "time": "17:00",
       "tz": "CEST"
     },
@@ -776,21 +850,24 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-03-31",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "RecSys",
       "edition": "2027",
       "kind": "초록",
       "date": "2027-04-01",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "SC",
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-01",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "MM",
@@ -804,6 +881,7 @@
       "kind": "논문",
       "date": "2027-04-05",
       "status": "confirmed",
+      "src": "override",
       "note": "ARR 마감 · 시각 미공지"
     },
     {
@@ -812,6 +890,7 @@
       "kind": "논문",
       "date": "2027-04-07",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -828,6 +907,7 @@
       "kind": "논문",
       "date": "2027-04-07",
       "status": "confirmed",
+      "src": "override",
       "time": "17:00",
       "tz": "CEST"
     },
@@ -842,7 +922,8 @@
       "edition": "2027",
       "kind": "논문",
       "date": "2027-04-08",
-      "status": "confirmed"
+      "status": "confirmed",
+      "src": "override"
     },
     {
       "abbr": "ISSRE",
@@ -850,6 +931,7 @@
       "kind": "초록",
       "date": "2027-04-09",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -870,6 +952,7 @@
       "kind": "초록",
       "date": "2027-04-12",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -904,6 +987,7 @@
       "kind": "논문",
       "date": "2027-04-16",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -930,6 +1014,7 @@
       "kind": "논문",
       "date": "2027-04-19",
       "status": "confirmed",
+      "src": "override",
       "note": "2차 라운드"
     },
     {
@@ -1001,6 +1086,7 @@
       "kind": "초록",
       "date": "2027-05-24",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {
@@ -1015,6 +1101,7 @@
       "kind": "논문",
       "date": "2027-05-27",
       "status": "confirmed",
+      "src": "override",
       "note": "시각 미공지"
     },
     {

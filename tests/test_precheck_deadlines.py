@@ -1,5 +1,6 @@
 """scripts/precheck_deadlines.py 의 예상일 점검 범위 테스트."""
 import datetime as dt
+import json
 import pathlib
 import sys
 import unittest
@@ -32,6 +33,14 @@ class BuildTest(unittest.TestCase):
         _, body = self.build(item("SURE", 3, status="confirmed"), item("FAR", 30))
         self.assertIn("**1건** 중 **0건이 예상일**", body)
         self.assertNotIn("이번 메일에 들어가는 예상일", body)
+
+    def test_draft_keeps_the_round_and_its_time(self):
+        """그대로 붙여 넣어도 마감 시각이 23:59 AoE 로 바뀌거나 잠정일이 함께 남지 않는다."""
+        it = item("SIG", 3, time="22:00", tz="UTC", note="1차 라운드")
+        _, body = self.build(it)
+        draft = json.loads(body.split("```json\n", 1)[1].split("```", 1)[0])
+        self.assertEqual(draft, [{"abbr": "SIG", "edition": "2027", "kind": "논문", "date": it["date"],
+                                  "replaces": it["date"], "time": "22:00", "tz": "UTC", "note": "1차 라운드"}])
 
     def test_nothing_to_check(self):
         self.assertIsNone(self.build(item("SURE", 20, status="confirmed"), item("TOO_FAR", 31)))

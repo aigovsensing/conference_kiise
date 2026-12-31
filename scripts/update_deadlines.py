@@ -54,6 +54,8 @@ INDEX = ROOT / "docs" / "index.html"
 
 PAST_DAYS = 60     # keep this much recent history visible
 FUTURE_DAYS = 400  # keep at least ~13 months of upcoming deadlines
+OVERRIDE = "override"     # "src" of entries made from data/deadline_overrides.json
+SAME_ROUND_DAYS = 21      # a tentative and a confirmed date this close are the same round
 CHANGE_DAYS = 90   # how long a confirmed/moved deadline stays in the list of recent changes
 # time zones known to TZ_OFFSET in docs/assets/ics.js (it would silently read any other as AoE)
 TIME_ZONES = {"AoE", "UTC", "GMT", "KST", "JST", "CET", "CEST", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT"}
@@ -79,16 +81,22 @@ def shift_years(item: dict, years: int) -> dict:
     out = dict(item)
     out["date"] = nd.isoformat()
     out.pop("status", None)  # a projected date is always an estimate
+    out.pop("src", None)
     edition = str(item.get("edition", ""))
     if edition.isdigit():
         out["edition"] = str(int(edition) + years)
     return out
 
 
+def is_official(item: dict) -> bool:
+    """Announced by the conference: confirmed, or an override marked tentative (shown as an estimate)."""
+    return item.get("status") == "confirmed" or item.get("src") == OVERRIDE
+
+
 def roll(seed: list, lo: datetime.date, hi: datetime.date) -> list:
     """Project every seed item forward (every N years, default 1) into [lo, hi].
 
-    An edition that is confirmed is not projected onto again: each confirmed date takes the place of the
+    An edition that is announced is not projected onto again: each announced date takes the place of the
     nearest estimate that last year's rounds would give. (Overrides of past years stay in the file, so the
     old date would otherwise come back next to the confirmed one.)
     """
@@ -109,20 +117,23 @@ def roll(seed: list, lo: datetime.date, hi: datetime.date) -> list:
             have = rounds.get(str(e), [])
             if not have:
                 continue
-            ahead = [(i, n + every) for i, n in have]
             known = rounds.get(str(e + every), [])
-            for c in sorted(i["date"] for i, _ in known if i.get("status") == "confirmed"):
+            ahead = {}                         # projected date -> (seed item, years moved)
+            for i, n in have:
+                ahead.setdefault(shift_years(i, n + every)["date"], (i, n + every))
+            # dates the next edition already has need no projection; only then may the rest be matched
+            moved = [i["date"] for i, _ in known if ahead.pop(i["date"], None) is None and is_official(i)]
+            for c in sorted(moved):
                 if ahead:
                     day = datetime.date.fromisoformat(c)
-                    ahead.remove(min(ahead, key=lambda x: abs(
-                        datetime.date.fromisoformat(shift_years(*x)["date"]) - day)))
-            ahead = [x for x in ahead if datetime.date.fromisoformat(shift_years(*x)["date"]) <= hi]
+                    del ahead[min(ahead, key=lambda d: abs(datetime.date.fromisoformat(d) - day))]
+            ahead = [x for d, x in ahead.items() if d <= hi.isoformat()]
             if ahead or known:
                 rounds[str(e + every)] = known + ahead
         out += [shift_years(i, n) if n else dict(i) for r in rounds.values() for i, n in r]
 
     seen, items = set(), []
-    for it in sorted(out, key=lambda i: (i["date"], i["abbr"], i["kind"], i.get("status") != "confirmed")):
+    for it in sorted(out, key=lambda i: (i["date"], i["abbr"], i["kind"], i.get("status") != "confirmed", not is_official(i))):
         key = (it.get("cat"), it["abbr"], it["kind"], it["date"])
         if lo.isoformat() <= it["date"] <= hi.isoformat() and key not in seen:
             seen.add(key)
@@ -154,7 +165,27 @@ def load_overrides() -> list:
     return out
 
 
-def apply_overrides(seed: list, overrides: list) -> list:
+def days_between(a: str, b: str) -> int:
+    return abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(b)).days)
+
+
+def without_superseded(overrides: list) -> list:
+    """Leave out tentative rows that a confirmed row of the same edition has replaced.
+
+    The confirmed row names the tentative date in ``replaces``, or is close to it (rounds of one edition
+    are about a month apart or more).
+    """
+    def round_key(o):
+        return o["abbr"], o["kind"], str(o["edition"]), o.get("cat")
+
+    sure = [o for o in overrides if not o.get("tentative")]
+    return [o for o in overrides if not (o.get("tentative") and any(
+        round_key(s) == round_key(o)
+        and (s.get("replaces") == o["date"] or days_between(s["date"], o["date"]) <= SAME_ROUND_DAYS)
+        for s in sure))]
+
+
+def apply_overrides(seed: list, overrides: list, since: str = "") -> list:
     """Replace seed entries by verified dates, together with their stale projections.
 
     For each override (abbr, kind, edition E, date):
@@ -168,11 +199,23 @@ def apply_overrides(seed: list, overrides: list) -> list:
         becomes the anchor for the following years' estimates.
     Several overrides may describe the rounds of one edition; each keeps its own entry.
     Idempotent: re-applying an override to its own result changes nothing.
+
+    Entries made from an override carry ``src``. When their row was edited, the new row replaces them even
+    though ``replaces`` still names the original date; when it was deleted, they become estimates again.
+    ``since``: rows before this date have left the calendar, so other rounds are not touched for them.
     """
     def ed(i):
         return int(i["edition"]) if str(i.get("edition", "")).isdigit() else None
 
-    seed = list(seed)
+    overrides = without_superseded(overrides)
+    rows = {(o["abbr"], o["kind"], str(o["edition"]), o["date"]) for o in overrides}
+    seed = [dict(i) for i in seed]
+    stale = []                                 # made from an override row that is no longer there
+    for i in seed:
+        if i.get("src") == OVERRIDE and (i["abbr"], i["kind"], str(i["edition"]), i["date"]) not in rows:
+            i.pop("src")
+            i.pop("status", None)
+            stale.append(i)
     for ov in overrides:
         group = [i for i in seed if (i["abbr"], i["kind"]) == (ov["abbr"], ov["kind"])]
         same = [i for i in group if str(i["edition"]) == str(ov["edition"])]
@@ -182,8 +225,16 @@ def apply_overrides(seed: list, overrides: list) -> list:
         else:                                  # never take over another override's round
             others = {o["date"] for o in overrides if o is not ov and
                       (o["abbr"], o["kind"], str(o["edition"])) == (ov["abbr"], ov["kind"], str(ov["edition"]))}
-            same = [i for i in same if i["date"] not in others
-                    and (not ov.get("replaces") or i["date"] == ov["replaces"])]
+            free = [i for i in same if i["date"] not in others]
+            edited = [i for i in free if any(i is x for x in stale)]
+            same = [i for i in free if not ov.get("replaces") or i["date"] == ov["replaces"]]
+            if ov["date"] < since:
+                same = []
+            elif edited and (len(same) != 1 or not ov.get("replaces")):
+                same = [min(edited, key=lambda i: days_between(i["date"], ov["date"]))]
+            elif ov.get("replaces") and free and not same:
+                print(f"::warning::{OVERRIDES.name}: {ov['abbr']} {ov['edition']} {ov['kind']} — no entry on "
+                      f"{ov['replaces']} to replace; {', '.join(i['date'] for i in free)} stay(s) as well")
         if len(same) > 1:
             raise SystemExit(f"override {ov['abbr']} {ov['edition']} {ov['kind']}: several rounds in the "
                              f"seed ({', '.join(i['date'] for i in same)}) — set \"replaces\" to the date to change")
@@ -203,7 +254,7 @@ def apply_overrides(seed: list, overrides: list) -> list:
                         i["date"] == shift_years(base, ed(i) - ed(base))["date"]:
                     drop.append(i)             # stale projection of the replaced entry
         new = {"abbr": ov["abbr"], "edition": str(ov["edition"]), "kind": ov["kind"],
-               "date": ov["date"], "status": "confirmed"}
+               "date": ov["date"], "status": "confirmed", "src": OVERRIDE}
         if ov.get("tentative"):                # official but marked tentative: show it as an estimate
             del new["status"]
         for k in ("cat", "every"):
@@ -216,7 +267,19 @@ def apply_overrides(seed: list, overrides: list) -> list:
             if ov.get(k):
                 new[k] = ov[k]
         seed = [i for i in seed if not any(i is d for d in drop)] + [new]
-    return seed
+
+    def follows(i):                            # last edition's date gives an estimate for this one anyway
+        return any((x["abbr"], x["kind"], x.get("cat")) == (i["abbr"], i["kind"], i.get("cat"))
+                   and ed(x) is not None and ed(i) is not None and ed(x) < ed(i) for x in seed)
+
+    gone = [i for i in seed if any(i is x for x in stale) and follows(i)]
+
+    def leftover(i):                           # such an entry, or the estimate made from it
+        return any(i is g for g in gone) or not is_official(i) and any(
+            (g["abbr"], g["kind"], g.get("cat")) == (i["abbr"], i["kind"], i.get("cat"))
+            and ed(i) is not None and ed(i) > ed(g) and i["date"] == shift_years(g, ed(i) - ed(g))["date"] for g in gone)
+
+    return [i for i in seed if not leftover(i)]
 
 
 def split_overrides(overrides: list, kiise_seed: list, misc: list) -> tuple:
@@ -252,10 +315,11 @@ def published() -> list:
         return []
 
 
-def find_changes(old: list, new: list, today: datetime.date) -> list:
+def find_changes(old: list, new: list, today: datetime.date, since: str = "") -> list:
     """What people should know about: dates that got confirmed, moved or added as confirmed.
 
-    Estimates that merely follow from another date are left out. Rounds of one edition are paired in date order.
+    Estimates that merely follow from another date are left out. A new date is paired with the nearest date that
+    disappeared; dates before ``since`` only left the calendar and were not moved.
     """
     if not old:                                # nothing to compare with: do not report everything as new
         return []
@@ -269,14 +333,16 @@ def find_changes(old: list, new: list, today: datetime.date) -> list:
     before, changes = group(old), []
     for key, dates in group(new).items():
         was = before.get(key, {})
-        gone = sorted(d for d in was if d not in dates)
+        gone = [d for d in was if d not in dates and d >= since]
         for date in sorted(dates):
             it = dates[date]
             if date in was:
                 kind = "confirmed" if was[date].get("status") != "confirmed" else None
                 prev = None
             else:
-                prev = gone.pop(0) if gone else None
+                prev = min(gone, key=lambda d: days_between(d, date)) if gone else None
+                if prev:
+                    gone.remove(prev)
                 kind = "moved" if prev else "new"
             if kind is None or it.get("status") != "confirmed":
                 continue
@@ -290,12 +356,21 @@ def find_changes(old: list, new: list, today: datetime.date) -> list:
     return changes
 
 
-def merge_changes(kept: list, found: list, today: datetime.date) -> list:
-    """Newest first, without repeats and without entries older than CHANGE_DAYS."""
+def merge_changes(kept: list, found: list, today: datetime.date, items: list = None) -> list:
+    """Newest first, without repeats and without entries older than CHANGE_DAYS.
+
+    items: what is published now. Entries whose date was corrected again (no longer confirmed there) are dropped.
+    """
+    def change_key(c):
+        return tuple(c.get(k) for k in ("cat", "abbr", "edition", "kind", "date"))
+
+    if items is not None:
+        now = {change_key(dict(i, edition=str(i["edition"]))) for i in items if i.get("status") == "confirmed"}
+        kept = [c for c in kept or [] if change_key(c) in now]
     oldest = (today - datetime.timedelta(days=CHANGE_DAYS)).isoformat()
     out, seen = [], set()
     for c in sorted(found + [c for c in kept or [] if c["on"] >= oldest], key=lambda c: c["date"]):
-        key = tuple(c.get(k) for k in ("cat", "abbr", "edition", "kind", "date"))
+        key = change_key(c)
         if key not in seen:
             seen.add(key)
             out.append(c)
@@ -321,15 +396,16 @@ def main() -> None:
     data = json.loads(SRC.read_text(encoding="utf-8"))
     msd = misc_seed()
     k_ov, m_ov = split_overrides(load_overrides(), data["items"], msd)
-    data["items"] = roll(apply_overrides(data["items"], k_ov), lo, hi)
+    data["items"] = roll(apply_overrides(data["items"], k_ov, lo.isoformat()), lo, hi)
     data["updated"] = today.isoformat()
     items = data["items"]
-    misc = roll(apply_overrides(msd, m_ov), lo, hi)
-    data["changes"] = merge_changes(data.pop("changes", []), find_changes(published(), items + misc, today), today)
+    misc = roll(apply_overrides(msd, m_ov, lo.isoformat()), lo, hi)
+    data["changes"] = merge_changes(data.pop("changes", []), find_changes(
+        published(), items + misc, today, lo.isoformat()), today, items + misc)
 
     SRC.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
-    out = dict(data, items=[{k: v for k, v in i.items() if k != "every"} for i in
+    out = dict(data, items=[{k: v for k, v in i.items() if k not in ("every", "src")} for i in
                             sorted(items + misc, key=lambda i: (i["date"], i["abbr"], i["kind"]))])
     OUT.write_text(JS_HEADER + "window.KIISE_DEADLINES = "
                    + json.dumps(out, ensure_ascii=False, indent=2) + ";\n",

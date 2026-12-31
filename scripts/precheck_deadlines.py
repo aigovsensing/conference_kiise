@@ -83,17 +83,12 @@ def build(items: list, slot: dt.datetime, dday: int, cfg: dict) -> tuple:
                        f"**{it['abbr']} {it['edition']}** | {it['kind']} | {grade} | {last} |")
         return "\n".join(out)
 
-    # several rounds of one edition (VLDB monthly, "2차 라운드" …) need "replaces", or the override
-    # is ambiguous and update_deadlines.py refuses it
-    rounds = {}
-    for i in items:
-        rounds[(i["abbr"], i["kind"], str(i["edition"]), i.get("cat"))] = \
-            rounds.get((i["abbr"], i["kind"], str(i["edition"]), i.get("cat")), 0) + 1
+    # "replaces" names the date being corrected: an edition may have several rounds, or an official but
+    # tentative date in the file already. time/tz/note must come along: without a time it means 23:59 AoE
     draft = []
     for i in est:
-        d = {"abbr": i["abbr"], "edition": str(i["edition"]), "kind": i["kind"], "date": i["date"]}
-        if rounds[(i["abbr"], i["kind"], str(i["edition"]), i.get("cat"))] > 1:
-            d["replaces"] = i["date"]
+        d = {"abbr": i["abbr"], "edition": str(i["edition"]), "kind": i["kind"], "date": i["date"], "replaces": i["date"]}
+        d.update({k: i[k] for k in ("cat", "time", "tz", "note") if i.get(k)})
         draft.append(d)
     snippet = json.dumps(draft, ensure_ascii=False, indent=2)
     sections = ""
@@ -117,7 +112,7 @@ def build(items: list, slot: dt.datetime, dday: int, cfg: dict) -> tuple:
 2. [`data/deadline_overrides.json`](../blob/main/data/deadline_overrides.json) 의 `items` 에 아래 초안을 추가합니다.
    날짜가 **맞으면 그대로**(확정으로 표시됨), **다르면 `date` 를 실제 날짜로** 고치세요. 확인하지 못한 항목은 지우면 됩니다.
 3. `main` 에 커밋하면 달력 데이터가 자동으로 다시 만들어지고, 이후 발송되는 메일에 **확정**으로 표시됩니다.
-   (`"replaces"` 가 적힌 항목은 한 회차에 라운드가 여러 개인 학회입니다. `replaces` 는 그대로 두고 `date` 만 고치세요.)
+   (`replaces` 는 바꿀 기존 날짜이므로 그대로 두고 `date` 만 고치세요. `time`·`tz` 가 있으면 지난 회차의 마감 시각이니 함께 확인하세요.)
 
 ```json
 {snippet}

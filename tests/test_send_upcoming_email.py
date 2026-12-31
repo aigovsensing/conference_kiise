@@ -203,6 +203,38 @@ class DeliveryTest(unittest.TestCase):
                 self.run_at("07:02")
         self.assertNotIn("example.com", str(cm.exception))
 
+    def test_email_to_accepts_the_usual_separators(self):
+        for text in (f"{A},{B}", f"{A}; {B}", f"{A}\n{B}\n", f"{A}\r\n{B}", json.dumps([A, B])):
+            with self.subTest(text=text), mock.patch.dict(se.os.environ, {"EMAIL_TO": text}):
+                self.assertEqual([r["email"] for r in se.receivers(se.load_config())], [A, B])
+
+    def test_login_check_reports_an_address_that_cannot_be_mailed(self):
+        for bad in ("홍길동@example.com", "x y@example.com", "nobody", "Kim <k@example.com>"):
+            with self.subTest(bad=bad):
+                code, report, out = self.check_login(EMAIL_TO=f"{A},{bad}", SMTP_USER="me@example.com")
+                self.assertEqual(code, 1)
+                self.assertIn("2번째 주소", report)
+                self.assertNotIn(bad, report + out)
+
+    def test_one_bad_address_does_not_stop_the_others(self):
+        with mock.patch.dict(se.os.environ, {"EMAIL_TO": f"{A},홍길동@example.com,{B}"}):
+            self.assertEqual(self.run_at("07:02"), (0, [A, B]))
+
+    def test_only_bad_addresses_count_as_no_receivers(self):
+        with mock.patch.dict(se.os.environ, {"EMAIL_TO": "nobody"}):
+            self.assertEqual(self.run_at("07:02"), (1, []))
+        self.assertEqual(self.issue.call_count, 1)
+
+    def test_retries_of_one_mail_share_their_message_id(self):
+        def ids(day, **env):
+            with mock.patch.dict(se.os.environ, env):
+                return [m["Message-ID"] for _, m in se.build_messages(se.load_config(), [], day)]
+        mon, next_mon = se.dt.date(2026, 12, 28), se.dt.date(2027, 1, 4)
+        self.assertEqual(ids(mon), ids(mon, GITHUB_EVENT_NAME="schedule", GITHUB_RUN_ID="7"))
+        manual = ids(mon, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ID="7")
+        self.assertEqual(len(set(ids(mon) + ids(next_mon) + manual)), 6)
+        self.assertNotIn(A, "".join(ids(mon)))
+
     def test_missing_receivers_fail_once_per_slot(self):
         cfg = {k: v for k, v in CONFIG.items() if k != "receivers"}
         se.CONFIG.write_text(json.dumps(cfg), encoding="utf-8")

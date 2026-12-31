@@ -90,6 +90,8 @@ RETRY_GAP_MIN = 45     # minutes between runs that retry (the Monday crons are o
 DEFAULT_PAGE = "https://aigovsensing.github.io/conference_kiise/upcoming.html"
 
 
+# one plain ASCII address: anything else breaks the message header or is refused by the server
+MAILABLE = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
 ADDRESS = re.compile(r"([\w.+-])[\w.+-]*@([\w-]+(?:\.[\w-]+)+)")
 
 
@@ -104,9 +106,9 @@ def log(msg: str) -> None:
 
 # ---------------------------------------------------------------- config
 def parse_receivers(value: str) -> list:
-    """EMAIL_TO: "a@x.com, b@x.com" or a JSON list as in email.json."""
+    """EMAIL_TO: addresses separated by commas, semicolons or lines, or a JSON list as in email.json."""
     if not value.startswith("["):
-        return [x.strip() for x in value.split(",") if x.strip()]
+        return [x.strip() for x in re.split(r"[,;\r\n]+", value) if x.strip()]
     try:
         out = json.loads(value)
     except ValueError:
@@ -153,14 +155,21 @@ def clamp_dday(value, default: int) -> int:
         return default
 
 
+def bad_receivers(cfg: dict) -> list:
+    """Positions (1, 2, …) of enabled receivers whose address cannot be mailed to. Never the text itself."""
+    rows = [{"email": r} if isinstance(r, str) else r for r in cfg.get("receivers") or []]
+    return [n for n, r in enumerate(rows, 1)
+            if r.get("enabled") is not False and not MAILABLE.fullmatch((r.get("email") or "").strip())]
+
+
 def receivers(cfg: dict) -> list:
-    """Normalized [{email, name, dday}] of enabled receivers (deduplicated)."""
+    """Normalized [{email, name, dday}] of enabled receivers with a usable address (deduplicated)."""
     out, seen = [], set()
     for r in cfg.get("receivers") or []:
         if isinstance(r, str):
             r = {"email": r}
         email = (r.get("email") or "").strip()
-        if not email or "@" not in email or r.get("enabled") is False:
+        if not MAILABLE.fullmatch(email) or r.get("enabled") is False:
             continue
         if email.lower() in seen:
             continue
@@ -593,6 +602,7 @@ def check_login(cfg: dict) -> list:
     log(f"수신자 {len(recv)}명 ({where[cfg['_from']['receivers']]}), 발신 계정 ({where[cfg['_from']['smtp_user']]})")
     if not recv:
         problems.append("수신자 없음: Secret EMAIL_TO 를 등록하세요")
+    problems += [f"수신자 목록의 {n}번째 주소 형식이 잘못되어 이 수신자에게는 보내지 못합니다" for n in bad_receivers(cfg)]
     pw, err = smtp_password(cfg)
     if err:
         return problems + [err]
@@ -612,6 +622,13 @@ def check_login(cfg: dict) -> list:
     return problems + [err]
 
 
+def message_id(email: str, today: dt.date) -> str:
+    """The same for every retry of one mail, so a mail that arrived although the connection broke right
+    after it is recognised as a repeat. A manual run is a mail of its own."""
+    run = os.environ.get("GITHUB_RUN_ID", "") if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" else ""
+    return f"<{today.isoformat()}.{run or 'weekly'}.{receiver_key(email)}@conference-kiise.invalid>"
+
+
 def build_messages(cfg: dict, items: list, today: dt.date) -> list:
     out = []
     changes = recent_changes(today, cfg["categories"])
@@ -626,6 +643,7 @@ def build_messages(cfg: dict, items: list, today: dt.date) -> list:
         msg["To"] = formataddr((r["name"], r["email"]))
         msg.set_content(text_body(picked, today, r["dday"], cfg, changes))
         msg.add_alternative(html_body(picked, today, r["dday"], cfg, r["name"], changes), subtype="html")
+        msg["Message-ID"] = message_id(r["email"], today)
         out.append((r["email"], msg))
     return out
 
@@ -671,7 +689,11 @@ def main() -> int:
             log(f"직전 실패 후 {RETRY_GAP_MIN}분이 지나지 않아 재시도를 미룹니다.")
             return 0
 
-    if not cfg.get("receivers") and not args.dry_run:   # e.g. the secret was deleted: do not fail silently
+    for n in bad_receivers(cfg):
+        log(f"수신자 목록의 {n}번째 주소 형식이 잘못되어 건너뜁니다.")
+        print(f"::error::Email receiver #{n} has an invalid address and gets no mail")
+    unusable = not receivers(cfg) and bad_receivers(cfg)
+    if (not cfg.get("receivers") or unusable) and not args.dry_run:   # e.g. the secret was deleted: do not fail silently
         err = "수신자 없음: Secret EMAIL_TO 를 등록하세요"
         log(err)
         record_result(state, slot, now, [], [], args.force)

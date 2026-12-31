@@ -150,6 +150,78 @@ class ProjectionTest(unittest.TestCase):
         self.assertEqual([(i["edition"], i["date"]) for i in later], [("2030", "2030-03-05")])
 
 
+class CorrectionTest(unittest.TestCase):
+    """이미 반영된 정정을 다시 고치거나 지웠을 때 옛 날짜가 남지 않는다 (저장 → 다음 주 재실행까지)."""
+    import datetime as _dt
+    LO, HI = _dt.date(2026, 11, 1), _dt.date(2028, 3, 1)
+
+    def run_twice(self, seed, overrides):
+        once = ud.roll(ud.apply_overrides(seed, overrides, self.LO.isoformat()), self.LO, self.HI)
+        twice = ud.roll(ud.apply_overrides(once, overrides, self.LO.isoformat()), self.LO, self.HI)
+        self.assertEqual(once, twice)
+        return once
+
+    def dates(self, items):
+        return [(i["edition"], i["date"], i.get("status") == "confirmed") for i in items]
+
+    def test_editing_an_applied_override(self):
+        first = [item("C", 2027, "논문", "2027-01-15", replaces="2027-01-12", note="1차"),
+                 item("C", 2027, "논문", "2027-04-19", note="2차")]
+        stored = self.run_twice([item("C", 2027, "논문", "2027-01-12")], first)
+        edited = [dict(first[0], date="2027-01-20"), first[1]]
+        self.assertEqual(self.dates(self.run_twice(stored, edited)),
+                         [("2027", "2027-01-20", True), ("2027", "2027-04-19", True), ("2028", "2028-01-20", False)])
+
+    def test_deleting_an_override_makes_it_an_estimate_again(self):
+        stored = self.run_twice([item("C", 2027, "논문", "2027-01-12")], [item("C", 2027, "논문", "2027-01-20")])
+        self.assertEqual(self.dates(self.run_twice(stored, []))[0], ("2027", "2027-01-20", False))
+        # 지난 회차의 확정일이 있으면 그 날짜에서 다시 추정한다
+        past = [item("C", 2026, "논문", "2026-01-10")]
+        stored = self.run_twice([], past + [item("C", 2027, "논문", "2027-01-20")])
+        self.assertEqual(self.dates(self.run_twice(stored, past)),
+                         [("2027", "2027-01-10", False), ("2028", "2028-01-10", False)])
+
+    def test_confirming_a_tentative_date(self):
+        tentative = item("T", 2027, "논문", "2027-03-15", tentative=True)
+        stored = self.run_twice([], [tentative])
+        for extra in ({}, {"replaces": "2027-03-15"}):
+            for date in ("2027-03-15", "2027-03-17"):
+                with self.subTest(date=date, **extra):
+                    got = self.run_twice(stored, [tentative, item("T", 2027, "논문", date, **extra)])
+                    self.assertEqual(self.dates(got), [("2027", date, True)])
+
+    def test_tentative_round_is_not_taken_for_another_confirmed_round(self):
+        ovs = [item("T", 2027, "논문", "2027-01-15"), item("T", 2027, "논문", "2027-04-15", tentative=True)]
+        self.assertEqual(self.dates(self.run_twice([], ovs))[:2], [("2027", "2027-01-15", True), ("2027", "2027-04-15", False)])
+
+    def test_tentative_date_replaces_last_years_projection(self):
+        ovs = [item("T", 2026, "논문", "2026-01-22"), item("T", 2027, "논문", "2027-01-28", tentative=True)]
+        self.assertEqual(self.dates(self.run_twice([], ovs)), [("2027", "2027-01-28", False), ("2028", "2028-01-28", False)])
+
+    def test_stored_estimate_and_older_override_do_not_leave_a_duplicate(self):
+        seed = [item("I", 2027, "논문", "2027-01-22"), item("I", 2028, "논문", "2028-01-22")]
+        ovs = [item("I", 2026, "논문", "2026-01-22"), item("I", 2028, "논문", "2028-01-25")]
+        self.assertEqual(self.dates(self.run_twice(seed, ovs)), [("2027", "2027-01-22", False), ("2028", "2028-01-25", True)])
+
+    def test_override_that_left_the_calendar_does_not_touch_other_rounds(self):
+        seed = [item("R", 2027, "논문", "2027-02-15"), item("R", 2027, "논문", "2027-05-15")]
+        got = self.run_twice(seed, [item("R", 2027, "논문", "2026-10-01")])
+        self.assertEqual([d for e, d, _ in self.dates(got) if e == "2027"], ["2027-02-15", "2027-05-15"])
+
+    def test_change_list_drops_dates_corrected_again(self):
+        today = self._dt.date(2027, 1, 14)
+        old = [{"on": "2027-01-12", "type": "moved", "abbr": "I", "edition": "2027", "kind": "논문",
+                "date": "2027-03-20", "from": "2027-03-01"}]
+        now = [item("I", 2027, "논문", "2027-03-27", status="confirmed")]
+        found = ud.find_changes([item("I", 2027, "논문", "2027-03-20", status="confirmed")], now, today)
+        self.assertEqual([c["date"] for c in ud.merge_changes(old, found, today, now)], ["2027-03-27"])
+
+    def test_round_that_only_left_the_calendar_is_not_reported_as_moved(self):
+        old = [item("U", 2027, "논문", "2027-02-01"), item("U", 2027, "논문", "2027-05-01")]
+        new = [item("U", 2027, "논문", "2027-05-08", status="confirmed")]
+        self.assertEqual(ud.find_changes(old, new, self._dt.date(2027, 4, 5), "2027-02-04")[0]["from"], "2027-05-01")
+
+
 class ChangesTest(unittest.TestCase):
     import datetime as _dt
     TODAY = _dt.date(2027, 1, 4)
