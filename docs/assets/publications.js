@@ -4,7 +4,7 @@ window.KIISE_PUBLICATIONS = {
   "source": "DBLP Computer Science Bibliography · OpenAlex",
   "sourceUrl": "https://dblp.org/",
   "method": "DBLP Search API conference-stream record count; OpenAlex works grouped by publication_year (per-record source)",
-  "retrieved": "2026-12-31",
+  "retrieved": "2027-01-01",
   "years": [
     2021,
     2022,
